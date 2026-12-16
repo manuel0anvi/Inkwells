@@ -52,7 +52,7 @@ function renderShared(notebook, meta) {
   if (meta.updatedAt) parts.push(tf('share_updated', { date: fmtDate(meta.updatedAt.toISOString()) }));
   document.getElementById('share-meta').textContent = parts.join(' · ');
 
-  viewerPages.innerHTML = '';
+  viewerPages.replaceChildren();
   pageScalers.length = 0;
 
   if (!pages.length) {

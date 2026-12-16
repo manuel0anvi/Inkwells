@@ -1,0 +1,298 @@
+/* ══════════════════════════════════════════════════════════════════════
+   DIE RUNDE FORM DER UNTERSEITEN
+
+   Steht als LETZTES Stylesheet auf Dashboard, Leseansicht (s/),
+   Community, Verwaltung und Datenschutz. Nichts an Aufbau oder Kennungen
+   ändert sich – es legt sich nur über css/style.css und die Seitendateien.
+
+   >>> Gemeldet: „es sieht sehr nach KI aus“ und „ein bisschen zu bubblig“ <<<
+   Die erste runde Fassung hatte überall dieselbe große Rundung, doppelte
+   Schatten und Kapseln. Jetzt gilt die Rundung nach ROLLE:
+     · Pillen nur für Knöpfe, Umschalter und Schalter
+     · Karten, Fenster, Felder 10–16 px
+     · Kopfzeile und Heftleiste wieder flach über die ganze Breite
+   Tiefe kommt aus Haarlinien und Papierfarbe; ein Schatten nur dort, wo
+   wirklich etwas schwebt (Fenster).
+   ══════════════════════════════════════════════════════════════════════ */
+:root {
+  --r-s: 10px; --r-m: 12px; --r-l: 16px; --r-xl: 18px;
+  /* Was auf der Fläche liegt: nur eine Haarlinie. Was gewählt ist: dazu ein Hauch Schatten */
+  --erhaben: 0 0 0 1px var(--line);
+  --gewaehlt: 0 1px 2px #1e25301f, 0 0 0 1px var(--line);
+  --schwebt: 0 24px 50px -28px #1e25308c, 0 0 0 1px var(--line);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gewaehlt: 0 1px 2px #00000059, 0 0 0 1px var(--line);
+    --schwebt: 0 24px 50px -28px #000000cc, 0 0 0 1px var(--line);
+  }
+}
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 3px; }
+
+/* ══ KOPFZEILE ══════════════════════════════════════════════════════════
+   Flach wie in website/ (css/style.css); nur die Wörter bekommen beim
+   Überfahren eine Pille, und die Sprachen liegen in einer Schiene. */
+.nav-right { gap: 4px; }
+.nav-dl {
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  transition: background .18s, color .18s;
+}
+.nav-dl:hover { background: var(--soft); }
+.nav-community[aria-current="page"] { box-shadow: none; background: var(--soft); color: var(--text); }
+.lang-sw { padding: 4px; margin-left: 4px; border-radius: 999px; background: var(--soft); }
+.lb { min-width: 40px; border-radius: 999px; font-weight: 500; }
+.lb.active { background: var(--sc); box-shadow: var(--gewaehlt); }
+
+/* ══ KNÖPFE: NEBEN DEN UMSCHALTERN DIE EINZIGEN PILLEN ═════════════════ */
+.btn-m, .btn-p {
+  min-height: 46px; padding: 0 20px; border-radius: 999px;
+  transition: background .18s, color .18s, transform .14s var(--ease);
+}
+.btn-m:active:not(:disabled), .btn-p:active { transform: scale(.97); }
+.btn-m.warn:hover, .btn-p:hover { background: var(--gb); }
+.btn-m.gefahr:hover { background: color-mix(in srgb, var(--c4) 22%, var(--sc)); }
+
+/* ══ FENSTER ════════════════════════════════════════════════════════════ */
+.modal-card, .web-dialog { border-radius: var(--r-l); box-shadow: var(--schwebt); }
+.modal-note, .dlg-hinweis, .modal-version { border-radius: var(--r-s); }
+.dlg-zu { border-radius: 50%; }
+.dlg-feld, .opt-radio-input { border: 0; border-radius: var(--r-s); background: var(--soft); }
+.opt-radio { border-radius: var(--r-m) !important; }
+.share-person { border-radius: var(--r-s); }
+.share-person-remove { border-radius: 50%; }
+
+/* ══ DASHBOARD ══════════════════════════════════════════════════════════ */
+#drive-connected-indicator { border-radius: 999px; padding: 0 16px; min-height: 40px; }
+.dash-search input { min-height: 52px; border-radius: var(--r-m); background: var(--soft); }
+.dash-search-clear { border-radius: 50%; }
+.dash-search-clear:hover { background: var(--sc); }
+
+/* Reiter als Umschalter wie die Sprachwahl; die Wahl fliesst hinüber
+   (js/rund-glas.js) */
+.dash-tabs {
+  display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 30px;
+  border-radius: 999px; background: var(--soft);
+}
+.dash-tab { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; font: 500 16px var(--f-t); }
+.dash-tab.active { background: var(--sc); box-shadow: var(--gewaehlt); border-bottom-color: transparent; }
+
+.storage-info { border-radius: var(--r-l); box-shadow: var(--erhaben); }
+.storage-track { height: 8px; border-radius: 999px; background: var(--soft); }
+.storage-bar { border-radius: 999px; }
+
+.nb-card { border-radius: 3px 10px 10px 3px; }
+/* Die Hefte erscheinen kurz nacheinander, wenn das Regal gefüllt wird –
+   die einzige Bewegung beim Öffnen hier. „backwards“, damit danach das
+   Anheben beim Überfahren wieder greift. Ab dem neunten Heft ohne
+   Verzögerung, sonst wartete man bei vielen Heften. */
+@keyframes regal-auftauchen { from { opacity: 0; transform: translateY(8px); } }
+.nb-grid > .nb-card { animation: regal-auftauchen .45s var(--ease) backwards; }
+.nb-grid > .nb-card:nth-child(2) { animation-delay: .04s; }
+.nb-grid > .nb-card:nth-child(3) { animation-delay: .08s; }
+.nb-grid > .nb-card:nth-child(4) { animation-delay: .12s; }
+.nb-grid > .nb-card:nth-child(5) { animation-delay: .16s; }
+.nb-grid > .nb-card:nth-child(6) { animation-delay: .2s; }
+.nb-grid > .nb-card:nth-child(7) { animation-delay: .24s; }
+.nb-grid > .nb-card:nth-child(8) { animation-delay: .28s; }
+/* Kommt beim Laden Farbe oder Inhalt nach, tauscht dashboard.js den Einband
+   aus – der soll dann nicht ein zweites Mal auftauchen und flackern */
+.nb-grid > .nb-card.getauscht { animation: none; }
+.nb-card-body { border-radius: inherit; }
+.nb-card-role { border-radius: 6px; }
+.dash-tab-count { border-radius: 999px; }
+.search-hit { border-radius: var(--r-m); }
+
+/* ══ HEFTLEISTE ═════════════════════════════════════════════════════════
+   Flach über die ganze Breite wie in website/; die Abschnitte darin sind
+   ein Umschalter wie die Reiter. */
+.viewer-bar #viewer-back { border-radius: 50%; }
+.abschnitt-knopf { border-radius: 999px; }
+.abschnitt-knopf.aktiv { background: var(--sc); box-shadow: var(--gewaehlt); }
+.share-edit-hint { border-radius: var(--r-m); }
+.share-state { border-radius: var(--r-l); }
+
+/* ══ COMMUNITY ══════════════════════════════════════════════════════════ */
+.forum-new-btn { border-radius: 999px; min-height: 50px; padding: 0 24px; }
+.forum-new-btn:active { transform: scale(.97); }
+.forum-form-card { border-radius: var(--r-l); box-shadow: var(--erhaben); }
+.forum-input-group input:not([type="checkbox"]):not([type="radio"]), .forum-input-group select, .forum-input-group textarea,
+.reply-form input:not([type="checkbox"]):not([type="radio"]), .reply-form textarea {
+  border: 0; border-radius: var(--r-s); background: var(--soft);
+}
+.forum-filter-bar {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  border-radius: 999px; background: var(--soft);
+}
+.forum-filter-btn { border-radius: 999px; border: 0; min-height: 42px; padding: 0 18px; }
+.forum-filter-btn.active { background: var(--sc); color: var(--text); box-shadow: var(--gewaehlt); }
+
+.post-item-card { border-radius: var(--r-l); padding: 26px 28px; }
+.post-badge { border-radius: 6px; }
+.forum-del-btn, .reply-toggle-btn, .reply-submit-btn { border-radius: 999px; }
+.reply-item { border-radius: var(--r-s); }
+
+/* ══ VERWALTUNG ═════════════════════════════════════════════════════════ */
+.admin-tabs {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  border-radius: 999px; background: var(--soft); border-bottom: 0;
+}
+.admin-tab { border-radius: 999px; border: 0; min-height: 42px; padding: 0 18px; font: 500 15px var(--f-t); }
+.admin-tab.active { background: var(--sc); color: var(--text); box-shadow: var(--gewaehlt); border-bottom-color: transparent; }
+.tab-zahl { border-radius: 999px; }
+.admin-badge, .marke { border-radius: 6px; }
+.admin-section-block, .meldung-karte, .admin-dialog, .admin-gate { border-radius: var(--r-l); }
+.admin-dialog { box-shadow: var(--schwebt); }
+.admin-field input:not([type="checkbox"]):not([type="radio"]), .admin-field textarea, .admin-field select {
+  border: 0; border-radius: var(--r-s); background: var(--soft);
+}
+.admin-status { border-radius: var(--r-s); }
+.sprach-reiter { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--soft); }
+.sprach-tab { border-radius: 999px; border: 0; min-height: 38px; padding: 0 16px; }
+.sprach-tab.active { background: var(--sc); box-shadow: var(--gewaehlt); color: var(--text); }
+.nachricht-eintrag { border-radius: var(--r-m); }
+.sperre-zeile { border-radius: var(--r-s); }
+
+/* ══ DATENSCHUTZ ════════════════════════════════════════════════════════ */
+.privacy-summary, .privacy-content { border-radius: var(--r-l); }
+.privacy-table-scroll { border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line); }
+.privacy-note { border-radius: var(--r-s); }
+
+/* ══ LANGE TEXTE IN DER COMMUNITY ════════════════════════════════════════
+   >>> Gemeldet: „lange Antworten laufen über den Kasten hinaus und brechen
+   nie um“ <<< Ein Wort ohne Leerzeichen („qwddddd…“) blieb in einer Zeile.
+   overflow-wrap: anywhere bricht es zur Not mitten im Wort.
+   Ab sechs Zeilen wird gekürzt, mit „…“ am Ende und „Mehr“ darunter
+   (js/rund-kuerzen.js). */
+.post-item-card h3, .post-body-text, .reply-text, .post-autor, .reply-meta strong { overflow-wrap: anywhere; }
+.lang-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
+.lang-text.offen { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+.post-body-text.lang-text { margin-bottom: 0; }
+.mehr-knopf {
+  display: inline-flex; align-items: center; min-height: 36px; margin: 2px 0 14px -10px; padding: 0 10px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--accent); font: 500 14px var(--f-t); cursor: pointer;
+}
+.mehr-knopf:hover { background: var(--soft); }
+.reply-item .mehr-knopf { margin-bottom: 0; }
+
+/* ══ HANDY UND TABLET ═══════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  /* Verwaltung: die Reiter stecken in der Kopfzeile und klappten zu einem
+     Klotz zusammen. Jetzt eine eigene Zeile unter Logo und Sprache, die
+     sich seitlich schieben lässt (:has, damit es nur diese Seite trifft). */
+  nav:has(.admin-tabs) { flex-wrap: wrap; row-gap: 6px; padding-top: 8px; padding-bottom: 10px; }
+  nav:has(.admin-tabs) .nav-right { display: contents; }
+  nav:has(.admin-tabs) .lang-sw { margin-left: auto; }
+  nav .admin-tabs {
+    order: 3; flex: 1 1 100%; display: flex; flex-wrap: nowrap;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  nav .admin-tabs::-webkit-scrollbar { display: none; }
+  .admin-tab { flex: none; }
+  .admin-page .page-container { padding-top: 168px; }
+}
+@media (max-width: 768px) {
+  .dash-tabs { display: flex; width: 100%; }
+  .dash-tab { flex: 1 1 auto; justify-content: center; }
+  /* Kategorien: eine Zeile, seitlich schiebbar, statt zwei krummer Reihen */
+  .forum-filter-bar { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .forum-filter-bar::-webkit-scrollbar { display: none; }
+  .forum-filter-btn { flex: none; }
+  .post-item-card { padding: 20px 18px; }
+  .reply-item { padding: 12px 14px; }
+  .post-meta-line { gap: 6px 10px; }
+  .post-zeit, .reply-zeit { font-size: 12px; }
+  .forum-new-btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ══ SCHALTER STATT KÄSTCHEN ════════════════════════════════════════════
+   >>> Gemeldet: „das Häkchen für anonym senden ist SEHR groß und hat einen
+   rechteckigen Kasten um sich“ und „in der Verwaltung sind die Knöpfe zum
+   Ein- und Ausschalten sehr gestreckt“ <<<
+   Die Regeln für Eingabefelder (.reply-form input, .admin-field input)
+   trafen auch Haken und Punkte: volle Breite, Feldhöhe, Feldfläche. Jetzt
+   gelten sie nur noch für Textfelder, und jeder Haken ist ein Schalter
+   wie in der App. Punkte (Einfachauswahl) bleiben rund, nur ohne Streckung. */
+.forum-author-toggle {
+  gap: 10px; min-height: 40px; padding: 0; background: none; box-shadow: none;
+  color: var(--text); font-size: 15px;
+}
+.forum-author-toggle input[type="checkbox"],
+.admin-check input[type="checkbox"] {
+  appearance: none;
+  position: relative; flex: none;
+  /* min-width: .reply-form input verlangt 140 px – das zog den Schalter lang */
+  width: 44px; min-width: 0; height: 26px; min-height: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 999px;
+  background: var(--soft); box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer; transition: background .2s;
+}
+.forum-author-toggle input[type="checkbox"]::after,
+.admin-check input[type="checkbox"]::after,
+.admin-check input[type="checkbox"]:checked::after {
+  content: ''; position: absolute; left: 3px; top: 3px;
+  width: 20px; height: 20px; border: 0; border-radius: 50%;
+  background: #fbfbf8; box-shadow: 0 2px 5px #1e253047, inset 0 -1px 1px #1e253014;
+  transform: none; transition: transform .28s cubic-bezier(.3, 1.3, .5, 1);
+}
+.forum-author-toggle input[type="checkbox"]:checked,
+.admin-check input[type="checkbox"]:checked { background: var(--tinte); box-shadow: inset 0 1px 2px #1e253033; }
+.forum-author-toggle input[type="checkbox"]:checked::after,
+.admin-check input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.forum-author-toggle input[type="checkbox"]:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
+.admin-check input[type="radio"] { width: 20px; height: 20px; min-height: 0; box-shadow: none; }
+.admin-check input[type="radio"]:checked::after { left: 5px; top: 5px; }
+.admin-check { min-height: 40px; gap: 12px; }
+
+/* ══ NAME LINKS, DATUM RECHTS ═══════════════════════════════════════════
+   >>> Gemeldet: „wer anonym schreibt, bei dem rückt das Datum an die Stelle
+   des Namens – der Name soll einfach ‚Anonym‘ heißen und das Datum immer
+   rechts stehen“ <<< (js/seite-forum.js, renderFeed) */
+.post-meta-line { justify-content: flex-start; gap: 10px 14px; }
+.post-autor { font-size: 15px; font-weight: 500; color: var(--text); }
+.post-zeit, .reply-zeit { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.reply-meta { justify-content: flex-start; align-items: center; gap: 10px; }
+.post-autor.anonym, .reply-meta .anonym { font-weight: 400; font-style: italic; color: var(--muted); }
+
+/* ══ WAS BLAU WAR ════════════════════════════════════════════════════════
+   >>> Gewünscht: „nichts hinzufügen, nur anschauen, was schon blau ist, und
+   dort die Farbe ändern – in Verwaltung, Forum und Dashboard“ <<<
+   Staubblau (--accent, --c2, --s2) stand fast überall, wo etwas gewählt,
+   gedrückt oder hervorgehoben war. Jetzt:
+     · Knöpfe und Gewähltes in Tinte – wie der Hauptknopf der Startseite
+     · Fragen im Forum in Flieder statt Staubblau (Fehler bleiben Rosé,
+       das Team Salbei)
+     · Speicherbalken im Dashboard in Salbei (dashboard.js)
+     · kleine Marken in der Verwaltung in Sand und Flieder
+   Blau bleibt nur noch für den Fokusrahmen der Tastatur. */
+:root { --tinte: #2c3440; --auf-tinte: #fbfbf8; }
+@media (prefers-color-scheme: dark) { :root { --tinte: #eceee9; --auf-tinte: #20252e; } }
+
+.btn-p, .btn-m.warn, .forum-new-btn, .reply-submit-btn { background: var(--tinte); color: var(--auf-tinte); }
+.btn-p:hover, .btn-m.warn:hover, .forum-new-btn:hover, .reply-submit-btn:hover { background: color-mix(in srgb, var(--tinte) 84%, var(--c2)); }
+
+/* Forum */
+.post-item-card.question { box-shadow: inset 4px 0 0 var(--c3), 0 0 0 1px var(--line); }
+.post-item-card.question:hover { box-shadow: inset 4px 0 0 var(--c3), 0 0 0 1px var(--line), 0 24px 44px -34px #0008; }
+.post-badge.question { background: var(--s3); color: color-mix(in oklab, var(--c3) 55%, var(--text)); }
+.post-badge.bug { color: color-mix(in oklab, var(--c4) 55%, var(--text)); }
+.reply-toggle-btn, .mehr-knopf { color: var(--text); }
+
+/* Dashboard */
+.dash-tab-count { background: var(--tinte); color: var(--auf-tinte); }
+.storage-bar { background: var(--c1); }
+
+/* Verwaltung */
+.meldung-besitzer { background: var(--s5); }
+.meldung-oft { color: color-mix(in oklab, var(--c4) 60%, var(--text)); }
+.marke.wie { background: var(--s3); }
+.admin-check:hover input:not(:checked) { border-color: var(--tinte); }
+.admin-check input[type="radio"]:checked { border-color: var(--tinte); background: var(--tinte); }
+.admin-check input[type="radio"]:checked::after { background: var(--auf-tinte); }
+.nachricht-eintrag > summary:hover { color: var(--text); }
+
+/* Datenschutz: die Kurzübersicht in zartem Salbei statt Blau */
+.privacy-summary { background: color-mix(in srgb, var(--c1) 14%, var(--sc)); }

@@ -178,7 +178,7 @@ function insertFormula(latex, displayMode) {
   const ort = typeof einfuegeStelle === 'function' ? einfuegeStelle() : null;
   const textDiv = document.activeElement;
   let pgEl = ort ? document.querySelector('.j-page[data-pgid="' + CSS.escape(ort.pgId) + '"]') : null;
-  if (!pgEl) pgEl = (textDiv && textDiv.closest) ? textDiv.closest('[data-pgid]') : null;
+  if (!pgEl) pgEl = (textDiv?.closest) ? textDiv.closest('[data-pgid]') : null;
   if (!pgEl && S.activePgId) {
     pgEl = document.querySelector('[data-pgid="' + CSS.escape(S.activePgId) + '"]');
   }
@@ -198,8 +198,7 @@ function insertFormula(latex, displayMode) {
      hat der Nutzer hingesehen. Sonst in die Mitte des sichtbaren Teils. */
   let x = 72, y = 120;
   const sel = window.getSelection();
-  if (sel && sel.rangeCount && textDiv && textDiv.classList
-      && textDiv.classList.contains('j-text')) {
+  if (sel?.rangeCount && textDiv?.classList?.contains('j-text')) {
     const r = sel.getRangeAt(0).getBoundingClientRect();
     const pr = pgEl.getBoundingClientRect();
     if (r.width || r.height) {
@@ -361,7 +360,7 @@ function normalToLatex(quelle) {
         keine Grenze nach „int" und wäre nie erkannt worden – gerade die
         Integrale mit Grenzen also nicht. */
   s = s.replace(/(?<![A-Za-z])[a-zA-Z]{2,}(?![A-Za-z])/g, wort =>
-    Object.prototype.hasOwnProperty.call(FORMEL_WOERTER, wort)
+    Object.hasOwn(FORMEL_WOERTER, wort)
       ? FORMEL_WOERTER[wort] + ' '
       : wort);
 
@@ -418,7 +417,7 @@ function bindFormulaClicks(textDiv) {
    Seitentext, damit er auch für Formeln gilt, die später dazukommen. */
 document.addEventListener('dblclick', e => {
   const span = e.target.closest('.j-formula');
-  if (span && span.closest('.j-text')) {
+  if (span?.closest('.j-text')) {
     e.preventDefault();
     e.stopPropagation();
     editFormula(span);

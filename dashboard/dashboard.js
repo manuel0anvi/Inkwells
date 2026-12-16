@@ -68,14 +68,15 @@ function zeigeWiederVerbinden() {
     leiste.style.cssText = 'position:fixed; left:50%; bottom:max(16px, env(safe-area-inset-bottom));'
       + 'transform:translateX(-50%); z-index:5000; width:min(560px, calc(100% - 32px));'
       + 'display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:10px;'
-      + 'background:var(--navy-2, #141a2a); border:0.5px solid var(--gold-light, #e0a63a);'
-      + 'box-shadow:0 10px 30px rgba(0,0,0,.45); font-family:Jost,sans-serif;';
+      + 'background:var(--sc); box-shadow:0 24px 50px -24px #000a, 0 0 0 1px var(--line);'
+      + 'font-family:var(--f-t);';
     const text = document.createElement('span');
     text.className = 'wieder-verbinden-text';
-    text.style.cssText = 'flex:1; font-size:12.5px; line-height:1.5; color:var(--text-body, #ddd);';
+    text.style.cssText = 'flex:1; font-size:15px; line-height:1.5; color:var(--text);';
     const knopf = document.createElement('button');
     knopf.className = 'btn-m';
-    knopf.style.cssText = 'white-space:nowrap; padding:8px 14px; font-size:12px;';
+    knopf.classList.add('warn');
+    knopf.style.cssText = 'white-space:nowrap;';
     knopf.addEventListener('click', () => {
       knopf.disabled = true;
       // Direkt im Tipp – sonst blockiert Safari das Fenster
@@ -96,7 +97,7 @@ function zeigeWiederVerbinden() {
 
   // Die Übersicht wartet sonst ewig auf „Lade Notizbücher…“
   const grid = document.getElementById('dashboard-grid');
-  if (grid && grid.textContent.trim() === (t('dash_loading') || 'Lade Notizbücher…')) grid.innerHTML = '';
+  if (grid && grid.textContent.trim() === (t('dash_loading') || 'Lade Notizbücher…')) grid.replaceChildren();
 }
 
 const webappDashboard = document.getElementById('webapp-dashboard');
@@ -208,7 +209,8 @@ function renderStorageBar(quota, ownBytes) {
   text.textContent = `${formatBytes(quota.usage)} / ${formatBytes(quota.limit)} `
     + `· ${t('dash_storage_free')}: ${formatBytes(quota.free)}`;
   bar.style.width = `${percent}%`;
-  bar.style.background = percent > 90 ? '#d9534f' : percent > 75 ? '#e0a63a' : 'var(--gold)';
+  // Salbei statt Blau (css/rund.css, „Was blau war“); voll wird Sand, übervoll Rot
+  bar.style.background = percent > 90 ? 'var(--red)' : percent > 75 ? 'var(--c5)' : 'var(--c1)';
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -275,7 +277,7 @@ async function loadNotebookStubs() {
         __seiten: Number.isFinite(seiten) ? seiten : (Number.isFinite(gemerkt.s) ? gemerkt.s : null),
         updatedAt: file.modifiedTime || '', __datei: file, __laden: null, __fertig: false
       });
-      seenIds.set(id, notebooks[notebooks.length - 1]);
+      seenIds.set(id, notebooks.at(-1));
     }
   }
 
@@ -291,7 +293,7 @@ async function loadNotebookStubs() {
     reihenfolge = await provider.ladeReihenfolge(cloudJson, folderId);
     if (reihenfolge) break;
   }
-  if (reihenfolge && reihenfolge.length) {
+  if (reihenfolge?.length) {
     const rang = new Map(reihenfolge.map((id, i) => [id, i]));
     const schluessel = new Map(notebooks.map((nb, i) =>
       [nb, rang.has(String(nb.id)) ? rang.get(String(nb.id)) : rang.size + i]));
@@ -339,7 +341,7 @@ async function leseKopf(eintrag) {
   const res = await cloudFetch(getActiveProvider().downloadUrl(eintrag.__datei.id), { Range: 'bytes=0-2047' });
   // Hält sich der Anbieter nicht an Range, wird nach dem ersten Stück abgebrochen
   let text = '';
-  if (res.body && res.body.getReader) {
+  if (res.body?.getReader) {
     const leser = res.body.getReader();
     const dekoder = new TextDecoder();
     while (text.length < 2048) {
@@ -373,6 +375,8 @@ function leseAlleKoepfe() {
         const karte = kartenJeHeft.get(eintrag);
         if (karte) {
           const neu = baueKarte(eintrag);
+          // Ausgetauscht, nicht neu: taucht nicht noch einmal auf (css/rund.css)
+          neu.classList.add('getauscht');
           karte.replaceWith(neu);
           kartenJeHeft.set(eintrag, neu);
         }
@@ -517,7 +521,7 @@ async function ladeHeftText(file, beiSeite) {
 
   const res = await cloudFetch(getActiveProvider().downloadUrl(file.id));
   let text;
-  if (beiSeite && res.body && res.body.getReader) {
+  if (beiSeite && res.body?.getReader) {
     const zerleger = seitenZerleger(beiSeite);
     const leser = res.body.getReader();
     const dekoder = new TextDecoder();
@@ -561,7 +565,12 @@ function ladeHeft(eintrag) {
       // Schon vollständig aufbereitet – renderNotebook muss nicht noch einmal kopieren
       Object.defineProperty(notebook, '__fertig', { value: true });
       Object.defineProperty(notebook, '__dateiGroesse', { value: Number(file.size) || 0 });
-      kartenMerken(file.id, { c: notebook.color, b: notebook.defaultBg, s: getNotebookPages(notebook).length });
+      kartenMerken(file.id, {
+        c: notebook.color, b: notebook.defaultBg, s: getNotebookPages(notebook).length,
+        // Nur Kennung, Name und Farbe: genug für Knöpfe und Streifen beim nächsten Öffnen
+        a: (notebook.sections || []).filter(s => s && s.id != null)
+          .map(s => ({ id: s.id, name: s.name, color: s.color }))
+      });
       heftAngekommen(eintrag, notebook);
       return notebook;
     })();
@@ -590,6 +599,7 @@ function heftAngekommen(eintrag, notebook) {
     if (doppelt) karte.remove();
     else {
       const neu = baueKarte(notebook);
+      neu.classList.add('getauscht');
       karte.replaceWith(neu);
       kartenJeHeft.set(notebook, neu);
     }
@@ -706,9 +716,9 @@ async function showDashboard() {
       redirectToLogin();
       return;
     }
-    grid.innerHTML = '';
+    grid.replaceChildren();
     const fehlerText = document.createElement('p');
-    fehlerText.style.color = '#d9534f';
+    fehlerText.style.color = 'var(--red)';
     fehlerText.textContent = `${t('dash_err') || 'Fehler:'} ${err.message}`;
     grid.appendChild(fehlerText);
   }
@@ -719,7 +729,7 @@ async function showDashboard() {
 const kartenJeHeft = new Map();
 
 function renderNotebookCards(notebooks, grid) {
-  grid.innerHTML = '';
+  grid.replaceChildren();
   kartenJeHeft.clear();
   for (const nb of notebooks) {
     const card = baueKarte(nb);
@@ -747,7 +757,7 @@ function baueKarte(nb) {
   const laedt = !nb.__fertig;
   const pageCount = laedt ? (nb.__seiten || 0) : getNotebookPages(nb).length;
   const pageLabel = pageCount !== 1 ? (t('pages') || 'Seiten') : (t('page') || 'Seite');
-  const farbe = nb.color || '#c8a96e';
+  const farbe = nb.color || '#7d9cb8';
 
   const card = document.createElement('div');
   card.className = 'nb-card' + (laedt ? ' nb-card-laedt' : '');
@@ -861,13 +871,13 @@ function runSearch(rawQuery) {
   const hits = [];
 
   for (const nb of allNotebooks) {
-    if (nb.name && nb.name.toLowerCase().includes(query)) {
+    if (nb.name?.toLowerCase().includes(query)) {
       hits.push({ kind: 'notebook', nb, label: nb.name });
     }
 
     const sections = Array.isArray(nb.sections) ? nb.sections : [];
     for (const sec of sections) {
-      if (sec.name && sec.name.toLowerCase().includes(query)) {
+      if (sec.name?.toLowerCase().includes(query)) {
         hits.push({ kind: 'section', nb, sec, label: sec.name });
       }
     }
@@ -906,14 +916,14 @@ function renderSearchResults(result) {
   // Keine Suche aktiv: zurück zur normalen Übersicht
   if (!result) {
     results.style.display = 'none';
-    results.innerHTML = '';
+    results.replaceChildren();
     grid.style.display = '';
     return;
   }
 
   grid.style.display = 'none';
   results.style.display = 'block';
-  results.innerHTML = '';
+  results.replaceChildren();
 
   if (!result.hits.length) {
     const empty = document.createElement('p');
@@ -1060,7 +1070,7 @@ let _oeffnenLauf = 0;
 
 function renderNotebook(nb, opt = {}) {
   const lauf = opt.lauf || ++_oeffnenLauf;
-  if (nb && nb.__datei && !nb.__fertig) {
+  if (nb?.__datei && !nb.__fertig) {
     zeigeHeftLaedt(nb);
     /* Die Seiten, die schon angekommen sind, stehen sofort da – im Heft,
        das dabei Seite für Seite entsteht (seitenZerleger). */
@@ -1070,16 +1080,34 @@ function renderNotebook(nb, opt = {}) {
       if (!entstehend) {
         entstehend = { ...kopf, pages: [] };
         entstehend.name = entstehend.name || nb.name;
-        entstehend.color = entstehend.color || nb.color || '#c8a96e';
+        entstehend.color = entstehend.color || nb.color || '#7d9cb8';
         entstehend.defaultBg = entstehend.defaultBg || nb.defaultBg || 'ruled';
-        viewerPages.innerHTML = '';
+        /* Die Abschnitte stehen in der Datei HINTER den Seiten und kämen
+           erst mit dem ganzen Heft. Bis dahin gelten die vom letzten Besuch
+           (kartenMerken) – Knöpfe und Farbstreifen stehen so gleich da.
+           Hat sich seither etwas geändert, richtet es das fertige Heft. */
+        if (!Array.isArray(entstehend.sections) || !entstehend.sections.length) {
+          const gemerkt = (kartenMerkzettel()[nb.__datei.id] || {}).a;
+          if (Array.isArray(gemerkt)) entstehend.sections = gemerkt;
+        }
+        viewerPages.replaceChildren();
         pageScalers.length = 0;
         renderPagesLazy(entstehend, [], viewerPages);
       }
       entstehend.pages.push(seite);
       seiteAnhaengen(entstehend, seite, index, viewerPages);
       viewerPageCountTop.textContent = (index + 1) + ' …';
+      // Einmal je Bild statt je Seite – es kommen oft Dutzende auf einmal
+      if (entstehend.sections && !abschnitteGeplant) {
+        abschnitteGeplant = true;
+        requestAnimationFrame(() => {
+          abschnitteGeplant = false;
+          if (lauf !== _oeffnenLauf || nb.__seitenHoerer !== beiSeite) return;   // schon fertig geladen
+          zeigeAbschnitte(entstehend, entstehend.pages, document.getElementById('viewer-abschnitte'));
+        });
+      }
     };
+    let abschnitteGeplant = false;
     nb.__seitenHoerer = beiSeite;
     const laden = ladeHeft(nb);
     // Was der Hintergrund schon geholt hat, steht sofort da
@@ -1090,9 +1118,9 @@ function renderNotebook(nb, opt = {}) {
       renderNotebook(fertig, { lauf, behalteSeiten: !!entstehend });
     }).catch(() => {
       if (lauf !== _oeffnenLauf) return;
-      viewerPages.innerHTML = '';
+      viewerPages.replaceChildren();
       const hinweis = document.createElement('p');
-      hinweis.style.cssText = 'color:#d9534f;text-align:center;padding:40px 16px;';
+      hinweis.style.cssText = 'color:var(--red);text-align:center;padding:40px 16px;';
       hinweis.textContent = t('dash_err') || 'Fehler:';
       viewerPages.appendChild(hinweis);
     });
@@ -1101,7 +1129,7 @@ function renderNotebook(nb, opt = {}) {
 
   // Aus der Übersicht kommt es schon aufbereitet – eine zweite tiefe Kopie
   // eines mehrere Megabyte großen Hefts wäre nur Wartezeit
-  const notebook = (nb && nb.__fertig) ? nb : normalizeNotebookRecord(nb);
+  const notebook = (nb?.__fertig) ? nb : normalizeNotebookRecord(nb);
   if (!notebook) return;
 
   currentNotebook = notebook;
@@ -1123,8 +1151,8 @@ function renderNotebook(nb, opt = {}) {
 
   const viewerTitle = document.getElementById('viewer-title');
   viewerTitle.textContent = notebook.name || 'Untitled';
-  viewerTitle.style.borderBottom = `3px solid ${notebook.color || 'var(--gold)'}`;
-  viewerTitle.style.paddingBottom = '4px';
+  viewerTitle.style.borderBottom = `2px solid ${notebook.color || 'var(--accent)'}`;
+  viewerTitle.style.paddingBottom = '2px';
   viewerTitle.style.display = 'inline-block';
 
   // Adresszeile mitführen, damit der Teilen-Link zum offenen Heft passt
@@ -1144,14 +1172,14 @@ function renderNotebook(nb, opt = {}) {
     return;
   }
 
-  viewerPages.innerHTML = '';
+  viewerPages.replaceChildren();
   pageScalers.length = 0;
   zeigeAbschnitteImBetrachter(notebook, []);
 
   if (!pages.length) {
     const empty = document.createElement('div');
     empty.style.cssText = 'max-width:960px;width:100%;margin:0 auto;padding:36px 24px;border-radius:18px;'
-      + 'background:rgba(255,255,255,0.08);color:var(--cream);text-align:center;font-family:"Jost",sans-serif;';
+      + 'background:var(--sc);color:var(--muted);text-align:center;font-family:var(--f-t);';
     empty.textContent = lang === 'en' ? 'This notebook has no pages.'
       : lang === 'it' ? 'Questo quaderno non ha pagine.'
       : 'Dieses Notizbuch hat keine Seiten.';
@@ -1184,7 +1212,7 @@ function zeigeHeftLaedt(nb) {
   viewerPageCountTop.textContent = '';
   // Die Abschnitte des vorigen Hefts gehören nicht über dieses
   zeigeAbschnitte({ sections: [] }, [], document.getElementById('viewer-abschnitte'));
-  viewerPages.innerHTML = '';
+  viewerPages.replaceChildren();
   pageScalers.length = 0;
   const hinweis = document.createElement('p');
   hinweis.style.cssText = 'color:var(--text-muted);text-align:center;padding:40px 16px;font-family:"Jost",sans-serif;';
@@ -1278,17 +1306,25 @@ let shareHead = null;
 function shareEl(id) { return document.getElementById(id); }
 
 /* ── Link-Zeile: Schalter + Rolle ⇄ linkMode ────────────────────────
-   In Firestore ist es EIN Wert ('off' | 'view' | 'edit'), in der
+   In Firestore ist es EIN Wert ('off' | 'view' | 'comment' | 'edit'), in der
    Oberfläche sind es zwei Bedienelemente. Hier die Übersetzung.
    ─────────────────────────────────────────────────────────────────── */
 
+/* Lesen, kommentieren (lesen und Kommentare, Text bleibt) oder bearbeiten.
+   Was keiner davon ist, wird zum vorsichtigsten. */
+const ROLLEN = ['view', 'comment', 'edit'];
+function rolleAusWahl(wert) { return ROLLEN.includes(wert) ? wert : 'view'; }
+function rollenName(rolle) {
+  return rolle === 'edit' ? t('role_edit') : rolle === 'comment' ? t('role_comment') : t('role_view');
+}
+
 function selectedLinkMode() {
   if (!shareEl('share-dlg-link-on')?.checked) return 'off';
-  return shareEl('share-dlg-link-role')?.value === 'edit' ? 'edit' : 'view';
+  return rolleAusWahl(shareEl('share-dlg-link-role')?.value);
 }
 
 function showLinkMode(mode) {
-  const on = mode === 'view' || mode === 'edit';
+  const on = ROLLEN.includes(mode);
   const toggle = shareEl('share-dlg-link-on');
   const role = shareEl('share-dlg-link-role');
   if (toggle) toggle.checked = on;
@@ -1353,14 +1389,14 @@ async function openShareDialog() {
   shareEl('share-dlg-intro').textContent = t('share_intro');
   shareEl('share-dlg-warning').textContent = t('share_warning');
   shareEl('share-dlg-status').textContent = '';
-  shareEl('share-dlg-people').innerHTML = '';
+  shareEl('share-dlg-people').replaceChildren();
   shareEl('share-dlg-link-row').style.display = 'none';
   shareEl('share-dlg-link').value = '';
   shareEl('share-dlg-revoke').style.display = 'none';
   setShareBusy(false);
   showLinkMode(entry?.linkMode || 'off');
 
-  overlay.style.display = 'flex';
+  if (!overlay.open) overlay.showModal();
 
   // Ohne Netz sofort Bescheid geben, statt in eine Zeitgrenze zu laufen
   const needs = shareEl('share-dlg-needs-account');
@@ -1476,7 +1512,7 @@ function renderShareHead() {
 
 function renderSharePeople() {
   const box = shareEl('share-dlg-people');
-  box.innerHTML = '';
+  box.replaceChildren();
   if (!shareHead) return;
 
   const rows = window.InkwellsShare.listMembers(shareHead);
@@ -1503,10 +1539,10 @@ function renderSharePeople() {
     via.textContent = person.via === 'link' ? t('share_via_link') : t('share_via_invite');
 
     const select = document.createElement('select');
-    for (const value of ['view', 'edit']) {
+    for (const value of ROLLEN) {
       const option = document.createElement('option');
       option.value = value;
-      option.textContent = value === 'edit' ? t('role_edit') : t('role_view');
+      option.textContent = rollenName(value);
       if (person.role === value) option.selected = true;
       select.appendChild(option);
     }
@@ -1550,8 +1586,7 @@ function renderSharePeople() {
 }
 
 function closeShareDialog() {
-  document.getElementById('share-overlay').style.display = 'none';
-  shareHead = null;
+  document.getElementById('share-overlay').close();
 }
 
 /**
@@ -1662,7 +1697,7 @@ async function addSharePerson() {
   const status = shareEl('share-dlg-status');
   const input = shareEl('share-dlg-mail');
   if (!input.value.trim()) return;
-  const role = shareEl('share-dlg-role').value === 'edit' ? 'edit' : 'view';
+  const role = rolleAusWahl(shareEl('share-dlg-role').value);
 
   setShareBusy(true);
   shareStatus(shareHead ? t('share_inviting') : t('share_working'));
@@ -1751,7 +1786,7 @@ async function revokeCurrentShare() {
     shareEl('share-dlg-link-row').style.display = 'none';
     shareEl('share-dlg-link').value = '';
     shareEl('share-dlg-revoke').style.display = 'none';
-    shareEl('share-dlg-people').innerHTML = '';
+    shareEl('share-dlg-people').replaceChildren();
     showLinkMode('off');
     status.textContent = t('share_revoked');
   } catch (err) {
@@ -1791,9 +1826,12 @@ document.getElementById('share-dlg-mail').addEventListener('keydown', (e) => {
 // solange der Schalter aus ist, kann also nicht allein auslösen.
 document.getElementById('share-dlg-link-on').addEventListener('change', applyShareLinkMode);
 document.getElementById('share-dlg-link-role').addEventListener('change', applyShareLinkMode);
-document.getElementById('share-overlay').addEventListener('click', (e) => {
-  if (e.target === document.getElementById('share-overlay')) closeShareDialog();
+const shareOverlay = document.getElementById('share-overlay');
+shareOverlay.addEventListener('click', (e) => {
+  if (e.target === shareOverlay) closeShareDialog();
 });
+// Auf jedem Weg hinaus, auch mit Escape, ist der geladene Kopf vergessen
+shareOverlay.addEventListener('close', () => { if (!shareOverlay.open) shareHead = null; });
 
 /* ══════════════════════════════════════════════════════════════════════
    TAB „GETEILTE DOKUMENTE"
@@ -1887,8 +1925,8 @@ function renderMicrosoftLinkButton(hint, danach) {
      Erkannt wird er an der Klasse, nicht mehr an einer Kennung: seit es
      ihn an zwei Stellen gibt, gäbe eine Kennung sie doppelt. */
   btn.className = 'btn-m ms-link-btn';
-  btn.style.cssText = 'padding:8px 18px; font-size:12px; margin:0 0 24px;'
-    + 'background:var(--gold-dim); border-color:var(--gold-light); color:var(--gold-light);';
+  btn.classList.add('warn');
+  btn.style.cssText = 'margin:0 0 24px;';
   btn.textContent = t('shared_link_microsoft') || 'Für geteilte Dokumente anmelden';
 
   btn.addEventListener('click', async () => {
@@ -1936,12 +1974,12 @@ function renderGoogleLinkButton(hint) {
 
   const btn = document.createElement('button');
   btn.className = 'btn-m ms-link-btn';
-  btn.style.cssText = 'padding:8px 18px; font-size:12px; margin:0 0 16px;'
-    + 'background:var(--gold-dim); border-color:var(--gold-light); color:var(--gold-light);';
+  btn.classList.add('warn');
+  btn.style.cssText = 'margin:0 0 16px;';
   btn.textContent = t('share_confirm_google') || 'Mit Google bestätigen';
   btn.addEventListener('click', () => {
     btn.disabled = true;
-    const zurueck = currentNotebook && currentNotebook.id
+    const zurueck = currentNotebook?.id
       ? 'dashboard/?nb=' + encodeURIComponent(currentNotebook.id)
       : 'dashboard/';
     startCloudLogin(zurueck, 'google');
@@ -1960,7 +1998,7 @@ function renderSharedDocs() {
   const grid = document.getElementById('shared-grid');
   const hint = document.getElementById('shared-hint');
   if (!grid) return;
-  grid.innerHTML = '';
+  grid.replaceChildren();
   // Liegt außerhalb des Rasters, wird von grid.innerHTML also nicht geleert
   removeMicrosoftLinkButton(hint);
 
@@ -1990,7 +2028,7 @@ function renderSharedDocs() {
   const myMail = api.currentIdentity()?.email || '';
 
   for (const head of sharedDocs) {
-    const role = head.roleFor(myMail) === 'edit' ? 'edit' : 'view';
+    const role = head.roleFor(myMail) || 'view';
 
     const card = document.createElement('div');
     card.className = 'nb-card';
@@ -2009,7 +2047,7 @@ function renderSharedDocs() {
 
     const badge = document.createElement('span');
     badge.className = 'nb-card-role' + (role === 'edit' ? ' can-edit' : '');
-    badge.textContent = role === 'edit' ? t('role_edit') : t('role_view');
+    badge.textContent = rollenName(role);
 
     const meta = document.createElement('div');
     meta.className = 'nb-card-meta';

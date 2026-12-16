@@ -9,37 +9,38 @@
    <style>-Block. Wer die Community-Ansicht ändert, ändert die
    Moderationsansicht automatisch mit – vorher waren es zwei Fassungen,
    die auseinanderlaufen konnten.
+
+   Im Neuentwurf: Beiträge sind Blätter auf dem Grund (Fläche, kein Rahmen),
+   die Art des Beitrags zeigt ein Farbstreifen – Staubblau für Fragen, Rosé
+   für Fehler. Felder sind zarte Flächen ohne Linie.
    ══════════════════════════════════════════════════════════════════════ */
 
 .forum-new-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: var(--gold-dim);
-  border: 0.5px solid var(--gold-light);
-  color: var(--gold-light);
-  padding: 10px 22px;
-  font-family: 'Jost', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  gap: 10px;
+  min-height: 52px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  color: var(--on);
+  padding: 0 24px;
+  font: 500 16px var(--f-t);
   cursor: pointer;
-  transition: background .2s, transform .1s;
-  margin-bottom: 30px;
+  transition: background .25s, transform .25s var(--ease);
+  margin-bottom: 36px;
 }
 .forum-new-btn:hover {
-  background: rgba(201,162,39,0.25);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
 }
 .forum-form-card {
-  background: var(--navy-card);
-  border: 0.5px solid var(--navy-border);
-  padding: 30px;
-  border-radius: 8px;
-  margin-bottom: 40px;
+  background: var(--sc);
+  padding: clamp(22px, 4vw, 36px);
+  border-radius: 12px;
+  box-shadow: 0 24px 50px -40px #0006;
+  margin-bottom: 44px;
   display: none;
-  animation: fu .4s ease forwards;
+  animation: fu .22s var(--ease) forwards;
 }
 .forum-form-card.open {
   display: block;
@@ -48,7 +49,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 .forum-input-header {
   display: flex;
@@ -57,24 +58,25 @@
   gap: 12px;
 }
 .forum-input-group label {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold-light);
+  font-size: 14px;
+  color: var(--muted);
 }
 .forum-input-group input, .forum-input-group select, .forum-input-group textarea {
-  padding: 12px;
-  background: rgba(0,0,0,0.25);
-  border: 0.5px solid var(--navy-border);
-  color: var(--cream);
-  border-radius: 4px;
-  font-family: 'Jost', sans-serif;
-  font-size: 14px;
+  min-height: 46px;
+  padding: 10px 14px;
+  background: var(--feld);
+  border: 0;
+  color: var(--text);
+  border-radius: 8px;
+  font: 16px var(--f-t);
   width: 100%;
 }
+.forum-input-group textarea {
+  line-height: 1.6;
+}
 .forum-input-group input:focus, .forum-input-group select:focus, .forum-input-group textarea:focus {
-  border-color: var(--gold);
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
 }
 .forum-author-row {
   display: flex;
@@ -85,80 +87,84 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 14px;
+  color: var(--muted);
   cursor: pointer;
 }
 .forum-author-toggle input {
   width: auto;
-  accent-color: var(--gold-light);
+  min-height: 0;
+  accent-color: var(--accent);
 }
 .forum-form-note {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--muted);
   margin-top: -6px;
 }
 .forum-char-counter {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.4;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
+  color: var(--muted);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .forum-limit-note {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.4;
-  color: var(--text-muted);
+  color: var(--muted);
   margin-top: 6px;
 }
+/* Die Filter sind leise Wörter, das gewählte liegt auf einer Fläche */
 .forum-filter-bar {
   display: flex;
-  gap: 12px;
+  gap: 4px;
   margin-bottom: 30px;
-  border-bottom: 0.5px solid var(--navy-border);
-  padding-bottom: 14px;
   flex-wrap: wrap;
 }
 .forum-filter-btn {
+  min-height: 40px;
   background: transparent;
-  border: 0.5px solid transparent;
-  color: var(--text-muted);
-  font-family: 'Jost', sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  font: 400 15px var(--f-t);
+  padding: 0 14px;
   cursor: pointer;
-  transition: color .2s, border-color .2s;
+  transition: color .25s, background .25s;
 }
 .forum-filter-btn:hover {
-  color: var(--gold-light);
+  color: var(--text);
 }
 .forum-filter-btn.active {
-  border-color: var(--gold-light);
-  color: var(--gold-light);
-  background: var(--gold-dim);
+  color: var(--text);
+  background: var(--soft);
 }
 .post-item-card {
-  background: var(--navy-card);
-  border: 0.5px solid var(--navy-border);
-  border-radius: 8px;
-  padding: 26px 30px;
-  margin-bottom: 24px;
+  background: var(--sc);
+  border-radius: 10px;
+  padding: 28px 32px;
+  margin-bottom: 22px;
   text-align: left;
   position: relative;
   overflow: hidden;
-  transition: border-color .2s;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: box-shadow .3s var(--ease);
 }
 .post-item-card:hover {
-  border-color: rgba(201,162,39,0.35);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 44px -34px #0008;
 }
 .post-item-card.question {
-  border-left: 4px solid var(--gold);
+  box-shadow: inset 4px 0 0 var(--c2), 0 0 0 1px var(--line);
 }
 .post-item-card.bug {
-  border-left: 4px solid #d9534f;
+  box-shadow: inset 4px 0 0 var(--c4), 0 0 0 1px var(--line);
+}
+.post-item-card.question:hover {
+  box-shadow: inset 4px 0 0 var(--c2), 0 0 0 1px var(--line), 0 24px 44px -34px #0008;
+}
+.post-item-card.bug:hover {
+  box-shadow: inset 4px 0 0 var(--c4), 0 0 0 1px var(--line), 0 24px 44px -34px #0008;
 }
 .post-meta-line {
   display: flex;
@@ -169,68 +175,58 @@
   gap: 10px;
 }
 /* Löschknopf der Moderation. Steckt in derselben Zeile wie Verfasser und
-   Datum und ist bewusst zurückhaltend – rot, aber ohne Fläche, damit er
-   den Beitrag nicht überstrahlt. */
+   Datum und ist bewusst zurückhaltend – rote Schrift, Fläche erst beim
+   Überfahren, damit er den Beitrag nicht überstrahlt. */
 .forum-del-btn {
+  min-height: 32px;
   background: transparent;
-  border: 0.5px solid rgba(217,83,79,0.4);
-  color: #d9534f;
-  font-family: 'Jost', sans-serif;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 3px;
+  border: 0;
+  color: var(--red);
+  font: 500 13px var(--f-t);
+  padding: 0 10px;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background .2s, border-color .2s;
+  transition: background .2s;
 }
-.forum-del-btn:hover { background: rgba(217,83,79,0.12); border-color: #d9534f; }
+.forum-del-btn:hover { background: var(--rot-flaeche); }
 
 .post-badge {
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 3px;
+  font-size: 13px;
+  padding: 3px 10px;
+  border-radius: 6px;
   font-weight: 500;
 }
 .post-badge.question {
-  background: var(--gold-dim);
-  color: var(--gold-light);
-  border: 0.5px solid rgba(201,162,39,0.3);
+  background: var(--s2);
+  color: var(--text);
 }
 .post-badge.bug {
-  background: rgba(217,83,79,0.12);
-  color: #ffd289;
-  border: 0.5px solid rgba(217,83,79,0.25);
+  background: var(--s4);
+  color: var(--text);
 }
 .post-author-time {
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 14px;
+  color: var(--muted);
 }
 .post-author-time strong {
-  color: var(--gold-light);
-  font-weight: 400;
+  color: var(--text);
+  font-weight: 500;
 }
 .post-item-card h3 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 24px;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--cream);
-  margin-bottom: 8px;
-  line-height: 1.2;
+  font: 400 30px/1.15 var(--f-d);
+  color: var(--text);
+  margin-bottom: 10px;
 }
 .post-body-text {
-  font-size: 14px;
-  color: var(--text-body);
+  font-size: 16px;
+  color: var(--text);
   line-height: 1.7;
   margin-bottom: 20px;
   white-space: pre-wrap;
 }
 .replies-section {
-  border-top: 0.5px solid var(--navy-border);
+  border-top: 1px solid var(--line);
   padding-top: 18px;
   margin-top: 18px;
 }
@@ -241,65 +237,61 @@
   margin-bottom: 12px;
 }
 .replies-title {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold-light);
+  font-size: 14px;
+  color: var(--muted);
 }
 .reply-toggle-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 36px;
   background: transparent;
-  border: 0.5px solid var(--gold);
-  color: var(--gold-light);
-  padding: 5px 14px;
-  font-family: 'Jost', sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  border: 0;
+  border-radius: 8px;
+  color: var(--accent);
+  padding: 0 12px;
+  font: 500 14px var(--f-t);
   cursor: pointer;
   transition: background .2s;
 }
 .reply-toggle-btn:hover {
-  background: var(--gold-dim);
+  background: var(--soft);
 }
 .reply-item {
-  background: rgba(0,0,0,0.15);
-  border: 0.5px solid rgba(255,255,255,0.03);
+  background: var(--bg);
   padding: 14px 18px;
-  border-radius: 4px;
+  border-radius: 8px;
   margin-bottom: 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .reply-item:last-child {
   margin-bottom: 0;
 }
 
 /* ── Die Antwort des Teams ────────────────────────────────────────────
-   Sie steht immer ganz oben (js/firebase.js). Der goldene Streifen an
-   der linken Kante sagt, dass das keine Laune der Reihenfolge ist,
-   sondern die Antwort, auf die es ankommt. */
+   Sie steht immer ganz oben (js/firebase.js). Die Fläche in Salbei und der
+   Streifen an der linken Kante sagen, dass das keine Laune der Reihenfolge
+   ist, sondern die Antwort, auf die es ankommt. */
 .reply-item.vom-team {
-  border-left: 2px solid var(--gold-light);
-  background: rgba(212, 168, 87, 0.07);
+  background: var(--s1);
+  box-shadow: inset 3px 0 0 var(--c1);
 }
 .reply-item.vom-team .reply-meta strong {
-  color: var(--gold-light);
+  color: var(--ok);
 }
 .reply-meta {
   display: flex;
   justify-content: space-between;
-  color: var(--text-muted);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 13px;
   margin-bottom: 6px;
 }
 .reply-meta strong {
-  color: var(--gold-light);
-  font-weight: 400;
+  color: var(--text);
+  font-weight: 500;
 }
 .reply-text {
-  color: var(--text-body);
+  color: var(--text);
   line-height: 1.6;
 }
 .reply-form {
@@ -307,7 +299,7 @@
   display: none;
   flex-direction: column;
   gap: 10px;
-  animation: fu .3s ease forwards;
+  animation: fu .3s var(--ease) forwards;
 }
 .reply-form.open {
   display: flex;
@@ -320,60 +312,56 @@
 .reply-form input {
   flex: 1;
   min-width: 140px;
-  padding: 8px 12px;
-  background: rgba(0,0,0,0.2);
-  border: 0.5px solid var(--navy-border);
-  color: var(--cream);
-  border-radius: 4px;
-  font-family: 'Jost', sans-serif;
-  font-size: 12px;
+  min-height: 42px;
+  padding: 0 12px;
+  background: var(--feld);
+  border: 0;
+  color: var(--text);
+  border-radius: 8px;
+  font: 15px var(--f-t);
 }
 .reply-form textarea {
-  padding: 8px 12px;
-  background: rgba(0,0,0,0.2);
-  border: 0.5px solid var(--navy-border);
-  color: var(--cream);
-  border-radius: 4px;
-  font-family: 'Jost', sans-serif;
-  font-size: 13px;
+  padding: 10px 12px;
+  background: var(--feld);
+  border: 0;
+  color: var(--text);
+  border-radius: 8px;
+  font: 15px/1.6 var(--f-t);
   resize: vertical;
   width: 100%;
 }
 .reply-form input:focus, .reply-form textarea:focus {
-  border-color: var(--gold);
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
 }
 .reply-submit-btn {
-  background: transparent;
-  border: 0.5px solid var(--gold);
-  color: var(--gold-light);
-  padding: 7px 16px;
-  font-family: 'Jost', sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  min-height: 42px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  color: var(--on);
+  padding: 0 18px;
+  font: 500 15px var(--f-t);
   cursor: pointer;
   transition: background .2s;
   align-self: flex-end;
 }
 .reply-submit-btn:hover {
-  background: var(--gold-dim);
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
 }
 .forum-loading {
   text-align: center;
   padding: 60px 20px;
-  color: var(--text-muted);
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-size: 15px;
 }
 .forum-error {
   text-align: center;
   padding: 40px 20px;
-  color: #d9534f;
-  font-size: 13px;
-  background: var(--navy-card);
-  border: 0.5px solid rgba(217,83,79,0.25);
-  border-radius: 8px;
+  color: var(--text);
+  font-size: 15px;
+  background: var(--rot-flaeche);
+  border-radius: 10px;
 }
 
 /* ── Schmale Bildschirme ──────────────────────────────────────────────
@@ -381,14 +369,11 @@
    halbe Textbreite. Zeilen, die aus zwei Enden bestehen (Autor + Zeit,
    Überschrift + Knopf), dürfen umbrechen statt sich zu quetschen. */
 @media (max-width: 768px) {
-  .forum-form-card { padding: 20px 16px; }
-  .post-item-card { padding: 20px 18px; margin-bottom: 18px; }
-  .post-item-card h3 { font-size: 21px; }
-  .forum-new-btn { width: 100%; justify-content: center; margin-bottom: 24px; }
+  .post-item-card { padding: 22px 20px 22px 24px; margin-bottom: 18px; }
+  .post-item-card h3 { font-size: 26px; }
+  .forum-new-btn { width: 100%; justify-content: center; margin-bottom: 28px; }
 
   .forum-input-header { flex-wrap: wrap; gap: 4px; align-items: baseline; }
-  .forum-filter-bar { gap: 8px; }
-  .forum-filter-btn { padding: 6px 10px; font-size: 11px; }
 
   .replies-header { flex-wrap: wrap; gap: 8px; }
   .reply-meta { flex-wrap: wrap; gap: 4px 10px; }
@@ -402,7 +387,7 @@
 }
 
 @media (max-width: 480px) {
-  .post-item-card { padding: 16px 14px; }
-  .post-item-card h3 { font-size: 19px; }
+  .post-item-card { padding: 18px 16px 18px 20px; }
+  .post-item-card h3 { font-size: 23px; }
   .reply-item { padding: 12px 14px; }
 }

@@ -18,7 +18,12 @@
   min-height: 1123px;
   box-shadow: var(--shad);
   flex-shrink: 0;
-  overflow: hidden
+  overflow: hidden;
+  /* Ein Papier, das diese Fassung nicht kennt, hatte gar keinen Grund: die
+     Seite war durchsichtig, und der dunkle Tisch schien durch. Dann eben
+     weisses Papier – die Regeln darunter überschreiben das für jedes
+     bekannte. (Aus Fassung 1 übernommen, Commit a9bf301.) */
+  background: #fff
 }
 
 .j-page.bg-ruled {
@@ -39,6 +44,45 @@
 
 .j-page.bg-craft {
   background: #f0e8d5
+}
+
+/* ── Notenpapier ──────────────────────────────────────────────────────
+   Notensysteme aus fünf Linien im Abstand von 8 px, alle 64 px eines.
+   Getippter Text bekommt eine Zeile je System (lhForBg, canvas/text.js):
+   er steht auf der obersten Linie, so wie auf liniertem Papier – die
+   Grundlinie 9,5 px darüber, gemessen. Die Systeme beginnen bei 98 px
+   (das erste ganze unter dem Kopf), ihre oberste Linie liegt also bei
+   98 + 64·k, die Grundlinien des Textes bei 88,5 + 64·k. */
+.j-page.bg-noten {
+  background: var(--paper)
+}
+
+/* >>> Gewünscht: „auch auf der obersten Zeile schreiben, der ersten ganz oben“ <<<
+   Der Textbereich beginnt sonst bei 64 px; mit Zeilen von 64 px stand die
+   erste Grundlinie dadurch erst auf dem ZWEITEN System, und das oberste
+   blieb leer. Ganz oben begonnen, rückt jede Zeile um genau ein System
+   hinauf. Der Seitenüberlauf misst die Oberkante (app.js), statt 64
+   anzunehmen; der PDF-Export macht es genauso (core/importExport.js). */
+.j-page.bg-noten .j-text {
+  top: 0
+}
+
+.j-page.bg-noten::before {
+  content: '';
+  position: absolute;
+  /* Erst ab dem ersten vollständigen System: eines bei 34 px läge halb im
+     Kopf, und unter ihm hingen zwei angeschnittene Linien */
+  left: 0;
+  right: 0;
+  top: 98px;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: repeating-linear-gradient(to bottom, var(--pl) 0 1px, transparent 1px 8px, var(--pl) 8px 9px, transparent 9px 16px, var(--pl) 16px 17px, transparent 17px 24px, var(--pl) 24px 25px, transparent 25px 32px, var(--pl) 32px 33px, transparent 33px 64px);
+  background-position: 0 0;
+  /* Genau ein System hoch: sonst füllt der Browser den Streifen über dem
+     Versatz mit einer falsch versetzten Kopie (css/neuentwurf.css) */
+  background-size: 100% 64px
 }
 
 .j-page.bg-ruled::before {
@@ -840,7 +884,12 @@ body.touch-draw .j-canvas {
    Fluss täte – und ein Klick RECHTS neben den Text trifft nicht mehr
    den Kasten, sondern freie Fläche.
    ══════════════════════════════════════════════════════════════════════ */
-.j-text p.j-frei {
+/* Seit dem Seiteneditor (src/editor/) ist es ein ganzer KASTEN: ein
+   <div class="j-frei"> mit Absätzen, Listen und Tabellen darin. Ein
+   absolut gesetzter Kasten ohne width ist so breit wie sein Inhalt und
+   höchstens bis zum Rand des Blatts – genau richtig für beide. */
+.j-text p.j-frei,
+.j-text div.j-frei {
   position: absolute;
   margin: 0;
 
@@ -872,6 +921,21 @@ body.touch-draw .j-canvas {
   min-width: 1px
 }
 
+/* Ein Wort, das aus Handschrift entstanden ist (ui/schoeneSchrift.js): in einer
+   Schrift, die geschrieben aussieht. Die Grösse trägt der Kasten selbst. */
+.j-text div.j-frei.j-hand {
+  font-family: 'Caveat', 'Segoe Print', cursive;
+  font-weight: 400;
+  white-space: nowrap;
+}
+/* So dick, wie es geschrieben wurde: Caveat ist eine variable Schrift (400–700) */
+.j-text div.j-frei.j-hand.j-dicke-5 { font-weight: 500 }
+.j-text div.j-frei.j-hand.j-dicke-6 { font-weight: 600 }
+.j-text div.j-frei.j-hand.j-dicke-7 { font-weight: 700 }
+/* Dicker als 700 kann Caveat nicht – ein Umriss in Textfarbe legt nach */
+.j-text div.j-frei.j-hand.j-dicke-8 { font-weight: 700; -webkit-text-stroke: 0.03em currentColor }
+.j-text div.j-frei.j-hand.j-dicke-9 { font-weight: 700; -webkit-text-stroke: 0.06em currentColor }
+
 .j-text h1,
 .j-text p.j-title-1 {
   font-family: 'Cormorant Garamond', 'Crimson Pro', Georgia, serif;
@@ -882,7 +946,11 @@ body.touch-draw .j-canvas {
   line-height: inherit;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--pl)
+  /* Die Linie unter der Überschrift als Schatten, nicht als Rahmen: ein
+     Rahmen machte die Zeile um seine Dicke höher, und aller Text darunter
+     sass um diesen Bruchteil neben den Linien des Papiers
+     (test:seiteneditor, „genau eine Linie tiefer"). */
+  box-shadow: inset 0 -1px 0 var(--pl)
 }
 
 .j-text h2,
@@ -1642,7 +1710,6 @@ body.touch-input .obj-body[data-kind="shape"]::after {
    Die Bahn zeigt, worum es geht: von durchsichtig nach deckend – mit dem
    Karo darunter, an dem man „durchsichtig" überall erkennt. */
 .obj-alpha {
-  -webkit-appearance: none;
   appearance: none;
   width: 46px;
   height: 15px;
@@ -1663,7 +1730,6 @@ body.touch-input .obj-body[data-kind="shape"]::after {
 }
 
 .obj-alpha::-webkit-slider-thumb {
-  -webkit-appearance: none;
   appearance: none;
   width: 11px;
   height: 11px;
@@ -2212,88 +2278,18 @@ body.touch-input .obj-body[data-kind="shape"]::after {
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   DER ZÄHLER UNTEN LINKS  (ui/wordCount.js)
+   DER UMFANG DES HEFTS  (ui/wordCount.js)
 
-   >>> Er liegt NIE auf dem Blatt <<<
-   Zuerst hing er frei in der linken unteren Ecke der Blattspalte – und
-   damit je nach Fensterbreite, Zoom und geöffneter Navigation halb über
-   dem weissen Papier. Genau so wurde es gemeldet.
+   Bis zum 15. 11. 2026 stand der Zähler in einer eigenen Zeile am Fuss
+   der Blattspalte. Er steht jetzt unten in der Navigation (Aussehen in
+   css/neuentwurf.css, .nav-umfang); hier bleibt nur das Fenster mit der
+   ganzen Aufstellung.
 
-   Eine Rechnung wäre nicht zu halten gewesen: „links neben das Blatt,
-   wenn dort Platz ist" hängt an Fensterbreite, Zoom, Navigation und
-   Kommentarleiste zugleich, und bei einem schmalen Fenster gibt es den
-   Rand gar nicht. Irgendwann läge das Schild wieder auf dem Papier.
-
-   Deshalb steht es JETZT ausserhalb: eine eigene, schmale Zeile UNTER
-   dem Rollbereich. Sie gehört zur Spalte, nicht zur Seite – damit kann
-   sie das Blatt gar nicht mehr berühren, in keiner Stellung. Sie kostet
-   das Blatt ein paar Bildpunkte Höhe; das ist der Preis dafür, dass die
-   Frage ein für alle Mal beantwortet ist.
-
-   Ruhig gehalten: halbdurchsichtig, bis man mit dem Zeiger hingeht. Sie
-   steht neben dem Text und darf beim Lesen nicht mitreden.
+   Die Spalte bleibt der gesetzte Vorfahr für den Hinweis am Ende des
+   Hefts (.letzte-leer), der sitzt damit mittig über dem Blatt.
    ══════════════════════════════════════════════════════════════════════ */
-/* Die Zeile sitzt am Fuss der Blattspalte. Damit der Knopf „Neue Seite"
-   nicht auf ihr liegt, hängt er ab jetzt an DIESER Spalte statt am
-   ganzen Fenster (er hatte nie einen gesetzten Vorfahren) und steht um
-   die Höhe der Zeile darüber. Nebenbei sitzt er dadurch mittig über dem
-   BLATT statt mittig im Fenster – bei offener Navigation ist das ein
-   sichtbarer Unterschied, und die richtigere Stelle. */
 .editor-col {
   position: relative
-}
-
-.letzte-leer {
-  bottom: 24px
-}
-
-.count-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  /* Dieselbe Farbe wie der Rollbereich darüber: die Zeile soll wie ein
-     Stück des dunklen Umfelds wirken, nicht wie ein eigener Balken. */
-  background: #1a1a24;
-  border-top: 1px solid var(--sb);
-  padding: 0 12px;
-  min-height: 24px
-}
-
-.count-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 0;
-  border: none;
-  background: none;
-  color: var(--md);
-  font-family: 'DM Mono', 'Consolas', 'Courier New', monospace;
-  font-size: 10.5px;
-  letter-spacing: .02em;
-  white-space: nowrap;
-  cursor: pointer;
-  opacity: .55;
-  transition: opacity .15s, color .15s
-}
-
-.count-badge:hover {
-  opacity: 1;
-  color: var(--hi)
-}
-
-.count-badge-sep {
-  color: var(--lo)
-}
-
-@media (max-width: 700px) {
-  .count-bar {
-    padding: 0 8px;
-    min-height: 22px
-  }
-
-  .count-badge {
-    font-size: 10px
-  }
 }
 
 /* ── Die Aufstellung in der Mitte ─────────────────────────────────── */

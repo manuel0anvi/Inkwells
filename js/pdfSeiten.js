@@ -74,7 +74,7 @@ const PdfSeiten = {
   reset(nbId) {
     if (String(nbId || '') === String(this._nbId || '')) return;
     for (const p of this._docs.values()) {
-      Promise.resolve(p).then(d => { try { d && d.destroy(); } catch (err) { /* egal */ } },
+      Promise.resolve(p).then(d => { try { d?.destroy(); } catch (err) { /* egal */ } },
         () => { /* nie geladen */ });
     }
     this._docs.clear();
@@ -83,7 +83,7 @@ const PdfSeiten = {
 
   /** Hat diese Seite ihr Bild aus einem PDF im Heft? */
   hat(page) {
-    return !!(page && page.pdfRef && page.pdfRef.datei);
+    return !!(page?.pdfRef?.datei);
   },
 
   /**
@@ -243,7 +243,7 @@ const PdfSeiten = {
    * @param {number} feinheit  Bildpunkte je Punkt der Heftseite
    */
   async bild(nb, page, feinheit) {
-    if (!this.hat(page)) return page && page.bgImg ? page.bgImg : '';
+    if (!this.hat(page)) return page?.bgImg ? page.bgImg : '';
     const doc = await this.doc(nb, page.pdfRef.datei);
     if (!doc) return '';
 
@@ -267,6 +267,111 @@ const PdfSeiten = {
        stimmt. Derselbe Wert wie beim Verkleinern eingefügter Bilder
        (core/importExport.js). */
     return c.toDataURL('image/jpeg', 0.82);
+  },
+
+  /**
+   * Der gedruckte Text einer PDF-Seite aus der Textebene des PDFs – lokal, ohne Anbieter.
+   * Die Stücke kommen in Seiteneinheiten (wie die Striche der Seite), y ist die Oberkante.
+   * Gruppiert wird in core/handschriftPdf.js.
+   *
+   * @returns {Promise<Array<{str:string,x:number,y:number,w:number,h:number}>|null>}
+   *   null, wenn die Seite kein PDF-Verweis ist oder die Datei fehlt
+   */
+  async textStuecke(nb, page) {
+    if (!this.hat(page)) return null;
+    const doc = await this.doc(nb, page.pdfRef.datei);
+    if (!doc) return null;
+    const nr = Math.min(Math.max(1, Number(page.pdfRef.seite) || 1), doc.numPages);
+    const seite = await doc.getPage(nr);
+    const roh = seite.getViewport({ scale: 1 });
+    const mass = (page.w || CFG.PAGE_W) / roh.width;
+    const viewport = seite.getViewport({ scale: mass });
+    const inhalt = await seite.getTextContent();
+    const aus = [];
+    for (const it of inhalt.items) {
+      if (typeof it.str !== 'string' || !it.str.trim()) continue;
+      // Ursprung der Schrift (Grundlinie links) im Seitenraum; die Höhe aus der Schriftgrösse
+      const m = pdfjsLib.Util.transform(viewport.transform, it.transform);
+      const h = Math.hypot(m[2], m[3]);
+      aus.push({ str: it.str, x: m[4], y: m[5] - h, w: (it.width || 0) * mass, h });
+    }
+    return aus;
+  },
+
+  /**
+   * Die Abbildungen einer PDF-Seite als Rechtecke in Seiteneinheiten: alles, was kein Papier und kein
+   * Text ist (siehe core/handschriftPdf.js, flaechen). Die Seite wird gezeichnet, der Text aus der
+   * Textebene übermalt, und die Reste werden zu Flächen. Lokal, nichts geht hinaus.
+   *
+   * @param {Array} stuecke  die Textstücke der Seite (textStuecke)
+   * @returns {Promise<Array<{x0,y0,x1,y1}>>} leer, wenn die Seite keine hat oder nicht zu zeichnen ist
+   */
+  async abbildungen(nb, page, stuecke, dbg, rand) {
+    if (!window.HandschriftPdf) return [];
+    const grund = await this.grundBild(nb, page, 1);
+    if (!grund) return [];
+    /* Gelesen wird das Bild in SEINER Grösse. Die Seite (page.h) kann ein paar Punkte von dem abweichen, was das PDF
+       rechnet; das Bild in die Seitenhöhe zu ziehen verzerrte es, und die Text-Übermalung läge daneben (so gefunden:
+       am echten PDF lagen alle Funde ~5 % zu tief). f rechnet Bildpunkte in Seiteneinheiten um, gleichmässig. */
+    const B = grund.img.naturalWidth || grund.img.width, H = grund.img.naturalHeight || grund.img.height;
+    const f = B / grund.w;
+    const c = document.createElement('canvas');
+    c.width = B; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(grund.img, 0, 0);
+    const px = ctx.getImageData(0, 0, B, H).data;
+
+    // Der Grund der Seite: die häufigste Farbe (meist Weiss, bei einer Folie auch Farbig)
+    const zaehler = new Map();
+    for (let i = 0; i < px.length; i += 4 * 97) {
+      const k = (px[i] >> 4) * 256 + (px[i + 1] >> 4) * 16 + (px[i + 2] >> 4);
+      zaehler.set(k, (zaehler.get(k) || 0) + 1);
+    }
+    let bk = 0, bn = -1;
+    for (const [k, n] of zaehler) if (n > bn) { bn = n; bk = k; }
+    const gr = ((bk >> 8) << 4) + 8, gg = (((bk >> 4) & 15) << 4) + 8, gb = ((bk & 15) << 4) + 8;
+
+    // Der Text wird übermalt: dort zählt kein Bildpunkt. Aus der Textebene sind die Rechtecke genau (Rand 3); aus den
+    // Boxen eines Modells sind sie nur geschätzt, dort braucht es mehr Rand.
+    const r = Number.isFinite(rand) ? rand : 3;
+    const text = new Uint8Array(B * H);
+    for (const s of stuecke || []) {
+      const x0 = Math.max(0, Math.floor((s.x - r) * f)), x1 = Math.min(B, Math.ceil((s.x + s.w + r) * f));
+      const y0 = Math.max(0, Math.floor((s.y - r) * f)), y1 = Math.min(H, Math.ceil((s.y + s.h * 1.35 + r) * f));
+      for (let y = y0; y < y1; y++) text.fill(1, y * B + x0, y * B + x1);
+    }
+
+    const ZELLE = 8, SCHWELLE = 40;
+    const gw = Math.ceil(B / ZELLE), gh = Math.ceil(H / ZELLE);
+    const belegt = new Uint8Array(gw * gh);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < B; x++) {
+        const p = y * B + x;
+        if (text[p]) continue;
+        const i = p * 4;
+        if (Math.abs(px[i] - gr) + Math.abs(px[i + 1] - gg) + Math.abs(px[i + 2] - gb) > SCHWELLE) belegt[((y / ZELLE) | 0) * gw + ((x / ZELLE) | 0)] = 1;
+      }
+    }
+    if (dbg) { dbg.belegt = belegt; dbg.gw = gw; dbg.gh = gh; dbg.zelle = ZELLE; }
+    // Eine Fläche, die die ganze Seite füllt (ein Hintergrund), ist keine Abbildung
+    return HandschriftPdf.flaechen(belegt, gw, gh, ZELLE, 2)
+      .map(r => ({ x0: r.x0 / f, y0: r.y0 / f, x1: r.x1 / f, y1: r.y1 / f }))
+      .filter(r => !((r.x1 - r.x0) >= grund.w * 0.98 && (r.y1 - r.y0) >= grund.h * 0.98));
+  },
+
+  /**
+   * Die Seite als Bild-Element, 1:1 in Seiteneinheiten gezeichnet (für die Doppelansicht).
+   * Seiten ohne Hintergrund (nur Handschrift) liefern null.
+   *
+   * @returns {Promise<{img:HTMLImageElement,w:number,h:number}|null>}
+   */
+  async grundBild(nb, page, feinheit) {
+    if (!page) return null;
+    const url = this.hat(page) ? await this.bild(nb, page, feinheit || 1.5) : (page.bgImg || '');
+    if (!url) return null;
+    const img = new Image();
+    await new Promise((ok, nein) => { img.onload = ok; img.onerror = () => nein(new Error('Seitenbild nicht lesbar')); img.src = url; });
+    return { img, w: page.w || CFG.PAGE_W, h: page.h || CFG.PAGE_H };
   },
 
   /**

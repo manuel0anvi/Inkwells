@@ -8,7 +8,7 @@
    nachzuladen: ein dynamisches import() in einem klassischen Script
    rechnet relative Pfade gegen die SEITE, nicht gegen das Script – aus
    dem Dashboard heraus zeigte './js/firebase.js' deshalb ins Leere. */
-const INKWELLS_SCRIPT_DIR = (document.currentScript && document.currentScript.src)
+const INKWELLS_SCRIPT_DIR = (document.currentScript?.src)
   ? document.currentScript.src.replace(/[^/]*$/, '')
   : './';
 

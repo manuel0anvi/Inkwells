@@ -1,0 +1,47 @@
+/* ══════════════════════════════════════════════════════════════════════
+   DIE WAHL, DIE HINÜBERFLIESST (js/rund-glas.js)
+
+   >>> Gewünscht: die Bewegung wie bei Apples Liquid Glass, das Aussehen
+   aber nicht – kein Glas, kein Glanz <<<
+   Die Wahl sieht aus wie vorher: eine helle Pille in der Kartenfarbe.
+   Nur bewegt sie sich jetzt von Knopf zu Knopf, statt umzuspringen.
+
+   Die Knöpfe liegen über ihr; ihre eigene Fläche für „gewählt“ fällt weg,
+   sobald die Pille da ist (.glas-gruppe setzt erst das Skript – ohne
+   Skript bleibt alles wie vorher).
+   ══════════════════════════════════════════════════════════════════════ */
+.glas-gruppe { position: relative; isolation: isolate; }
+.glas-gruppe > :not(.glas) { position: relative; z-index: 1; }
+.glas-gruppe > .active, .glas-gruppe > .aktiv { background: transparent !important; box-shadow: none !important; }
+
+.glas {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  opacity: 0;
+  /* --sc auf den Unterseiten, --card auf der Startseite */
+  background: var(--sc, var(--card));
+  box-shadow: var(--gewaehlt, var(--erhaben));
+  transition: opacity .2s;
+}
+.glas.da { opacity: 1; }
+
+/* ══ FENSTER SIND <dialog> ═══════════════════════════════════════════════
+   Sie gehen mit showModal() auf. Der Browser gibt einem <dialog> Rahmen,
+   Innenabstand, eine Höchstbreite und margin: auto mit – dann stand das
+   Fenster in einem hellen Rechteck, statt die ganze Seite abzudunkeln.
+   Die Fläche ist hier die ganze Seite und malt ihre Abdunklung selbst.
+   Steht in glas.css, weil das die einzige Datei ist, die jede Seite lädt. */
+dialog:is(.modal-backdrop, .web-dialog-backdrop, .admin-dialog-hg) {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  overflow: visible;
+}
+dialog:is(.modal-backdrop, .web-dialog-backdrop, .admin-dialog-hg)::backdrop {
+  background: none;
+}

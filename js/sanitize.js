@@ -129,7 +129,7 @@
      `j-erledigt` ist der gesetzte Haken einer Ankreuzliste. Er gehört
      zum Inhalt und nicht zur Anzeige: ob eine Aufgabe erledigt ist,
      sollen alle sehen und das Heft soll es behalten. */
-  const ERLAUBTE_KLASSEN = /^j-(title-[123]|list-[a-z]{3,8}(-[a-z]{3,8})?|align-(center|right|justify)|table|formula(-block)?|comment-mark|resolved|luecke|frei|code|code-hell|erledigt|folie|folie-z)$/;
+  const ERLAUBTE_KLASSEN = /^j-(title-[123]|list-[a-z]{3,8}(-[a-z]{3,8})?|align-(center|right|justify)|table|formula(-block)?|comment-mark|resolved|luecke|frei|code|code-hell|erledigt|folie|folie-z|hand|dicke-[5-9])$/;
 
   /* ── Abstand statt Leerzeichen ──────────────────────────────────────
      `j-luecke` ist der Abstandshalter, den ein Klick rechts neben schon
@@ -306,6 +306,7 @@
         if (istHalter && istAbstand(breite)) el.style.width = breite;
         if (istFrei && istAbstand(vonLinks)) el.style.left = vonLinks;
         if (istFrei && istAbstand(vonOben)) el.style.top = vonOben;
+        if (istFrei && istAbstand(groesse)) el.style.fontSize = groesse;   // Wort aus Handschrift (ui/schoeneSchrift.js)
         if (istFolienStelle && istAbstand(vonLinks)) el.style.left = vonLinks;
         if (istFolienStelle && istAbstand(vonOben)) el.style.top = vonOben;
         if (istFolienStelle && istAbstand(groesse)) el.style.fontSize = groesse;

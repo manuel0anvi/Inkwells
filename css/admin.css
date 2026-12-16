@@ -1,0 +1,354 @@
+/* ══════════════════════════════════════════════════════════════════════
+   VERWALTUNG (admin/)
+
+   Stand bis zum Neuentwurf als <style>-Block in admin/index.html. Die
+   Beiträge der Moderation sehen aus wie im Forum (css/forum.css).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Die Seite bleibt verborgen, bis feststeht, dass jemand angemeldet ist.
+   Sonst blitzt der Adminbereich beim Neuladen kurz auf, während Firebase
+   die gespeicherte Sitzung noch wiederherstellt. */
+body[data-admin="pending"] .admin-page,
+body[data-admin="no"] .admin-page { display: none; }
+
+.admin-gate {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; color: var(--muted);
+}
+body[data-admin="yes"] .admin-gate { display: none; }
+
+/* Die Reiter sitzen in der Kopfzeile, links daneben steht das Logo wie
+   auf allen anderen Seiten. Leise Wörter, das gewählte auf einer Fläche. */
+.admin-tabs { display: flex; gap: 2px; flex-wrap: wrap; }
+.admin-tab {
+  display: inline-flex; align-items: center;
+  min-height: 40px; padding: 0 12px;
+  background: transparent; border: 0; border-radius: 8px; color: var(--muted);
+  font: 400 15px var(--f-t); cursor: pointer;
+  transition: color .25s, background .25s;
+}
+.admin-tab:hover { color: var(--text); }
+.admin-tab.active { color: var(--text); background: var(--soft); }
+
+.admin-panel { display: none; }
+.admin-panel.active { display: block; animation: fu .22s var(--ease); }
+
+.admin-hint {
+  font-size: 15px; color: var(--muted); line-height: 1.6;
+  background: var(--sc); border-radius: 10px; padding: 14px 16px; margin-bottom: 28px;
+}
+
+.admin-field { margin-bottom: 20px; }
+.admin-field > label {
+  display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px;
+}
+.admin-field input, .admin-field textarea, .admin-field select {
+  width: 100%; min-height: 46px; background: var(--feld); border: 0;
+  color: var(--text); font: 400 16px/1.6 var(--f-t);
+  padding: 10px 14px; border-radius: 8px;
+}
+.admin-field textarea { resize: vertical; min-height: 96px; }
+.admin-field input:focus, .admin-field textarea:focus, .admin-field select:focus {
+  outline: 2px solid var(--accent); outline-offset: 0;
+}
+
+.admin-section-block {
+  border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; background: var(--sc);
+}
+
+.admin-status { font-size: 15px; margin: 14px 0 0; min-height: 22px; }
+.admin-status.ok { color: var(--ok); }
+.admin-status.err { color: var(--red); }
+
+.admin-badge {
+  display: inline-block; font-size: 13px;
+  background: var(--soft); color: var(--muted);
+  padding: 3px 10px; border-radius: 6px; margin-top: 8px;
+}
+.admin-badge.on { background: var(--s1); color: var(--text); }
+
+.admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+
+/* Hinweiszeile über dem Antwortfeld: hier gibt es keine Namenswahl. */
+.admin-as-note {
+  font-size: 14px; color: var(--muted);
+  margin: 0 0 8px;
+}
+
+@media (max-width: 900px) {
+  /* Auf schmalen Bildschirmen bricht die Kopfzeile um, statt die Reiter
+     zusammenzuquetschen. */
+  nav { flex-wrap: wrap; gap: 6px 12px; }
+  .admin-tab { padding: 0 9px; font-size: 14px; }
+  .admin-page .page-container { padding-top: 170px; }
+}
+
+/* ── Nachrichten ────────────────────────────────────────────────────
+   Liste zuerst, Formular dahinter. */
+.nachricht-kopfzeile { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+
+.nachricht-formular {
+  border-radius: 12px; padding: clamp(20px, 3vw, 30px); margin-bottom: 28px; background: var(--sc);
+}
+
+.ziel-zeile { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 8px; }
+
+/* Datumsfeld und der Knopf zum Leeren nebeneinander. */
+.datum-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.datum-zeile input[type="date"] { flex: 0 1 15rem; }
+
+/* Die Anbieter-Auswahl haengt an der Zeile darueber und wird deshalb
+   eingerueckt - der Strich links zeigt, wozu sie gehoert. */
+.ziel-unterzeile {
+  display: flex; flex-wrap: wrap; gap: 4px 22px;
+  margin: -2px 0 12px 8px; padding-left: 16px;
+  border-left: 2px solid var(--soft);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MELDUNGEN UND SPERREN
+
+   Eine Meldung ist eine Karte mit einem Streifen in Rosé links – dieselbe
+   Bauart wie die Antwort des Teams im Forum (css/forum.css), nur in der
+   Warnfarbe. Wer sie erledigt hat, verblasst; weg ist sie damit nicht,
+   denn drei erledigte Meldungen gegen dieselbe Person sind selbst eine
+   Auskunft.
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-untertitel {
+  margin: 40px 0 16px;
+  font: 400 30px/1.15 var(--f-d);
+  color: var(--text);
+}
+
+.meldungen-liste, .sperren-liste {
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.meldung-karte {
+  padding: 18px 20px 18px 22px;
+  background: var(--sc);
+  border-radius: 10px;
+  box-shadow: inset 4px 0 0 var(--c4), 0 0 0 1px var(--line);
+}
+.meldung-karte.erledigt { opacity: .55; box-shadow: inset 4px 0 0 var(--soft), 0 0 0 1px var(--line); }
+
+.meldung-kopf {
+  font-size: 16px; color: var(--text); margin-bottom: 10px;
+}
+.meldung-fertig, .meldung-gesperrt {
+  display: inline-block; margin-left: 8px;
+  padding: 2px 8px; border-radius: 6px;
+  font-size: 12px;
+  background: var(--soft);
+  color: var(--muted);
+}
+.meldung-gesperrt { background: var(--rot-flaeche); color: var(--red); }
+/* Meldung gegen den Besitzer: die sieht nur die Verwaltung */
+.meldung-besitzer {
+  display: inline-block; margin-left: 8px;
+  padding: 2px 8px; border-radius: 6px;
+  font-size: 12px;
+  background: var(--s2);
+  color: var(--text);
+}
+
+.meldung-zeile {
+  font-size: 15px; color: var(--text); line-height: 1.7;
+}
+.meldung-zeile b { color: var(--muted); font-weight: 400; }
+.meldung-zeile.dim { color: var(--muted); font-size: 14px; }
+
+/* Wie oft schon – die Zahl, die aus einem Einzelfall ein Muster macht */
+.meldung-oft {
+  font-size: 13px; color: var(--accent);
+  border-bottom: 1px dotted currentColor;
+}
+.meldung-oft.warn { color: var(--red); }
+
+.meldung-notiz {
+  margin-top: 12px; padding: 12px 14px;
+  background: var(--bg); border-radius: 8px;
+  font-size: 15px; line-height: 1.7; color: var(--text);
+  white-space: pre-wrap;
+}
+
+.meldung-knoepfe {
+  display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center;
+}
+
+.sperre-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 6px 16px; align-items: center;
+  padding: 12px 16px 12px 20px;
+  background: var(--sc);
+  border-radius: 10px;
+  box-shadow: inset 4px 0 0 var(--c4), 0 0 0 1px var(--line);
+  font-size: 15px;
+}
+.sperre-wer { color: var(--text); word-break: break-all; }
+.sperre-was, .sperre-bis { color: var(--muted); font-size: 14px; }
+.sperre-grund {
+  grid-column: 1 / -1; color: var(--muted);
+  font-size: 14px; font-style: italic;
+}
+
+/* Die Zahl am Reiter: nur da, wenn wirklich etwas offen ist */
+.tab-zahl {
+  display: inline-block; margin-left: 6px;
+  min-width: 20px; padding: 0 5px;
+  border-radius: 9px; background: var(--c4); color: #1e2530;
+  font: 500 12px/18px var(--f-t); text-align: center;
+}
+
+/* ── Der Massnahmen-Dialog ─────────────────────────────────────────
+   Ueber der Seite statt darin: Sperren ist eine Entscheidung, und sie
+   soll nicht zwischen zwei Listen verschwinden. */
+.admin-dialog-hg {
+  position: fixed; inset: 0; z-index: 900;
+  align-items: center; justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, #171b22 34%, transparent);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.admin-dialog-hg[open] { display: flex; }
+.admin-dialog {
+  width: 100%; max-width: 560px;
+  max-height: 88vh; overflow-y: auto;
+  padding: 30px 28px;
+  background: var(--sc);
+  border-radius: 14px;
+  box-shadow: 0 30px 70px -30px #000a, 0 0 0 1px var(--line);
+  animation: fu .22s var(--ease);
+}
+.admin-dialog h3 {
+  margin: 0 0 6px;
+  font: 400 32px/1.1 var(--f-d); color: var(--text);
+}
+.massnahme-wen {
+  margin: 0 0 22px; font-size: 15px; color: var(--muted);
+}
+.admin-dialog-btns {
+  display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;
+  margin-top: 8px;
+}
+.admin-dialog .admin-field input + textarea { margin-top: 8px; }
+
+@media (max-width: 620px) {
+  .sperre-zeile { grid-template-columns: 1fr; }
+  .admin-dialog { padding: 22px 18px; }
+}
+
+.admin-check {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  font: 400 16px var(--f-t);
+  color: var(--text); margin-bottom: 6px; min-height: 32px;
+}
+
+/* ── Haken und Punkte ──────────────────────────────────────────────
+   Selbst gezeichnet statt der Vorgabe des Browsers: Staubblau auf einer
+   zarten Fläche, dieselbe Fläche wie bei den Eingabefeldern.
+   appearance:none nimmt die Vorgabe weg – danach ist das Feld eine
+   leere Flaeche, die hier von Hand gefuellt wird. */
+.admin-check input[type="checkbox"],
+.admin-check input[type="radio"] {
+  appearance: none;
+  width: 18px; height: 18px; flex: none; margin: 0; padding: 0;
+  background: var(--feld); border: 1px solid var(--sb2);
+  cursor: pointer; position: relative;
+  transition: border-color .15s, background .15s;
+}
+.admin-check input[type="checkbox"] { border-radius: 4px; }
+.admin-check input[type="radio"] { border-radius: 50%; }
+
+.admin-check:hover input:not(:checked) { border-color: var(--accent); }
+
+.admin-check input:checked { border-color: var(--accent); background: var(--accent); }
+
+/* Der Haken: zwei Kanten eines Kastens, gedreht. Kein Zeichensatz noetig,
+   und er sitzt in jeder Groesse richtig. */
+.admin-check input[type="checkbox"]:checked::after {
+  content: ''; position: absolute;
+  left: 5px; top: 1px; width: 5px; height: 10px;
+  border: solid var(--on);
+  border-width: 0 2px 2px 0;
+  transform: rotate(43deg);
+}
+
+.admin-check input[type="radio"]:checked::after {
+  content: ''; position: absolute;
+  left: 4px; top: 4px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--on);
+}
+
+.admin-check input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ── Datumsfeld ─────────────────────────────────────────────────────
+   Der Kalender folgt dem Thema der Seite (color-scheme steht am :root). */
+.admin-field input[type="date"] {
+  max-width: 15rem;
+}
+.admin-field input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer; opacity: .7;
+}
+.admin-field input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+/* Sprachreiter im Formular – kleiner als die Hauptreiter oben, damit die
+   Rangfolge stimmt. */
+.sprach-reiter {
+  display: flex; gap: 2px; margin: 24px 0 0;
+}
+.sprach-tab {
+  min-height: 36px; padding: 0 12px;
+  background: none; border: none; border-radius: 8px;
+  color: var(--muted); font: 400 14px var(--f-t);
+  cursor: pointer;
+}
+.sprach-tab:hover { color: var(--text); }
+.sprach-tab.active { color: var(--text); background: var(--soft); }
+
+.sprach-blatt { display: none; padding-top: 18px; }
+.sprach-blatt.active { display: block; }
+
+/* Die Liste. <details> bringt das Aufklappen selbst mit. */
+.nachricht-eintrag {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+.nachricht-eintrag:last-child { border-bottom: none; }
+
+.nachricht-eintrag > summary {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  min-height: 52px; padding: 8px 4px; cursor: pointer; list-style: none;
+}
+.nachricht-eintrag > summary::-webkit-details-marker { display: none; }
+.nachricht-eintrag > summary::before {
+  content: ''; flex: none; width: 7px; height: 7px;
+  border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg); transition: transform .25s var(--ease);
+}
+.nachricht-eintrag[open] > summary::before { transform: rotate(45deg); }
+.nachricht-eintrag > summary:hover { color: var(--accent); }
+
+.n-titel { font-weight: 500; flex: 1 1 16rem; }
+.n-marken { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.marke {
+  display: inline-block; border-radius: 6px; padding: 2px 8px;
+  font: 400 12px var(--f-t); white-space: nowrap;
+}
+.marke.wie { background: var(--s2); color: var(--text); }
+.marke.wen { background: var(--soft); color: var(--muted); }
+.marke.abgelaufen { background: var(--soft); color: var(--muted); opacity: .7; }
+
+.n-koerper { padding: 4px 4px 18px 22px; }
+.n-zeit {
+  font-size: 13px; color: var(--muted); margin: 0 0 14px;
+}
+.n-sprache { margin-bottom: 14px; }
+.n-sprache-kopf {
+  font-size: 13px; color: var(--muted); margin-bottom: 4px;
+}
+.n-text { white-space: pre-wrap; line-height: 1.6; }

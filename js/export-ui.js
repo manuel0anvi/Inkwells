@@ -43,31 +43,26 @@
   function build() {
     if (overlay) return overlay;
 
-    overlay = document.createElement('div');
+    overlay = document.createElement('dialog');
     overlay.id = 'export-overlay';
     overlay.className = 'web-dialog-backdrop';
-    overlay.style.display = 'none';
 
     overlay.innerHTML = `
       <div class="web-dialog">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-          <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; font-style:italic;
-                     color:var(--gold-light); margin:0;" data-i18n="export_title"></h3>
-          <button id="export-dlg-close" style="background:none; border:0; color:var(--text-muted);
-                  font-size:18px; cursor:pointer; line-height:1;">✕</button>
+        <div class="dlg-kopf" style="margin-bottom:18px;">
+          <h3 class="dlg-titel" data-i18n="export_title"></h3>
+          <button id="export-dlg-close" class="dlg-zu" aria-label="Schließen">✕</button>
         </div>
 
-        <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
-                    color:var(--gold-light); margin-bottom:10px;" data-i18n="export_format_label"></div>
+        <div class="dlg-label" data-i18n="export_format_label"></div>
         <div class="opt-radio-list" style="margin-bottom:20px;">
           ${radioRow('export-format', 'pdf', 'export_format_pdf', 'export_format_pdf_hint', true)}
           ${radioRow('export-format', 'docx', 'export_format_docx', 'export_format_docx_hint', false)}
         </div>
 
-        <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
-                    color:var(--gold-light); margin-bottom:10px;">
+        <div class="dlg-label">
           <span data-i18n="export_scope_label"></span>
-          <span id="export-dlg-total" style="text-transform:none; letter-spacing:0; color:var(--text-muted);"></span>
+          <span id="export-dlg-total"></span>
         </div>
         <div class="opt-radio-list">
           ${radioRow('export-scope', 'all', 'export_scope_all', null, true)}
@@ -83,14 +78,12 @@
           </label>
         </div>
 
-        <div id="export-dlg-status" style="font-size:12px; color:var(--gold-light);
-             min-height:18px; margin:16px 0 14px;"></div>
+        <div id="export-dlg-status" class="dlg-status" style="margin-top:16px;"></div>
 
         <div class="web-dialog-actions">
-          <button id="export-dlg-cancel" class="btn-m" style="padding:8px 16px; font-size:12px;"
+          <button id="export-dlg-cancel" class="btn-m"
                   data-i18n="downgrade_cancel"></button>
-          <button id="export-dlg-start" class="btn-m" style="padding:8px 18px; font-size:12px;
-                  background:var(--gold-dim); border-color:var(--gold-light); color:var(--gold-light);"
+          <button id="export-dlg-start" class="btn-m warn"
                   data-i18n="export_start"></button>
         </div>
       </div>`;
@@ -354,7 +347,7 @@
   }
 
   function close() {
-    if (overlay) overlay.style.display = 'none';
+    overlay?.close();
   }
 
   /**
@@ -380,7 +373,7 @@
     rangeInput.disabled = true;
 
     setStatus('');
-    overlay.style.display = 'flex';
+    if (!overlay.open) overlay.showModal();
   }
 
   if (typeof addLangChangeListener === 'function') addLangChangeListener(translate);

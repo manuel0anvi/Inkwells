@@ -60,7 +60,7 @@ function getForumGuestName() {
 function extractForumAuthorName(session) {
   const candidates = [
     session && session.name,
-    session && session.email ? session.email.split('@')[0] : ''
+    session?.email ? session.email.split('@')[0] : ''
   ];
   const resolved = candidates.find(value => typeof value === 'string' && value.trim());
   return resolved ? resolved.trim() : getForumGuestName();
@@ -425,7 +425,7 @@ async function adminDeleteReply(postId, replyId) {
 
 function renderFeed() {
   const container = document.getElementById('forum-feed-list');
-  container.innerHTML = '';
+  container.replaceChildren();
 
   const filtered = posts.filter(p => currentFilter === 'all' || p.type === currentFilter);
 
@@ -449,7 +449,8 @@ function renderFeed() {
     let html = `
       <div class="post-meta-line">
         <span class="post-badge ${post.type}">${badgeText}</span>
-        <span class="post-author-time">${isAnonPost ? '' : `von <strong>${escapeHtml(post.author)}</strong> `}${getFormattedDate(post.created_at) ? 'am ' + getFormattedDate(post.created_at) : ''}</span>
+        <span class="post-autor${isAnonPost ? ' anonym' : ''}">${escapeHtml(isAnonPost ? getForumAnonymousName() : post.author)}</span>
+        <span class="post-zeit">${getFormattedDate(post.created_at)}</span>
         ${forumIsAdmin ? `<button type="button" class="forum-del-btn" data-tu-click="adminDeletePost('${post.id}')">${escapeHtml(t('admin_mod_delete_post'))}</button>` : ''}
       </div>
       <h3>${escapeHtml(post.title)}</h3>
@@ -504,8 +505,8 @@ function renderFeed() {
         html += `
           <div class="reply-item${vomTeam ? ' vom-team' : ''}">
             <div class="reply-meta">
-              ${isAnonReply ? '' : `<strong>${escapeHtml(reply.author)}</strong>`}
-              <span>${getFormattedDate(reply.created_at)}</span>
+              <strong${isAnonReply ? ' class="anonym"' : ''}>${escapeHtml(isAnonReply ? getForumAnonymousName() : reply.author)}</strong>
+              <span class="reply-zeit">${getFormattedDate(reply.created_at)}</span>
               ${forumIsAdmin ? `<button type="button" class="forum-del-btn" data-tu-click="adminDeleteReply('${post.id}', '${reply.id}')">${escapeHtml(t('admin_mod_delete_reply'))}</button>` : ''}
             </div>
             <div class="reply-text">${escapeHtml(reply.content)}</div>

@@ -149,7 +149,7 @@ async function nachrichtenZeichnen() {
     return;
   }
 
-  kasten.innerHTML = '';
+  kasten.replaceChildren();
   if (!liste.length) {
     const leer = document.createElement('p');
     leer.className = 'admin-hint';
@@ -201,7 +201,7 @@ async function nachrichtenZeichnen() {
       ['nurNeue', 'admin_marke_neue', 'neu installiert'],
       ['nurNeuAngemeldete', 'admin_marke_neu_angemeldet', 'neu angemeldet']
     ]) {
-      if (!(n.ziel && n.ziel[feld])) continue;
+      if (!(n.ziel?.[feld])) continue;
       if (feld === 'nurAngemeldete' && (n.ziel.nurGoogle || n.ziel.nurMicrosoft)) continue;
       const m = document.createElement('span');
       m.className = 'marke wen';
@@ -484,7 +484,7 @@ async function meldungenZeichnen() {
     zahl.style.display = offen ? '' : 'none';
   }
 
-  liste.innerHTML = '';
+  liste.replaceChildren();
   if (!zeigen.length) {
     liste.innerHTML = '<div class="v-loading" style="border:0.5px solid var(--navy-border); background:var(--navy-card);">'
       + escapeHtml(t('admin_meldungen_keine')) + '</div>';
@@ -558,7 +558,7 @@ async function meldungenZeichnen() {
   }
 
   // ── Die laufenden Sperren ───────────────────────────────────────────
-  sperrBox.innerHTML = '';
+  sperrBox.replaceChildren();
   const laufend = sperren.filter(sperreLaeuft);
   if (!laufend.length) {
     sperrBox.innerHTML = '<div class="v-loading" style="border:0.5px solid var(--navy-border); background:var(--navy-card);">'
@@ -603,7 +603,7 @@ function oeffneMassnahme(email, name) {
   const vorhanden = sperren.find(x => x.email === email);
   for (const k of SPERR_UMFANG) {
     document.getElementById('sperr-' + k).checked =
-      !!(vorhanden && vorhanden.umfang && vorhanden.umfang[k]);
+      !!(vorhanden?.umfang?.[k]);
   }
   /* Nichts angekreuzt heisst: noch keine Sperre. Dann die Vorauswahl, die
      man in neun von zehn Faellen will – nicht mehr hineinlassen, aber die
@@ -618,12 +618,12 @@ function oeffneMassnahme(email, name) {
   document.getElementById('massnahme-wen').textContent =
     t('admin_massnahme_wen').replace('{n}', name ? name + ' · ' + email : email);
 
-  document.getElementById('massnahme-hg').style.display = 'flex';
+  const hg = document.getElementById('massnahme-hg');
+  if (!hg.open) hg.showModal();
 }
 
 function schliesseMassnahme() {
-  document.getElementById('massnahme-hg').style.display = 'none';
-  massnahmeZiel = null;
+  document.getElementById('massnahme-hg').close();
 }
 
 /** Die Nachricht aus dem Dialog – oder null, wenn keine geschrieben wurde. */
@@ -653,6 +653,8 @@ function massnahmeNachricht() {
 
 document.getElementById('massnahme-abbruch')?.addEventListener('click', schliesseMassnahme);
 
+// Auf jedem Weg hinaus, auch mit Escape, ist das Ziel vergessen
+document.getElementById('massnahme-hg')?.addEventListener('close', (e) => { if (!e.target.open) massnahmeZiel = null; });
 document.getElementById('massnahme-hg')?.addEventListener('click', (e) => {
   if (e.target.id === 'massnahme-hg') schliesseMassnahme();
 });
@@ -783,8 +785,9 @@ function renderFeed() {
     const replyItems = replies.map(reply => `
       <div class="reply-item${['inkwells team','inkwell team'].includes(String(reply.author || '').trim().toLowerCase()) ? ' vom-team' : ''}">
         <div class="reply-meta">
+          <!-- Wie in js/seite-forum.js: Name links („Anonym“ statt leer), Datum rechts -->
           <strong>${escapeHtml(reply.author)}</strong>
-          <span>${escapeHtml(formatDate(reply.created_at))}</span>
+          <span class="reply-zeit">${escapeHtml(formatDate(reply.created_at))}</span>
           <button type="button" class="forum-del-btn" data-del-reply="${escapeHtml(post.id)}" data-reply-id="${escapeHtml(reply.id)}">${escapeHtml(t('admin_mod_delete_reply'))}</button>
         </div>
         <div class="reply-text">${escapeHtml(reply.content)}</div>
@@ -794,7 +797,8 @@ function renderFeed() {
       <div class="post-item-card ${post.type}">
         <div class="post-meta-line">
           <span class="post-badge ${post.type}">${escapeHtml(badge)}</span>
-          <span class="post-author-time">von <strong>${escapeHtml(post.author)}</strong> ${escapeHtml(formatDate(post.created_at))}</span>
+          <span class="post-autor">${escapeHtml(post.author)}</span>
+          <span class="post-zeit">${escapeHtml(formatDate(post.created_at))}</span>
           <button type="button" class="forum-del-btn" data-del-post="${escapeHtml(post.id)}">${escapeHtml(t('admin_mod_delete_post'))}</button>
         </div>
         <h3>${escapeHtml(post.title)}</h3>

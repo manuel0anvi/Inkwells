@@ -1,0 +1,479 @@
+/* ══════════════════════════════════════════════════════════════════════
+   DIE STARTSEITE (ersetzt seit 12. 11. 2026 css/start.css)
+
+   >>> Gemeldet: „es sieht sehr nach KI aus“ und „ein bisschen zu bubblig“ <<<
+   Die erste runde Fassung bestand aus den Bausteinen, die KI-Werkzeuge
+   von sich aus bauen: vier Pastellkarten mit Symbol-Kreisen, Kapseln für
+   jede Kleinigkeit, überall dieselbe große Rundung und derselbe weiche
+   Schatten, eine nachgebaute App. Jetzt:
+     · Rundung nach Rolle – Pillen nur für Knöpfe und Umschalter, Flächen
+       12–16 px, Fotos fast eckig
+     · Haarlinien und Papierfarbe statt Schatten; ein Schatten nur für
+       Fenster, die wirklich schweben
+     · Sätze statt Kapseln, eine Liste statt einer Chip-Wolke
+     · die vier Funktionen als Zeilen mit Bild statt als Kartenreihe
+     · ein wenig Notizbuch: liniertes Papier, eine Unterschrift von Hand
+   Farben und Schriften wie in der App (src/css/base.css).
+   ══════════════════════════════════════════════════════════════════════ */
+:root {
+  --f-t: 'Jost', 'Segoe UI', system-ui, sans-serif;
+  --f-d: 'Cormorant Garamond', Georgia, serif;
+  --f-h: 'Reenie Beanie', 'Segoe Print', cursive;
+
+  --g1: #7fa68c; --g2: #7d9cb8; --g3: #a08fbc; --g4: #c997a5; --g5: #d4b483;
+
+  --bg: #f1f2ee;
+  --card: #fbfbf8;
+  --paper: #fbfbf8;
+  --soft: #e4e6e1;
+  --line: #2c34401f;
+  --rule: #e2e4de;
+  --text: #2c3440;
+  --muted: #5a626e;
+  --accent: #4f6984;
+  --accent-hover: #3f5873;
+  --on: #fbfbf8;
+  --red: #a8524a;
+
+  /* Wie in website/css/start.css: s = zarte Fläche aus einer Gartenfarbe,
+     deep/ondeep = der dunkle Grund des Download-Bereichs */
+  --s1: color-mix(in srgb, var(--g1) 24%, var(--bg));
+  --s3: color-mix(in srgb, var(--g3) 24%, var(--bg));
+  --deep: #2c3440; --ondeep: #eef0ea;
+  /* a = Gartenfarbe, mit der Schrift gemischt, damit sie als Schrift lesbar
+     bleibt. Jede Farbe gehört einem Inhalt, wie in website/: Salbei den
+     Tabellen und dem Mischen, Staubblau den Formeln, Flieder dem Code und
+     dem Gemeinsamen, Rosé den Kommentaren und dem PDF, Sand dem Lineal. */
+  --a1: color-mix(in oklab, var(--g1) 68%, var(--text));
+  --a2: color-mix(in oklab, var(--g2) 68%, var(--text));
+  --a3: color-mix(in oklab, var(--g3) 68%, var(--text));
+  --a4: color-mix(in oklab, var(--g4) 68%, var(--text));
+  --a5: color-mix(in oklab, var(--g5) 68%, var(--text));
+  --s5: color-mix(in srgb, var(--g5) 24%, var(--bg));
+  /* Der Hauptknopf in Tinte statt Staubblau – sonst war alles Klickbare
+     blau und Blau die Farbe der ganzen Seite. Im Dunkeln hell. */
+  --tinte: #2c3440; --auf-tinte: #fbfbf8;
+
+  --erhaben: 0 0 0 1px var(--line);
+  --gewaehlt: 0 1px 2px #1e25301f, 0 0 0 1px var(--line);
+  --schwebt: 0 24px 50px -28px #1e25308c, 0 0 0 1px var(--line);
+
+  --r-s: 10px; --r-m: 12px; --r-l: 16px; --r-foto: 6px;
+  --gut: clamp(16px, 4vw, 48px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #20252e; --card: #2b313c; --soft: #363d49;
+    --line: #eceee921; --text: #eceee9; --muted: #aab1bb;
+    --accent: #94afc8; --accent-hover: #b0c6da; --on: #1b2028; --red: #d98f86;
+    --deep: #171b22; --ondeep: #eceee9;
+    --a1: color-mix(in oklab, var(--g1) 80%, var(--text));
+    --a2: color-mix(in oklab, var(--g2) 80%, var(--text));
+    --a3: color-mix(in oklab, var(--g3) 80%, var(--text));
+    --a4: color-mix(in oklab, var(--g4) 80%, var(--text));
+    --a5: color-mix(in oklab, var(--g5) 80%, var(--text));
+    --tinte: #eceee9; --auf-tinte: #20252e;
+    --gewaehlt: 0 1px 2px #00000059, 0 0 0 1px var(--line);
+    --schwebt: 0 24px 50px -28px #000000cc, 0 0 0 1px var(--line);
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 17px/1.6 var(--f-t);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+/* Was hereingleitet (.rw) oder bis an den Rand reicht, darf die Seite nicht verbreitern */
+#landing-content { overflow-x: clip; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4 { font-family: var(--f-d); font-weight: 500; margin: 0; line-height: 1.08; }
+h2 { font-size: clamp(38px, 5vw, 62px); letter-spacing: -.005em; }
+section { scroll-margin-top: 90px; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 3px; }
+.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.leise { color: var(--muted); font-size: 15px; }
+
+/* ══ KNÖPFE: NEBEN DEN UMSCHALTERN DIE EINZIGEN PILLEN ═════════════════ */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 54px; padding: 0 24px;
+  border: 0; border-radius: 999px;
+  font: 500 16px var(--f-t); text-decoration: none; cursor: pointer;
+  transition: background .18s, transform .14s var(--ease);
+}
+.knopf:active { transform: scale(.97); }
+.knopf-klein { min-height: 44px; padding: 0 20px; font-size: 15px; }
+.knopf-voll { background: var(--tinte); color: var(--auf-tinte); }
+.knopf-voll:hover { background: color-mix(in srgb, var(--tinte) 84%, var(--g2)); }
+.knopf-weich { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.knopf-weich:hover { background: var(--soft); }
+
+.pille-link {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); font: 400 16px var(--f-t); text-decoration: none; cursor: pointer;
+  transition: background .18s, color .18s;
+}
+.pille-link:hover { background: var(--soft); color: var(--text); }
+.pille-link .i { width: 18px; height: 18px; }
+/* Am Rechner steht das Wort, auf dem Handy die Sprechblase (unten) */
+.nav-community .i { display: none; }
+
+/* ══ KOPFZEILE: FLACH, OBEN ANGEHEFTET ══════════════════════════════════ */
+.top {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 72px; padding: 0 var(--gut);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 500 24px var(--f-d); }
+.logo-blase { display: grid; place-items: center; }
+.logo-blase svg { width: 26px; height: 26px; }
+.top-r { display: flex; align-items: center; gap: 4px; }
+.lang-sw { display: flex; padding: 4px; margin: 0 4px; border-radius: 999px; background: var(--soft); }
+.lb {
+  min-width: 40px; min-height: 34px; padding: 0 8px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); font: 500 13px var(--f-t); letter-spacing: .04em; cursor: pointer;
+  transition: color .18s;
+}
+.lb:hover { color: var(--text); }
+.lb.active { background: var(--card); color: var(--text); box-shadow: var(--gewaehlt); }
+
+/* ══ OBEN ═══════════════════════════════════════════════════════════════
+   Wie in website/: das Foto reicht bis an den rechten Rand. */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center;
+  padding: clamp(36px, 6vh, 64px) 0 96px max(var(--gut), calc((100% - 1180px) / 2 + var(--gut)));
+}
+.hero h1 { font-size: clamp(48px, 5.8vw, 84px); line-height: 1; letter-spacing: -.012em; margin: 0 0 26px; }
+.hero h1 em { color: var(--a3); }
+.lead { color: var(--muted); max-width: 30em; margin: 0 0 32px; font-size: 18px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.bald { margin: 18px 0 0; font-size: 15px; color: var(--muted); }
+
+.foto { position: relative; margin: 0; overflow: hidden; border-radius: var(--r-foto); background: var(--soft); }
+/* Ein Hauch Gartenfarbe über jedem Foto, wie in website/ */
+.foto::after { content: ''; position: absolute; inset: 0; background: var(--tint, var(--g2)); mix-blend-mode: soft-light; opacity: .6; pointer-events: none; }
+.foto img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.75); }
+.hero-bild { --tint: var(--g5); height: calc(100vh - 170px); min-height: 440px; border-radius: var(--r-foto) 0 0 var(--r-foto); }
+
+/* Bilder aus der App: ohne Farbschleier, damit die App aussieht wie sie ist */
+.app-bild { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-l); box-shadow: 0 0 0 1px var(--line); }
+.app-bild :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.app-bild-breit { aspect-ratio: 16 / 10; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -40px #1e253073; }
+
+/* ══ DIE APP ════════════════════════════════════════════════════════════ */
+/* Auf einem warmen Band in Sand über die ganze Breite: auf den kühlen
+   Anfang folgt gleich etwas Warmes, wie Salbei bei der Zeichenfläche */
+.app-bereich {
+  max-width: 1180px; margin: 0 auto 120px; padding: 88px var(--gut);
+  background: var(--s5); box-shadow: 0 0 0 100vmax var(--s5); clip-path: inset(0 -100vmax);
+}
+.unter-fenster { text-align: center; font: 400 clamp(24px, 2.8vw, 36px)/1.2 var(--f-d); margin: 40px 0 0; }
+.unter-fenster em { color: var(--g1); }
+
+/* ══ VIER DINGE: ZEILEN, ABWECHSELND ════════════════════════════════════ */
+.funktionen { max-width: 1180px; margin: 0 auto; padding: 0 var(--gut) 120px; }
+.funktionen h2 { margin-bottom: 56px; }
+.zeile {
+  display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(28px, 5vw, 72px); align-items: center;
+  padding: 40px 0; border-top: 1px solid var(--line);
+}
+.zeile:nth-of-type(even) { grid-template-columns: 1.2fr 1fr; }
+.zeile:nth-of-type(even) .zeile-t { order: 2; }
+.zeile h3 { font-size: clamp(30px, 3vw, 42px); margin-bottom: 14px; color: color-mix(in oklab, var(--f) 68%, var(--text)); }
+.zeile p { margin: 0; color: var(--muted); max-width: 26em; }
+
+/* ══ ZUM AUSPROBIEREN ═══════════════════════════════════════════════════ */
+.probieren {
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center;
+  max-width: 1180px; margin: 0 auto; padding: 100px var(--gut);
+  /* Ein Band in Salbei über die ganze Breite, wie „Zum Ausprobieren“ in website/ */
+  background: var(--s1); box-shadow: 0 0 0 100vmax var(--s1); clip-path: inset(0 -100vmax);
+}
+.pad {
+  position: relative; height: clamp(320px, 50vh, 480px);
+  border-radius: var(--r-l); overflow: hidden; touch-action: none; cursor: crosshair;
+  background: #fbfbf8; box-shadow: inset 0 0 0 1px var(--line);
+  /* Kariert wie in website/ */
+  background-image: linear-gradient(#e2e4de 1px, transparent 1px), linear-gradient(90deg, #e2e4de 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.pad svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pad path { fill: none; stroke: #2c3440; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pad path.g { stroke: #4f6984; }
+.pad .say { position: absolute; left: 28px; top: 22px; font: 400 40px/1 var(--f-h); color: #5f8a6c; pointer-events: none; transition: opacity .3s; }
+.probieren-t h2 { font-size: clamp(36px, 4vw, 56px); }
+.probieren-t p { color: var(--muted); margin: 18px 0 24px; max-width: 24em; }
+
+/* ══ DAS DUNKLE FOTOBAND, WIE IN website/ ═══════════════════════════════ */
+.band {
+  position: relative; display: flex; align-items: center;
+  min-height: 86vh; overflow: hidden;
+  background: var(--deep); color: var(--ondeep);
+}
+.band-foto { position: absolute; inset: 0; border-radius: 0; background: none; }
+.band-foto img { opacity: .42; }
+.band-foto::after { display: none; }
+.band h2 {
+  position: relative; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 var(--gut);
+  font-size: clamp(40px, 6vw, 100px); line-height: 1.02; letter-spacing: -.012em;
+}
+.band h2 span { display: block; max-width: 13em; }
+
+/* ══ WAS NOCH DRIN IST: GROSSE WÖRTER, WIE DIE ZEILEN IN website/ ══════ */
+.reihen { max-width: 1180px; margin: 0 auto; padding: 110px var(--gut) 120px; }
+.reihen-t { font: 400 13px var(--f-t); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+.rw { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 32px; padding: 14px 0; }
+.rw.rechts { justify-content: flex-end; text-align: right; }
+.rw b { font: 400 clamp(52px, 8vw, 128px)/1 var(--f-d); letter-spacing: -.012em; color: var(--f); }
+.rw span { color: var(--muted); max-width: 16em; font-size: 17px; }
+
+/* ══ VON UNS: FOTO AM RAND, DANEBEN DIE NOTIZ, AUF FLIEDER ══════════════ */
+.note {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(24px, 5vw, 80px); align-items: center;
+  padding: clamp(70px, 13vh, 130px) max(var(--gut), calc((100% - 1180px) / 2 + var(--gut))) clamp(70px, 13vh, 130px) 0;
+  background: var(--s3);
+}
+.note-foto { --tint: var(--g3); height: clamp(320px, 60vh, 600px); border-radius: 0 var(--r-foto) var(--r-foto) 0; }
+.notiz { margin: 0; font: 400 clamp(26px, 3vw, 40px)/1.25 var(--f-d); max-width: 20em; color: var(--text); }
+.unterschrift { display: block; margin-top: 22px; font: 52px/1 var(--f-h); color: var(--a3); }
+
+/* ══ HERUNTERLADEN NACH GERÄTEN ═════════════════════════════════════════ */
+/* Der dunkle Schluss der Seite, wie in website/: heller Text auf --deep,
+   unten eine Reihe Buchrücken in den fünf Gartenfarben */
+.download {
+  max-width: 1180px; margin: 0 auto; padding: 100px var(--gut) 0;
+  background: var(--deep); color: var(--ondeep);
+  box-shadow: 0 0 0 100vmax var(--deep); clip-path: inset(0 -100vmax);
+  --line: color-mix(in srgb, var(--ondeep) 16%, transparent);
+  --muted: color-mix(in srgb, var(--ondeep) 70%, transparent);
+  --soft: color-mix(in srgb, var(--ondeep) 10%, transparent);
+}
+.download h2 { margin-bottom: 40px; font-size: clamp(56px, 9vw, 150px); line-height: .95; }
+/* Windows groß links, iPad und Mac klein übereinander daneben */
+.geraete { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.geraet { padding: 24px; border-radius: var(--r-l); background: color-mix(in srgb, var(--ondeep) 7%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.geraet-an { grid-row: span 2; }
+.geraet:not(.geraet-an) { background: transparent; }
+.geraet-kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.geraet-kopf h3 { font-size: 30px; }
+.geraet-kopf .leise, .bald-wort { margin-left: auto; }
+.bald-wort { font-size: 14px; color: var(--muted); }
+.geraet > .leise { margin: 0; }
+.ikon { width: 40px; height: 40px; display: grid; place-items: center; color: inherit; }
+.ikon .i { width: 24px; height: 24px; }
+.wege { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.weg {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 18px 20px; border-radius: var(--r-m); text-decoration: none;
+  background: var(--soft);
+  transition: background .18s, transform .14s var(--ease);
+}
+.weg:hover { background: color-mix(in srgb, var(--ondeep) 16%, transparent); }
+.weg:active { transform: scale(.98); }
+.weg strong { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 500; }
+.weg > span, .weg small { font-size: 14px; color: var(--muted); }
+#vbadge:not(:empty)::after { content: ' · '; }
+.weg-store { background: var(--ondeep); color: var(--deep); }
+.weg-store:hover { background: color-mix(in srgb, var(--ondeep) 86%, var(--g2)); }
+.weg-store > span { color: color-mix(in srgb, var(--deep) 75%, transparent); }
+.weg-store .empfohlen { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--deep) 65%, transparent); }
+.hinweis-exe { margin: 14px 2px 0; font-size: 14px; color: var(--muted); }
+
+.aeltere { margin: 26px auto 0; max-width: 760px; }
+.aeltere summary {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px;
+  width: fit-content; margin: 0 auto; padding: 0 18px; border-radius: 999px;
+  color: var(--muted); cursor: pointer; list-style: none; transition: background .18s, color .18s;
+}
+.aeltere summary::-webkit-details-marker { display: none; }
+.aeltere summary::after { content: ''; width: 8px; height: 8px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s var(--ease); }
+.aeltere[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.aeltere summary:hover { background: var(--soft); color: var(--ondeep); }
+.ver-list { display: flex; flex-direction: column; margin-top: 12px; border-top: 1px solid var(--line); }
+.vr { display: flex; align-items: center; gap: 18px; min-height: 52px; padding: 0 4px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.v-tag { min-width: 5.5em; font-weight: 500; }
+.vr.latest .v-tag::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--g1); vertical-align: 2px; }
+.v-date { flex: 1; color: var(--muted); font-size: 15px; }
+.v-dl {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: transparent; color: inherit; font-size: 15px; cursor: pointer;
+  transition: background .18s;
+}
+.v-dl:hover { background: var(--soft); }
+.v-dl svg { width: 15px; height: 15px; }
+.v-loading, .v-error { color: var(--muted); font-size: 15px; padding: 14px; text-align: center; }
+
+.spines {
+  display: flex; align-items: flex-end; gap: 2px;
+  height: clamp(90px, 14vh, 140px); margin-top: 72px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ondeep) 30%, transparent);
+}
+.spines i {
+  display: block; min-width: 0; border-radius: 2px 2px 0 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ondeep) 14%, transparent);
+  background-image: linear-gradient(transparent 12%, #00000026 12% 15%, transparent 15% 19%, #00000026 19% 21%, transparent 21%);
+}
+
+/* ══ FUSS ═══════════════════════════════════════════════════════════════ */
+.fuss {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  max-width: 1180px; margin: 0 auto; padding: 22px var(--gut) 48px; font-size: 14px;
+  /* Gehört noch zum dunklen Schluss, wie in website/ */
+  background: var(--deep); box-shadow: 0 0 0 100vmax var(--deep); clip-path: inset(0 -100vmax);
+  color: color-mix(in srgb, var(--ondeep) 72%, transparent);
+}
+.fuss .pille-link { color: inherit; }
+.fuss .pille-link:hover { background: color-mix(in srgb, var(--ondeep) 10%, transparent); color: var(--ondeep); }
+.fuss div { display: flex; flex-wrap: wrap; }
+.fuss .pille-link { font-size: 14px; }
+
+/* ══ FENSTER (Anmelden, Hinweise, Admin) ════════════════════════════════
+   Dieselben Fenster und Kennungen wie auf der echten Startseite. */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 300; display: none;
+  align-items: flex-start; justify-content: center; padding: 12vh 16px 16px;
+  background: color-mix(in srgb, #171b22 30%, transparent);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.modal-backdrop[open] { display: flex; animation: aufblenden .2s ease; }
+@keyframes aufblenden { from { opacity: 0; } }
+@keyframes aufploppen { from { opacity: 0; transform: translateY(4px); } }
+.modal-card {
+  width: min(540px, 100%); max-height: calc(88vh - 16px); overflow-y: auto;
+  background: var(--card); color: var(--text);
+  border-radius: var(--r-l); padding: 28px 26px 24px;
+  box-shadow: var(--schwebt);
+  animation: aufploppen .2s var(--ease);
+}
+.btn-m.warn { background: var(--tinte); color: var(--auf-tinte); }
+.btn-m.warn:hover { background: color-mix(in srgb, var(--tinte) 84%, var(--g2)); }
+.modal-kicker { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.modal-card h4 { font-size: 34px; margin-bottom: 12px; }
+.modal-card p { font-size: 16px; line-height: 1.6; margin: 0 0 12px; }
+.modal-note { font-size: 15px !important; background: color-mix(in srgb, var(--g5) 22%, var(--card)); border-radius: var(--r-s); padding: 12px 16px; }
+.modal-version { display: inline-block; font-size: 14px; color: var(--muted); background: var(--soft); border-radius: 6px; padding: 5px 10px; margin: 2px 0 14px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.btn-m {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--text); font: 500 16px var(--f-t); cursor: pointer;
+  transition: background .18s, transform .14s var(--ease);
+}
+.btn-m:hover { background: var(--soft); }
+.btn-m:active { transform: scale(.97); }
+.btn-m.warn { background: var(--accent); color: var(--on); }
+.btn-m.warn:hover { background: var(--accent-hover); }
+.btn-m.wide { width: 100%; min-height: 54px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.btn-m.wide:hover { background: var(--soft); }
+.login-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.login-list .small { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.5; }
+.login-expired { display: none; margin-top: 14px; font-size: 15px; line-height: 1.55; background: color-mix(in srgb, var(--g5) 22%, var(--card)); border-radius: var(--r-s); padding: 12px 16px; }
+.login-expired strong { display: block; font-weight: 500; margin-bottom: 3px; }
+.login-warn { display: none; font-size: 14px; line-height: 1.5; background: color-mix(in srgb, var(--g4) 22%, var(--card)); border-radius: var(--r-s); padding: 10px 14px; }
+.field-l { display: block; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+.inp {
+  width: 100%; height: 50px; border: 0; border-radius: var(--r-s);
+  background: var(--soft); color: inherit; font: inherit; font-size: 16px; padding: 0 14px;
+}
+.inp:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.admin-error { display: none; font-size: 14px; color: var(--red); margin: 10px 0 0; line-height: 1.5; }
+.pw-field { position: relative; display: block; }
+.pw-field input { width: 100%; padding-right: 52px !important; }
+.pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.pw-eye:hover { color: var(--text); background: var(--card); }
+.pw-eye svg { width: 18px; height: 18px; display: block; }
+.pw-eye .eye-off { display: none; }
+.pw-eye.revealed .eye-on { display: none; }
+.pw-eye.revealed .eye-off { display: block; }
+.pw-field input::-ms-reveal, .pw-field input::-ms-clear { display: none; }
+
+/* ══ EIN PAAR LEISE BEWEGUNGEN ══════════════════════════════════════════
+   Jede läuft nur einmal:
+     1. Beim Öffnen tauchen Überschrift, Text und Knöpfe kurz auf, das Foto
+        wird von rechts aufgedeckt – wie in website/.
+     2. Abschnitte tauchen auf, wenn sie ins Bild kommen; die großen Wörter
+        gleiten dabei von ihrer Seite herein und die Fotos werden aufgedeckt
+        – beides aus website/, nur einmal statt bei jedem Scrollen und mit
+        kurzem Weg (js/rund-start.js setzt .zeigt-an und .sichtbar).
+     3. Die Unterschrift schreibt sich von links nach rechts.
+   Wer im System weniger Bewegung eingestellt hat, sieht keine (ganz unten).
+   „backwards“ statt „both“, damit danach wieder die eigenen Übergänge gelten. */
+@keyframes auftauchen { from { opacity: 0; transform: translateY(8px); } }
+@keyframes aufdecken { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.hero h1 { animation: auftauchen .7s var(--ease) backwards; }
+.hero .lead { animation: auftauchen .7s .08s var(--ease) backwards; }
+.hero .cta { animation: auftauchen .7s .16s var(--ease) backwards; }
+.hero .bald { animation: auftauchen .7s .22s var(--ease) backwards; }
+.hero-bild { animation: aufdecken 1.1s .15s var(--ease) backwards; }
+
+.zeigt-an :is(.unter-fenster, .funktionen h2, .zeile, .probieren-t, .notiz, .download h2, .geraet, .aeltere, .band h2) {
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.zeigt-an .rw { opacity: 0; transform: translateX(-40px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.zeigt-an .rw.rechts { transform: translateX(40px); }
+.zeigt-an :is(.unter-fenster, .funktionen h2, .zeile, .probieren-t, .notiz, .download h2, .geraet, .aeltere, .band h2, .rw).sichtbar {
+  opacity: 1; transform: none;
+}
+.zeigt-an .geraet:nth-child(2) { transition-delay: .08s; }
+.zeigt-an .geraet:nth-child(3) { transition-delay: .16s; }
+
+.zeigt-an .note-foto { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s var(--ease); }
+.zeigt-an .note-foto.sichtbar { clip-path: inset(0); }
+
+/* Die vier Bilder aus der App decken sich auf wie die Fotos in website/ –
+   von der Seite her, an der der Text steht. */
+.zeigt-an .zeile .app-bild { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s .1s var(--ease); }
+.zeigt-an .zeile:nth-of-type(even) .app-bild { clip-path: inset(0 0 0 100%); }
+.zeigt-an .zeile.sichtbar .app-bild { clip-path: inset(-1px); }
+
+.zeigt-an .notiz .unterschrift { width: fit-content; clip-path: inset(-10px 100% -10px 0); transition: clip-path 1s .45s ease-out; }
+.zeigt-an .notiz.sichtbar .unterschrift { clip-path: inset(-10px 0 -10px 0); }
+
+/* ══ SCHMAL ═════════════════════════════════════════════════════════════ */
+@media (max-width: 1040px) {
+  .geraete { grid-template-columns: 1fr 1fr; }
+  .geraet-an { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (max-width: 820px) {
+  .hero, .probieren, .zeile, .zeile:nth-of-type(even), .note { grid-template-columns: 1fr; }
+  .hero { padding-right: var(--gut); }
+  /* min-height: 0 – sonst zog die Mindesthöhe über das Seitenverhältnis die Breite auf 566 px */
+  .hero-bild { height: auto; min-height: 0; aspect-ratio: 5 / 4; border-radius: var(--r-foto); }
+  .note { padding: 64px var(--gut); }
+  .note-foto { height: auto; aspect-ratio: 4 / 3; border-radius: var(--r-foto); }
+  .band { min-height: 64vh; }
+  .rw b { font-size: clamp(44px, 13vw, 72px); }
+  .zeile:nth-of-type(even) .zeile-t { order: 0; }
+  .hero { padding-top: 40px; }
+}
+@media (max-width: 620px) {
+  .top { min-height: 64px; }
+  .top .nav-dl { display: none; }
+  .nav-community .i { display: block; }
+  .logo { font-size: 21px; }
+  #btn-open-login span, .nav-community span { display: none; }
+  .top-r .pille-link { padding: 0 11px; }
+  .wege { grid-template-columns: 1fr; }
+  .geraete { grid-template-columns: 1fr; }
+  .notiz { padding: 22px 22px 18px; }
+  .vr { flex-wrap: wrap; gap: 4px 14px; padding: 8px 4px; }
+  .v-date { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}

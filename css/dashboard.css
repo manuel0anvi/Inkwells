@@ -1,0 +1,226 @@
+/* ══════════════════════════════════════════════════════════════════════
+   DASHBOARD — was es nur hier gibt
+
+   Stand bis zum Neuentwurf als <style>-Block in dashboard/index.html.
+   Rahmen, Einbände und Heftansicht teilt sich das Dashboard mit der
+   Leseansicht (css/notebook.css), Knöpfe und Fenster mit allen Seiten
+   (css/style.css).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Volltextsuche über alle Hefte ──────────────────────────────────
+   Gegenstück zu src/ui/search.js + .home-search in src/css/modals.css.
+   Gleiches Verhalten wie in der App. */
+.dash-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 30px;
+  max-width: 560px;
+}
+.dash-search-icon {
+  position: absolute;
+  left: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.dash-search input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 44px;
+  background: var(--feld);
+  border: 0;
+  border-radius: 10px;
+  color: var(--text);
+  font: 16px var(--f-t);
+  outline: none;
+}
+.dash-search input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.dash-search input::placeholder { color: var(--muted); }
+.dash-search input::-webkit-search-cancel-button { display: none; }
+.dash-search-clear {
+  position: absolute;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+.dash-search-clear:hover { color: var(--text); background: var(--sc); }
+
+/* ── Reiter: eigene Hefte / geteilte Dokumente ──────────────────────
+   Leise Wörter in der Schrift der Überschrift, wie in der App */
+.dash-tabs {
+  display: flex;
+  gap: 4px 28px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.dash-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--muted);
+  font: 400 28px var(--f-d);
+  transition: color .25s, border-color .25s;
+}
+.dash-tab:hover { color: var(--text); }
+.dash-tab.active { color: var(--text); border-bottom-color: currentColor; }
+.dash-tab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on);
+  font: 500 12px/18px var(--f-t);
+  text-align: center;
+}
+
+/* Abzeichen auf dem Einband eines geteilten Dokuments. Der Einband bleibt
+   hell, deshalb dunkle Schrift auf einer hellen Fläche. */
+.nb-card-role {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font: 500 12px var(--f-t);
+  background: rgba(251, 251, 248, .6);
+  color: #1e2530;
+}
+.nb-card-role.can-edit { background: rgba(251, 251, 248, .9); }
+
+/* ── Personenliste im Freigabe-Dialog ─────────────────────────────────
+   Eingeladene und über den Link Dazugekommene gemischt. */
+.share-people { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+.share-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 6px 4px 12px;
+  background: var(--feld);
+  border-radius: 8px;
+}
+.share-person-mail {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.share-person-via {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.share-person-remove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.share-person-remove:hover { color: var(--red); background: var(--rot-flaeche); }
+.share-people-empty { font-size: 14px; color: var(--muted); line-height: 1.6; margin: 0; }
+.share-person.blocked .share-person-mail { text-decoration: line-through; opacity: .6; }
+
+/* ── Treffer der Suche ─────────────────────────────────────────────── */
+.search-count {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.search-empty {
+  font-size: 16px;
+  color: var(--muted);
+  padding: 20px 0;
+}
+.search-hit {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: var(--sc);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: box-shadow .25s, transform .25s var(--ease);
+}
+.search-hit:hover { box-shadow: 0 0 0 1px var(--line), 0 18px 34px -28px #0008; }
+.search-hit-dot { width: 4px; border-radius: 2px; flex-shrink: 0; }
+.search-hit-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.search-hit-title {
+  font-size: 14px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-hit-snippet {
+  font-size: 16px;
+  color: var(--text);
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.search-hit-snippet mark {
+  background: color-mix(in srgb, var(--c5) 55%, transparent);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* Kurzes Aufleuchten der angesprungenen Seite, damit man sie im
+   Seitenstapel sofort findet. */
+@keyframes dash-page-flash {
+  from { box-shadow: 0 0 0 3px var(--accent); }
+  to   { box-shadow: 0 0 0 3px transparent; }
+}
+.j-page-scaler.search-target { animation: dash-page-flash 1.6s ease-out; }
+
+/* ── Speicherbelegung des Cloud-Kontos ─────────────────────────────── */
+.storage-info {
+  display: none;
+  margin-bottom: 36px;
+  padding: 18px 22px;
+  border-radius: 10px;
+  background: var(--sc);
+  max-width: 560px;
+}
+.storage-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.storage-titel { font-size: 14px; color: var(--muted); }
+.storage-text { font-size: 15px; color: var(--text); }
+.storage-track { width: 100%; height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; }
+.storage-bar { width: 0%; height: 100%; background: var(--accent); transition: width .3s; }
+.storage-own { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+.shared-hint { font-size: 14px; line-height: 1.7; color: var(--muted); margin: 0 0 24px; max-width: 40em; }
+
+/* ── Abmelden: rote Schrift, Fläche erst beim Überfahren ───────────── */
+.btn-m.gefahr { color: var(--red); }
+.btn-m.gefahr:hover { background: var(--rot-flaeche); }

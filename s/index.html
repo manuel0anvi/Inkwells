@@ -15,118 +15,30 @@
 <link rel="alternate icon" type="image/x-icon" href="../icon.ico">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cormorant+Infant:ital,wght@0,300;1,300&family=Jost:wght@300;400;500&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 <!-- Wie eine Seite aussieht: dieselben Regeln wie in der App, erzeugt von
      npm run sync-share. MUSS vor notebook.css stehen. -->
 <link rel="stylesheet" href="../lib/katex.min.css">
 <link rel="stylesheet" href="../css/pages.css">
 <link rel="stylesheet" href="../css/notebook.css">
-<style>
-.share-wrap {
-  display: none;
-  padding: 100px 20px 60px;
-  min-height: 100vh;
-  /* Die klebende Kopfzeile hat einen Hintergrund über die volle Breite
-     (css/notebook.css) – ohne das gäbe er eine waagerechte Bildlaufleiste */
-  overflow-x: clip;
-}
-.share-head {
-  max-width: 1180px;
-  margin: 0 auto 24px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-}
-.share-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 32px;
-  font-style: italic;
-  margin: 0;
-  color: var(--cream);
-}
-.share-sub {
-  font-family: 'Jost', sans-serif;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 4px;
-}
-.share-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Jost', sans-serif;
-  font-size: 11px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--gold-light);
-  border: 0.5px solid var(--navy-border);
-  border-radius: 999px;
-  padding: 5px 12px;
-  white-space: nowrap;
-}
-.share-state {
-  max-width: 620px;
-  margin: 80px auto;
-  text-align: center;
-  font-family: 'Jost', sans-serif;
-  color: var(--text-muted);
-  padding: 0 20px;
-  line-height: 1.7;
-}
-.share-state h2 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 30px;
-  font-style: italic;
-  color: var(--cream);
-  margin: 0 0 12px;
-}
-.share-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-
-/* Hinweis, dass Bearbeiten nur in der App geht. Im Browser bleibt ein
-   geteiltes Dokument immer schreibgeschützt – auch mit Bearbeitungsrecht. */
-.share-edit-hint {
-  max-width: 1180px;
-  margin: 0 auto 20px;
-  padding: 10px 14px;
-  border: 0.5px solid var(--navy-border);
-  border-radius: 8px;
-  background: rgba(224, 166, 58, .08);
-  font-family: 'Jost', sans-serif;
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--text-muted);
-}
-
-/* Auf schmalen Bildschirmen passen Titel und Aktionen nicht nebeneinander:
-   dann untereinander, mit den Knöpfen über die volle Breite. */
-@media (max-width: 700px) {
-  .share-wrap { padding: 92px 12px 40px; }
-  .share-head { grid-template-columns: minmax(0, 1fr); }
-  .share-title { font-size: 25px; }
-  .share-actions { justify-content: flex-start; }
-  .share-actions .btn-m { flex: 1 1 auto; text-align: center; }
-  .share-state { margin: 56px auto; }
-}
-@media (max-width: 480px) {
-  .share-wrap { padding: 88px 8px 32px; }
-  .share-title { font-size: 22px; }
-}
-</style>
+<link rel="stylesheet" href="../css/teilen.css">
+<!-- Die runde Form: legt sich als Letztes über alles darüber -->
+<link rel="stylesheet" href="../css/rund.css">
+<link rel="stylesheet" href="../css/glas.css">
 <script src="../js/tu.js"></script>
 </head>
 <body>
 
 <nav>
   <a href="../?home=true" class="nav-logo">
-    <img src="../icon.png" alt="Inkwells Logo">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M131 404C150 330 165 230 200 190c15-18 30-25 45-30l108 90c-8 50-53 75-103 95zM131 404 207 268c5-18 18-26 33-26 18 0 33 15 33 33 0 13-8 25-20 30z"/><rect fill="currentColor" x="-70" y="-42" width="140" height="84" rx="20" transform="translate(349 145) rotate(40)"/></svg>
     <span>Inkwells</span>
   </a>
   <div class="nav-right">
     <!-- Beschriftung im <span>, damit die Regel für schmale Bildschirme sie
          ausblenden kann; ohne das quoll der Text aus dem runden Knopf. -->
-    <a href="../" class="nav-dl" style="padding: 6px 14px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;" title="Inkwells holen">
+    <a href="../" class="nav-dl" title="Inkwells holen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="display:none; flex-shrink:0;" class="dl-icon-mobile"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
       <span data-i18n="share_get_inkwells">Inkwells holen</span>
     </a>
@@ -150,7 +62,9 @@
 
 <div id="share-view" class="share-wrap">
   <div class="share-head">
-    <div>
+    <!-- Abschnitte links, Titel in der Mitte, Knöpfe rechts – wie im Dashboard -->
+    <div id="viewer-abschnitte" class="viewer-abschnitte" role="toolbar" hidden></div>
+    <div class="share-mitte">
       <h1 id="share-title" class="share-title">Notizbuch</h1>
       <div id="share-meta" class="share-sub"></div>
     </div>
@@ -158,8 +72,8 @@
       <span class="share-badge" id="share-role-badge" data-i18n="share_readonly">Nur lesen</span>
       <!-- Bearbeitet wird ausschließlich in der App: im Browser bleibt ein
            geteiltes Dokument immer schreibgeschützt. -->
-      <a id="share-open-app" class="btn-m" style="display:none; padding:6px 12px; font-size:12px; text-decoration:none;" data-i18n="share_open_app">In Inkwells öffnen</a>
-      <button id="share-pdf" class="btn-m" style="padding:6px 12px; font-size:12px;" data-i18n="dash_pdf">Als PDF</button>
+      <a id="share-open-app" class="btn-m warn" style="display:none" data-i18n="share_open_app">In Inkwells öffnen</a>
+      <button id="share-pdf" class="btn-m" data-i18n="dash_pdf">Als PDF</button>
     </div>
   </div>
 
@@ -167,7 +81,6 @@
   <p id="share-edit-hint" class="share-edit-hint" style="display:none"></p>
 
   <!-- Seiten werden 1:1 wie in der App gerendert (css/notebook.css) -->
-  <div id="viewer-abschnitte" class="viewer-abschnitte" role="toolbar" hidden></div>
   <div id="viewer-pages" class="ink viewer-pages"></div>
 </div>
 
@@ -202,5 +115,7 @@
 <script type="module" src="../js/share.js"></script>
 
 <script src="../js/seite-teilen.js"></script>
+<!-- Liquid Glass hinter der Wahl -->
+<script src="../js/rund-glas.js"></script>
 </body>
 </html>

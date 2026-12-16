@@ -238,8 +238,12 @@ async function schreibtKompakt(docId) {
 }
 
 // Rollen. 'off' gibt es nur für linkMode: dann führt kein Link mehr hin.
-const ROLES = ['view', 'edit'];
-const LINK_MODES = ['off', 'view', 'edit'];
+/* 'comment' liegt zwischen den beiden: lesen und kommentieren, aber den
+   Text nicht ändern. Eine ältere App kennt es nicht und macht daraus
+   über normalizeRole ein 'view' – sie zeigt dann eben nur an, was sie
+   versteht, und schreibt nichts Falsches. */
+const ROLES = ['view', 'comment', 'edit'];
+const LINK_MODES = ['off', 'view', 'comment', 'edit'];
 
 // Firestore erlaubt 1 MiB je Dokument. Mit Abstand darunter bleiben:
 // dazu kommen noch Feldnamen, Indexe und der UTF-8-Aufschlag.
@@ -395,7 +399,7 @@ async function signInWithProviderToken({ provider, idToken, rawNonce } = {}) {
      hier erstellten Freigaben hängen an genau dieser Kennung.
      linkWithCredential hebt dieselbe Kennung auf das echte Konto – die
      Freigaben ziehen dadurch von selbst mit, ganz ohne Umschreiben. */
-  if (existing && existing.isAnonymous) {
+  if (existing?.isAnonymous) {
     try {
       const result = await linkWithCredential(existing, credential);
       return result.user;
@@ -1020,7 +1024,7 @@ let _eigeneVersion = '';
 async function eigeneAppVersion() {
   if (_eigeneVersion) return _eigeneVersion;
   try {
-    if (typeof window !== 'undefined' && window.api && window.api.getAppVersion) {
+    if (typeof window !== 'undefined' && window.api?.getAppVersion) {
       _eigeneVersion = String(await window.api.getAppVersion() || '').trim();
     }
   } catch (err) { /* dann eben ohne */ }
@@ -1223,7 +1227,7 @@ function commentsForPage(notebook, pageId) {
        das Original nie wieder. Die Pruefung steht hier ausgeschrieben
        und nicht als Aufruf: diese Datei laeuft auch auf der Website,
        und dort gibt es core/comments.js nicht. */
-    .filter(c => !!(c.author && c.author.uid))
+    .filter(c => !!(c.author?.uid))
     .map(c => ({
       id: String(c.id),
       pageId: String(pageId),
@@ -1917,8 +1921,16 @@ async function raeumeUebriges(docId, parts) {
   }
 }
 
-/** Räumt Seiten, Handschrift, Bilder und alte Stücke weg. */
+/** Räumt Seiten, Handschrift, Bilder, alte Stücke und den Briefkasten weg. */
 async function clearDocContent(docId) {
+  /* Der Briefkasten zuerst und für sich: sind die Regeln dafür noch nicht
+     veröffentlicht, darf er das Aufheben der Freigabe nicht aufhalten. */
+  try {
+    const post = await getDocs(collection(db, DOCS, docId, ANMERKUNGEN));
+    for (const snap of post.docs) await deleteDoc(snap.ref);
+  } catch (err) {
+    console.warn('[Share] Briefkasten nicht geleert:', err?.message || err);
+  }
   for (const sub of [PAGES, INK, BLOBS, CHUNKS]) {
     const existing = await getDocs(collection(db, DOCS, docId, sub));
     let batch = writeBatch(db);
@@ -2359,7 +2371,7 @@ async function appendStrokes(docId, pageId, strokes, byUid) {
     .map(d => ({ id: d.id, ...(d.data() || {}) }))
     .sort((a, b) => (a.no || 0) - (b.no || 0));
 
-  let last = rows[rows.length - 1] || null;
+  let last = rows.at(-1) || null;
   let bytes = last ? JSON.stringify(last.strokes || []).length : 0;
   let nextNo = last ? (last.no || 0) + 1 : 0;
   const kompakt = await schreibtKompakt(docId);
@@ -3004,6 +3016,85 @@ function watchSharedDocs(email, callback, onError) {
   );
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   DER BRIEFKASTEN FÜR KOMMENTARE
+
+   >>> Gewünscht: „im Kommentier- oder Bearbeiten-Modus auf einem fremden
+   Heft soll man kommentieren können, auch wenn der Besitzer nicht da
+   ist“ <<<
+   Ein Kommentar lebt sonst im Heft: eine Marke im Seitentext und ein
+   Eintrag in nb.comments. Beides ist eine Änderung der SEITE – und die
+   ruht, solange der Besitzer fehlt (onOwnerAway), weil er womöglich
+   örtlich an derselben Seite schreibt. Wer nur kommentieren darf, soll
+   den Text ohnehin nie anfassen.
+
+   Deshalb geht ein Kommentar von jemandem, der den Text gerade nicht
+   ändern darf, als eigenes kleines Dokument in docs/{id}/anmerkungen.
+   Dort kollidiert er mit nichts: niemand sonst schreibt in diesen
+   Eintrag. Alle Beteiligten sehen ihn sofort (beobachteAnmerkungen).
+   Die App des Besitzers arbeitet ihn ein, sobald er das Heft offen hat
+   – Marke, Kommentar, Antwort –, und räumt den Eintrag danach weg
+   (ui/kommentarPost.js).
+
+   Drei Arten:
+     kommentar   neu, mit der Stelle als Zitat samt etwas Text davor
+                 und danach (die Marke gibt es ja noch nicht)
+     antwort     auf einen Kommentar (ziel)
+     aenderung   an einem schon eingearbeiteten Kommentar: neuer Text,
+                 erledigt, oder weg
+
+   Wer schreibt, steht in `von` (Firebase-Kennung) und `autor.uid`
+   (Adresse, wie bei core/comments.js). Beides prüfen die Regeln.
+   ══════════════════════════════════════════════════════════════════════ */
+const ANMERKUNGEN = 'anmerkungen';
+const ANMERKUNG_FELDER = ['art', 'von', 'autor', 'pageId', 'text', 'zitat', 'vor', 'nach',
+  'ziel', 'antwortId', 'resolved', 'weg', 'created', 'edited'];
+
+/** Alle Einträge im Briefkasten, laufend. callback(null) heisst: nicht lesbar. */
+function beobachteAnmerkungen(docId, callback) {
+  return onSnapshot(
+    collection(db, DOCS, docId, ANMERKUNGEN),
+    (snap) => callback(snap.docs.map(d => ({ ...d.data(), id: d.id }))),
+    (err) => {
+      console.warn('[Share] Briefkasten nicht lesbar:', err?.message || err);
+      callback(null);
+    }
+  );
+}
+
+/**
+ * Einen Eintrag einwerfen. Die Kennung kommt vom Aufrufer: bei einem neuen
+ * Kommentar wird sie später die Kennung des Kommentars im Heft, und daran
+ * erkennt jeder, dass beides dasselbe ist.
+ */
+async function schreibeAnmerkung(docId, id, eintrag) {
+  const me = requireIdentity();
+  if (!me.email) throw new Error('NOT_ALLOWED');
+  const daten = {};
+  for (const k of ANMERKUNG_FELDER) if (eintrag[k] !== undefined) daten[k] = eintrag[k];
+  daten.von = me.uid;
+  daten.autor = {
+    uid: me.email,
+    name: String((eintrag.autor && eintrag.autor.name) || me.name || me.email.split('@')[0]).slice(0, 80)
+  };
+  daten.created = Date.now();
+  await step('Anmerkung einwerfen', () => setDoc(doc(db, DOCS, docId, ANMERKUNGEN, String(id)), daten));
+  return { ...daten, id: String(id) };
+}
+
+/** Den Text eines EIGENEN, noch nicht eingearbeiteten Eintrags ändern. */
+async function aendereAnmerkung(docId, id, text) {
+  requireIdentity();
+  await step('Anmerkung ändern', () => updateDoc(doc(db, DOCS, docId, ANMERKUNGEN, String(id)),
+    { text: String(text || ''), edited: Date.now() }));
+}
+
+/** Einen Eintrag herausnehmen – den eigenen, oder als Besitzer jeden. */
+async function loescheAnmerkung(docId, id) {
+  requireIdentity();
+  await deleteDoc(doc(db, DOCS, docId, ANMERKUNGEN, String(id)));
+}
+
 /** Ein einzelnes Dokument beobachten – für „aus der Sitzung geworfen". */
 function watchDocument(docId, callback) {
   return onSnapshot(
@@ -3044,7 +3135,7 @@ async function joinViaLink(docId) {
   if (head.ownerEmail === me.email) return 'already';
   if (head.blockedEmails.includes(me.email)) return 'blocked';
 
-  const role = head.linkMode === 'edit' ? 'edit' : 'view';
+  const role = normalizeRole(head.linkMode);
   if (head.memberEmails.includes(me.email) && normalizeRole(head.members[me.email]) === role) {
     return 'already';
   }
@@ -3098,7 +3189,7 @@ async function joinViaLink(docId) {
 async function registerMyUid(docId, head) {
   const me = currentIdentity();
   if (!me || me.anonymous || !me.email || !me.uid) return false;
-  if (head && head.memberUids && head.memberUids[me.uid] === me.email) return true;
+  if (head?.memberUids && head.memberUids[me.uid] === me.email) return true;
 
   try {
     await updateDoc(doc(db, DOCS, docId), {
@@ -3713,7 +3804,7 @@ async function joinDocRoom(docId, options = {}) {
     let vorhanden = null;
     try {
       const snap = await mitZeitgrenze(rtGet(rolesRef), 8000);
-      vorhanden = snap && snap.exists() ? (snap.val() || {}).owner : null;
+      vorhanden = snap?.exists() ? (snap.val() || {}).owner : null;
     } catch (err) {
       // Nicht lesen können heißt nicht besetzt – weitermachen und schreiben
       console.warn('[Share] Rollenliste nicht lesbar:', err.message);
@@ -4434,7 +4525,7 @@ const CHAT_QUOTE_LEN = 140;
        bleibt trotzdem dabei: solange das Ursprüngliche noch in der
        Liste steht, springt ein Klick auf das Zitat dorthin.
        ══════════════════════════════════════════════════════════════ */
-    if (antwortAuf && antwortAuf.id) {
+    if (antwortAuf?.id) {
       eintrag.rid = String(antwortAuf.id).slice(0, 64);
       eintrag.rn = String(antwortAuf.name || '').slice(0, 120);
       eintrag.rt = String(antwortAuf.text || '').slice(0, CHAT_QUOTE_LEN);
@@ -5201,6 +5292,12 @@ const InkwellsShare = {
   loadPage,
   registerMyUid,
   roomRolesFrom,
+
+  // Kommentare ohne Schreibrecht am Text (Briefkasten)
+  beobachteAnmerkungen,
+  schreibeAnmerkung,
+  aendereAnmerkung,
+  loescheAnmerkung,
 
   // Hilfsmittel
   docUrlFor,

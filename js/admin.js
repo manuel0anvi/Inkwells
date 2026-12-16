@@ -204,14 +204,11 @@ function setupPasswordEyes(root) {
    @returns {Promise<boolean>} */
 function askConfirm(options) {
   return new Promise((resolve) => {
-    const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop open';
-    backdrop.setAttribute('aria-hidden', 'false');
+    const backdrop = document.createElement('dialog');
+    backdrop.className = 'modal-backdrop';
 
     const card = document.createElement('div');
     card.className = 'modal-card';
-    card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-modal', 'true');
 
     const kicker = document.createElement('div');
     kicker.className = 'modal-kicker';
@@ -238,28 +235,26 @@ function askConfirm(options) {
 
     actions.append(cancelBtn, okBtn);
     card.append(kicker, heading, text, actions);
-    backdrop.appendChild(card);
-    document.body.appendChild(backdrop);
+    backdrop.append(card);
+    document.body.append(backdrop);
+    backdrop.showModal();
 
-    // Damit Enter/Escape sofort wirken, ohne erst hineinklicken zu müssen
+    // Damit Enter sofort wirkt, ohne erst hineinklicken zu müssen
     okBtn.focus();
 
-    const close = (answer) => {
-      document.removeEventListener('keydown', onKey);
-      backdrop.remove();
-      resolve(answer);
-    };
-
-    function onKey(event) {
-      if (event.key === 'Escape') close(false);
-      if (event.key === 'Enter') close(true);
-    }
+    /* Escape macht das <dialog> selbst zu – dann bleibt es bei „nein“.
+       Jeder Weg hinaus endet im close-Ereignis, und dort räumt es auf. */
+    let answer = false;
+    const close = (wert) => { answer = wert; backdrop.close(); };
+    backdrop.addEventListener('close', () => { backdrop.remove(); resolve(answer); });
+    backdrop.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); close(true); }
+    });
 
     cancelBtn.addEventListener('click', () => close(false));
     okBtn.addEventListener('click', () => close(true));
     backdrop.addEventListener('click', (event) => {
       if (event.target === backdrop) close(false);
     });
-    document.addEventListener('keydown', onKey);
   });
 }

@@ -15,380 +15,15 @@
 <link rel="alternate icon" type="image/x-icon" href="../icon.ico">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cormorant+Infant:ital,wght@0,300;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 <!-- Beiträge und Antworten sehen hier genauso aus wie im Forum. -->
 <link rel="stylesheet" href="../css/forum.css">
 
-<style>
-/* Die Seite bleibt verborgen, bis feststeht, dass jemand angemeldet ist.
-   Sonst blitzt der Adminbereich beim Neuladen kurz auf, während Firebase
-   die gespeicherte Sitzung noch wiederherstellt. */
-body[data-admin="pending"] .admin-page,
-body[data-admin="no"] .admin-page { display: none; }
-
-.admin-gate {
-  min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  font-family: 'Jost', sans-serif; font-size: 13px; color: var(--text-muted);
-  letter-spacing: .08em; text-transform: uppercase;
-}
-body[data-admin="yes"] .admin-gate { display: none; }
-
-/* Die Reiter sitzen in der Kopfzeile, links daneben steht das Logo wie
-   auf allen anderen Seiten. */
-.admin-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.admin-tab {
-  background: transparent; border: 0.5px solid var(--navy-border); color: var(--text-muted);
-  font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: .12em;
-  text-transform: uppercase; padding: 8px 14px; cursor: pointer; border-radius: 4px;
-  transition: border-color .2s, color .2s, background .2s;
-}
-.admin-tab:hover { border-color: var(--gold); color: var(--gold-light); }
-.admin-tab.active { border-color: var(--gold); color: var(--gold-light); background: var(--gold-dim); }
-
-.admin-panel { display: none; }
-.admin-panel.active { display: block; }
-
-.admin-hint {
-  font-size: 12px; color: var(--text-muted); line-height: 1.6;
-  border-left: 2px solid var(--navy-border); padding-left: 12px; margin-bottom: 24px;
-}
-
-.admin-field { margin-bottom: 18px; }
-.admin-field > label {
-  display: block; font-family: 'Jost', sans-serif; font-size: 11px;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--gold-light);
-  margin-bottom: 6px;
-}
-.admin-field input, .admin-field textarea, .admin-field select {
-  width: 100%; background: var(--navy-card); border: 0.5px solid var(--navy-border);
-  color: var(--cream); font-family: 'Jost', sans-serif; font-weight: 300;
-  font-size: 14px; padding: 10px 12px; border-radius: 4px; line-height: 1.6;
-}
-.admin-field textarea { resize: vertical; min-height: 80px; }
-.admin-field input:focus, .admin-field textarea:focus, .admin-field select:focus {
-  outline: none; border-color: var(--gold);
-}
-
-.admin-section-block {
-  border: 0.5px solid var(--navy-border); border-radius: 6px;
-  padding: 16px 18px; margin-bottom: 14px; background: rgba(21,23,36,0.5);
-}
-
-.admin-status { font-size: 13px; margin: 14px 0 0; min-height: 20px; }
-.admin-status.ok { color: var(--gold-light); }
-.admin-status.err { color: #d9534f; }
-
-.admin-badge {
-  display: inline-block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
-  border: 0.5px solid var(--navy-border); color: var(--text-muted);
-  padding: 4px 8px; border-radius: 3px; margin-top: 8px;
-}
-.admin-badge.on { border-color: var(--gold); color: var(--gold-light); }
-
-.admin-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-
-/* Hinweiszeile über dem Antwortfeld: hier gibt es keine Namenswahl. */
-.admin-as-note {
-  font-size: 11px; letter-spacing: .06em; color: var(--gold-light);
-  margin: 0 0 8px;
-}
-
-@media (max-width: 900px) {
-  /* Auf schmalen Bildschirmen bricht die Kopfzeile um, statt die Reiter
-     zusammenzuquetschen. */
-  nav { flex-wrap: wrap; gap: 12px; padding: 14px 20px; }
-  .admin-tab { padding: 7px 11px; font-size: 10px; letter-spacing: .08em; }
-}
-
-/* ── Nachrichten ────────────────────────────────────────────────────
-   Liste zuerst, Formular dahinter. */
-.nachricht-kopfzeile { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-
-.nachricht-formular {
-  border: 0.5px solid var(--navy-border); border-radius: 6px;
-  padding: 20px; margin-bottom: 26px; background: var(--navy-card);
-}
-
-.ziel-zeile { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 8px; }
-
-/* Datumsfeld und der Knopf zum Leeren nebeneinander. */
-.datum-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.datum-zeile input[type="date"] { flex: 0 1 15rem; }
-
-/* Die Anbieter-Auswahl haengt an der Zeile darueber und wird deshalb
-   eingerueckt - der Strich links zeigt, wozu sie gehoert. */
-.ziel-unterzeile {
-  display: flex; flex-wrap: wrap; gap: 4px 22px;
-  margin: -2px 0 12px 14px; padding-left: 14px;
-  border-left: 2px solid var(--gold-dim, var(--navy-border));
-}
-/* ══════════════════════════════════════════════════════════════════
-   MELDUNGEN UND SPERREN
-
-   Eine Meldung ist eine Karte mit einem roten Streifen links – dieselbe
-   Bauart wie die Antwort des Teams im Forum (css/forum.css), nur in der
-   Warnfarbe statt in Gold. Wer sie erledigt hat, verblasst; weg ist sie
-   damit nicht, denn drei erledigte Meldungen gegen dieselbe Person sind
-   selbst eine Auskunft.
-   ══════════════════════════════════════════════════════════════════ */
-.admin-untertitel {
-  margin: 34px 0 14px;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 22px; font-style: italic;
-  color: var(--gold-light);
-}
-
-.meldungen-liste, .sperren-liste {
-  display: flex; flex-direction: column; gap: 12px;
-}
-
-.meldung-karte {
-  padding: 16px 18px;
-  background: var(--navy-card);
-  border: 0.5px solid var(--navy-border);
-  border-left: 2px solid #b8524a;
-  border-radius: 4px;
-}
-.meldung-karte.erledigt { opacity: .5; border-left-color: var(--navy-border); }
-
-.meldung-kopf {
-  font-size: 15px; color: var(--cream); margin-bottom: 10px;
-}
-.meldung-fertig, .meldung-gesperrt {
-  display: inline-block; margin-left: 8px;
-  padding: 2px 8px; border-radius: 3px;
-  font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
-  background: var(--navy); border: 0.5px solid var(--navy-border);
-  color: var(--text-muted);
-}
-.meldung-gesperrt { border-color: #b8524a; color: #d98b7a; }
-/* Meldung gegen den Besitzer: die sieht nur die Verwaltung */
-.meldung-besitzer {
-  display: inline-block; margin-left: 8px;
-  padding: 2px 8px; border-radius: 3px;
-  font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
-  background: var(--navy); border: 0.5px solid var(--gold-dark);
-  color: var(--gold-light);
-}
-
-.meldung-zeile {
-  font-size: 13px; color: var(--text-body); line-height: 1.7;
-}
-.meldung-zeile b { color: var(--text-muted); font-weight: 400; }
-.meldung-zeile.dim { color: var(--text-muted); font-size: 12px; }
-
-/* Wie oft schon – die Zahl, die aus einem Einzelfall ein Muster macht */
-.meldung-oft {
-  font-size: 11px; color: var(--gold-light);
-  border-bottom: 1px dotted var(--gold-dark);
-}
-.meldung-oft.warn { color: #d98b7a; border-bottom-color: #b8524a; }
-
-.meldung-notiz {
-  margin-top: 12px; padding: 10px 12px;
-  background: var(--navy); border-radius: 4px;
-  font-size: 13px; line-height: 1.7; color: var(--cream);
-  white-space: pre-wrap;
-}
-
-.meldung-knoepfe {
-  display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center;
-}
-
-.sperre-zeile {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) auto;
-  gap: 6px 16px; align-items: center;
-  padding: 12px 16px;
-  background: var(--navy-card);
-  border: 0.5px solid var(--navy-border);
-  border-left: 2px solid #b8524a;
-  border-radius: 4px;
-  font-size: 13px;
-}
-.sperre-wer { color: var(--cream); word-break: break-all; }
-.sperre-was, .sperre-bis { color: var(--text-muted); font-size: 12px; }
-.sperre-grund {
-  grid-column: 1 / -1; color: var(--text-muted);
-  font-size: 12px; font-style: italic;
-}
-
-/* Die Zahl am Reiter: nur da, wenn wirklich etwas offen ist */
-.tab-zahl {
-  display: inline-block; margin-left: 6px;
-  min-width: 16px; padding: 1px 4px;
-  border-radius: 8px; background: #b8524a; color: #fff;
-  font-size: 10px; line-height: 14px; text-align: center;
-}
-
-/* ── Der Massnahmen-Dialog ─────────────────────────────────────────
-   Ueber der Seite statt darin: Sperren ist eine Entscheidung, und sie
-   soll nicht zwischen zwei Listen verschwinden. */
-.admin-dialog-hg {
-  position: fixed; inset: 0; z-index: 900;
-  display: flex; align-items: center; justify-content: center;
-  padding: 20px;
-  background: rgba(6, 9, 20, .78);
-}
-.admin-dialog {
-  width: 100%; max-width: 520px;
-  max-height: 88vh; overflow-y: auto;
-  padding: 28px 30px;
-  background: var(--navy-card);
-  border: 0.5px solid var(--navy-border);
-  border-radius: 6px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
-}
-.admin-dialog h3 {
-  margin: 0 0 6px;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 26px; font-style: italic; color: var(--gold-light);
-}
-.massnahme-wen {
-  margin: 0 0 22px; font-size: 13px; color: var(--text-muted);
-}
-.admin-dialog-btns {
-  display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;
-  margin-top: 8px;
-}
-.admin-dialog .admin-field input + textarea { margin-top: 8px; }
-
-@media (max-width: 620px) {
-  .sperre-zeile { grid-template-columns: 1fr; }
-  .admin-dialog { padding: 22px 18px; }
-}
-
-.admin-check {
-  display: flex; align-items: center; gap: 10px; cursor: pointer;
-  font-family: 'Jost', sans-serif; font-weight: 300; font-size: 14px;
-  color: var(--text-body); margin-bottom: 5px; text-transform: none;
-  letter-spacing: normal; transition: color .15s;
-}
-.admin-check:hover { color: var(--cream); }
-
-/* ── Haken und Punkte in Inkwells-Art ───────────────────────────────
-   Die des Browsers sind blau und quadratisch und passen in keine der
-   drei Sprachen zu dieser Seite. Deshalb selbst gezeichnet: Gold auf
-   Navy, derselbe duenne Rand wie bei den Eingabefeldern.
-
-   appearance:none nimmt die Vorgabe weg – danach ist das Feld eine
-   leere Flaeche, die hier von Hand gefuellt wird. */
-.admin-check input[type="checkbox"],
-.admin-check input[type="radio"] {
-  appearance: none; -webkit-appearance: none;
-  width: 16px; height: 16px; flex: none; margin: 0; padding: 0;
-  background: var(--navy); border: 1px solid var(--navy-border);
-  cursor: pointer; position: relative;
-  transition: border-color .15s, background .15s;
-}
-.admin-check input[type="checkbox"] { border-radius: 3px; }
-.admin-check input[type="radio"] { border-radius: 50%; }
-
-.admin-check:hover input:not(:checked) { border-color: var(--gold-dark); }
-
-.admin-check input:checked { border-color: var(--gold); background: var(--gold-dim); }
-
-/* Der Haken: zwei Kanten eines Kastens, gedreht. Kein Zeichensatz noetig,
-   und er sitzt in jeder Groesse richtig. */
-.admin-check input[type="checkbox"]:checked::after {
-  content: ''; position: absolute;
-  left: 4px; top: 1px; width: 5px; height: 9px;
-  border: solid var(--gold-light);
-  border-width: 0 2px 2px 0;
-  transform: rotate(43deg);
-}
-
-.admin-check input[type="radio"]:checked::after {
-  content: ''; position: absolute;
-  left: 3px; top: 3px; width: 8px; height: 8px;
-  border-radius: 50%; background: var(--gold-light);
-}
-
-.admin-check input:focus-visible {
-  outline: 2px solid var(--gold); outline-offset: 2px;
-}
-
-/* ── Datumsfeld ─────────────────────────────────────────────────────
-   color-scheme sagt dem Browser, dass der Kalender dunkel sein soll –
-   ohne das klappt ein weisses Fenster ueber die dunkle Seite. Der
-   Filter faerbt das Kalenderzeichen in unser Gold. */
-.admin-field input[type="date"] {
-  color-scheme: dark;
-  max-width: 15rem;
-  font-family: 'Jost', sans-serif;
-  letter-spacing: .04em;
-}
-.admin-field input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(72%) sepia(38%) saturate(720%) hue-rotate(2deg) brightness(92%);
-  cursor: pointer; opacity: .85;
-}
-.admin-field input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
-.admin-field input[type="date"]:focus {
-  border-color: var(--gold); outline: none;
-}
-
-/* Sprachreiter im Formular – kleiner als die Hauptreiter oben, damit die
-   Rangfolge stimmt. */
-.sprach-reiter {
-  display: flex; gap: 4px; margin: 22px 0 0;
-  border-bottom: 0.5px solid var(--navy-border);
-}
-.sprach-tab {
-  background: none; border: none; border-bottom: 2px solid transparent;
-  color: var(--text-muted); font-family: 'Jost', sans-serif; font-size: 12px;
-  letter-spacing: .08em; text-transform: uppercase; padding: 8px 14px;
-  cursor: pointer; margin-bottom: -1px;
-}
-.sprach-tab:hover { color: var(--gold-light); }
-.sprach-tab.active { color: var(--gold-light); border-bottom-color: var(--gold); }
-
-.sprach-blatt { display: none; padding-top: 18px; }
-.sprach-blatt.active { display: block; }
-
-/* Die Liste. <details> bringt das Aufklappen selbst mit. */
-.nachricht-eintrag {
-  border-bottom: 0.5px solid var(--navy-border);
-  padding: 4px 0;
-}
-.nachricht-eintrag:last-child { border-bottom: none; }
-
-.nachricht-eintrag > summary {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 12px 4px; cursor: pointer; list-style: none;
-}
-.nachricht-eintrag > summary::-webkit-details-marker { display: none; }
-.nachricht-eintrag > summary::before {
-  content: '▸'; color: var(--gold); font-size: 11px; flex: none;
-  transition: transform .15s;
-}
-.nachricht-eintrag[open] > summary::before { transform: rotate(90deg); }
-.nachricht-eintrag > summary:hover { color: var(--gold-light); }
-
-.n-titel { font-weight: 500; flex: 1 1 16rem; }
-.n-marken { display: flex; gap: 5px; flex-wrap: wrap; }
-
-.marke {
-  display: inline-block; border-radius: 3px; padding: 2px 7px;
-  font-family: 'Jost', sans-serif; font-size: 10px;
-  letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
-}
-.marke.wie { border: 0.5px solid var(--gold); color: var(--gold-light); }
-.marke.wen { border: 0.5px solid var(--navy-border); color: var(--text-muted); }
-.marke.abgelaufen { border: 0.5px solid var(--navy-border); color: var(--text-muted); opacity: .7; }
-
-.n-koerper { padding: 4px 4px 18px 22px; }
-.n-zeit {
-  font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: .06em;
-  color: var(--text-muted); margin: 0 0 14px;
-}
-.n-sprache { margin-bottom: 14px; }
-.n-sprache-kopf {
-  font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--gold-light); margin-bottom: 4px;
-}
-.n-text { white-space: pre-wrap; line-height: 1.6; }
-</style>
+<link rel="stylesheet" href="../css/admin.css">
+<!-- Die runde Form: legt sich als Letztes über alles darüber -->
+<link rel="stylesheet" href="../css/rund.css">
+<link rel="stylesheet" href="../css/glas.css">
 <script src="../js/tu.js"></script>
 </head>
 <body data-admin="pending">
@@ -397,7 +32,7 @@ body[data-admin="yes"] .admin-gate { display: none; }
   <!-- Logo links wie überall. Der Klick führt aus dem Adminbereich
        hinaus – mit Rückfrage, damit das nicht versehentlich passiert. -->
   <a href="#" class="nav-logo" id="admin-exit-btn" title="Adminbereich verlassen">
-    <img src="../icon.png" alt="Inkwells Logo">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M131 404C150 330 165 230 200 190c15-18 30-25 45-30l108 90c-8 50-53 75-103 95zM131 404 207 268c5-18 18-26 33-26 18 0 33 15 33 33 0 13-8 25-20 30z"/><rect fill="currentColor" x="-70" y="-42" width="140" height="84" rx="20" transform="translate(349 145) rotate(40)"/></svg>
     <span>Inkwells</span>
   </a>
   <div class="nav-right">
@@ -414,16 +49,6 @@ body[data-admin="yes"] .admin-gate { display: none; }
       <button class="lb active" data-tu-click="setLang('de')">DE</button>
       <button class="lb" data-tu-click="setLang('en')">EN</button>
       <button class="lb" data-tu-click="setLang('it')">IT</button>
-    </div>
-    <div class="lang-sw-mobile-custom" style="display: none; position: relative;">
-      <button id="lang-btn-mobile" data-tu-click="toggleMobileLangMenu(event)" style="background: transparent; border: 0.5px solid var(--gold); color: var(--gold-light); font-family: 'Jost', sans-serif; font-size: 11px; padding: 6px 12px; text-transform: uppercase; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 36px; letter-spacing: 0.14em;">
-        <span style="font-size: 11px; font-weight: 500; text-transform: uppercase; display: inline !important;">DE</span>
-      </button>
-      <div id="lang-dropdown-mobile" style="display: none; position: absolute; top: 42px; right: 0; background: var(--navy-card); border: 0.5px solid var(--navy-border); box-shadow: 0 8px 24px rgba(0,0,0,0.5); border-radius: 4px; padding: 4px; z-index: 1000; min-width: 60px;">
-        <button class="lb" data-tu-click="setLang('de'); toggleMobileLangMenu()" style="display: block; width: 100%; text-align: center; padding: 8px 12px;">DE</button>
-        <button class="lb" data-tu-click="setLang('en'); toggleMobileLangMenu()" style="display: block; width: 100%; text-align: center; padding: 8px 12px;">EN</button>
-        <button class="lb" data-tu-click="setLang('it'); toggleMobileLangMenu()" style="display: block; width: 100%; text-align: center; padding: 8px 12px;">IT</button>
-      </div>
     </div>
   </div>
 </nav>
@@ -716,7 +341,7 @@ body[data-admin="yes"] .admin-gate { display: none; }
     </section>
 
     <!-- Sperren und Schreiben: geht aus einer Meldung heraus auf -->
-    <div class="admin-dialog-hg" id="massnahme-hg" style="display:none">
+    <dialog class="admin-dialog-hg" id="massnahme-hg">
       <div class="admin-dialog">
         <h3 id="massnahme-titel">Maßnahme</h3>
         <p class="massnahme-wen" id="massnahme-wen"></p>
@@ -769,7 +394,7 @@ body[data-admin="yes"] .admin-gate { display: none; }
           <button type="button" class="btn-p" id="massnahme-sperren" data-i18n="admin_massnahme_sperren">Sperren</button>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <section class="admin-panel" id="panel-password">
       <form id="password-form" autocomplete="off" style="max-width:460px;">
@@ -814,5 +439,9 @@ body[data-admin="yes"] .admin-gate { display: none; }
 <script src="../js/admin.js"></script>
 <script type="module" src="../js/firebase.js"></script>
 <script src="../js/seite-admin.js"></script>
+<!-- Liquid Glass hinter der Wahl -->
+<script src="../js/rund-glas.js"></script>
+<!-- Lange Beiträge und Antworten kürzen -->
+<script src="../js/rund-kuerzen.js"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 
   function renderSummary(data) {
     const box = document.getElementById('privacy-summary');
-    box.innerHTML = '';
+    box.replaceChildren();
 
     const title = el('h2');
     title.textContent = data.summaryTitle;
@@ -26,7 +26,7 @@
 
   function renderSections(data) {
     const box = document.getElementById('privacy-content');
-    box.innerHTML = '';
+    box.replaceChildren();
 
     /* Ein Abschnitt ohne jeden Inhalt wird uebersprungen.
 
@@ -37,10 +37,10 @@
        Ueberschrift stehen. Hier faellt sie einfach weg, bis dort etwas
        drinsteht. */
     const hatInhalt = (s) => !!(
-      (s.h && s.h.trim())
-      || (s.p && s.p.length) || (s.p2 && s.p2.length)
-      || (s.ul && s.ul.length) || s.table
-      || (s.note && s.note.trim()) || (s.links && s.links.length)
+      (s.h?.trim())
+      || (s.p?.length) || (s.p2?.length)
+      || (s.ul?.length) || s.table
+      || (s.note?.trim()) || (s.links?.length)
     );
 
     for (const section of data.sections) {

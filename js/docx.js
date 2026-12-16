@@ -68,7 +68,7 @@
 
   /* Muss zu src/canvas/text.js passen – sonst stünde der Text im Word-
      Dokument nicht auf denselben Linien wie in der App. */
-  const lhForBg = (bg) => (bg === 'grid' || bg === 'dots') ? 24 : 32;
+  const lhForBg = (bg) => bg === 'noten' ? 64 : (bg === 'grid' || bg === 'dots') ? 24 : 32;
   const ptForBg = (bg) => Math.round(lhForBg(bg) - BASE_FONT_PX * 0.78);
   const rightPadForBg = (bg) =>
     (bg === 'grid' || bg === 'dots' || bg === 'blank' || bg === 'craft') ? 72 : 32;
@@ -260,7 +260,7 @@
 
     // Druck wie auf dem Bildschirm (core/inkSvg.js); fehlt die Datei, gleich breit
     const form = global.StrichForm;
-    if (form && form.hatDruck(stroke)) {
+    if (form?.hatDruck(stroke)) {
       form.fuelle(ctx, pts, stroke.width);
       return;
     }
@@ -282,7 +282,7 @@
         const my = (pts[i].y + pts[i + 1].y) / 2;
         ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
       }
-      ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      ctx.lineTo(pts.at(-1).x, pts.at(-1).y);
     }
     ctx.stroke();
   }
@@ -699,7 +699,7 @@
   }
 
   function inlineColorOf(el) {
-    const inline = el.style && el.style.color ? el.style.color : null;
+    const inline = el.style?.color ? el.style.color : null;
     return toHexColor(inline) || toHexColor(el.getAttribute && el.getAttribute('color'));
   }
 
@@ -734,7 +734,7 @@
      Stück woanders. Ein Einzug ist ein Mass und überall dasselbe.
      ══════════════════════════════════════════════════════════════════ */
   function pxAusStil(el, name) {
-    const wert = el && el.style ? el.style[name] : '';
+    const wert = el?.style ? el.style[name] : '';
     const zahl = Number.parseFloat(String(wert || ''));
     return Number.isFinite(zahl) && zahl > 0 ? zahl : 0;
   }
@@ -743,6 +743,58 @@
    * @param {string} html Inhalt von page.textContent
    * @returns {Array<{style: string, runs: Array}>}
    */
+  /* ══════════════════════════════════════════════════════════════════
+     TEXTKÄSTEN DES SEITENEDITORS
+
+     Der Seiteneditor (src/editor/) speichert einen ganzen Kasten:
+     <div class="j-frei" style="left;top"> mit mehreren Absätzen darin.
+     Unten wird aber jeder frei stehende Absatz für sich umgerechnet.
+     Deshalb wird der Kasten vorher aufgelöst: jeder Block darin wird
+     ein freier Absatz an derselben linken Kante, eine Zeile unter dem
+     vorigen – genau die Form, die der alte Editor schrieb.
+     ══════════════════════════════════════════════════════════════════ */
+  function kaestenAufloesen(root) {
+    /* Ein Listenpunkt des Seiteneditors trägt seinen Text in einem <p>
+       (<li><p>eins</p></li>). Unten würde daraus ein Absatz für den Punkt
+       und ein zweiter für den Text – der Punkt stünde allein in seiner
+       Zeile. Der erste Absatz geht deshalb im Punkt auf. */
+    for (const p of [...root.querySelectorAll('li > p:first-child')]) {
+      p.replaceWith(...p.childNodes);
+    }
+
+    for (const kasten of [...root.querySelectorAll('div.j-frei')]) {
+      const links = pxAusStil(kasten, 'left');
+      const oben = pxAusStil(kasten, 'top');
+      const bloecke = [...kasten.children];
+      /* Wie viele Zeilen der ganze Kasten belegt – daran misst sich der
+         Abstand zum NÄCHSTEN Kasten. Geschätzt wie beim alten freien
+         Absatz: eine Zeile je Absatz, Punkt und Tabellenreihe. */
+      const zeilen = bloecke.reduce((n, b) =>
+        n + Math.max(1, b.querySelectorAll('li, tr').length), 0);
+
+      bloecke.forEach((block, i) => {
+        /* Die Lage trägt nur der erste Block; der Rest folgt in Word
+           unmittelbar darunter, an derselben linken Kante. Bei einer
+           Liste trägt sie ihr erster Punkt – die Liste selbst ist in Word
+           kein Absatz. */
+        const erster = i === 0
+          ? (/^(UL|OL)$/.test(block.tagName) ? block.querySelector('li') : block) : null;
+        if (erster) {
+          erster.classList.add('j-frei');
+          erster.style.left = links + 'px';
+          erster.style.top = oben + 'px';
+          erster.setAttribute('data-zeilen', String(zeilen));
+        }
+        const einzuruecken = /^(UL|OL)$/.test(block.tagName) ? [...block.querySelectorAll('li')] : [block];
+        for (const el of einzuruecken) {
+          if (el === erster) continue;
+          el.style.marginLeft = (links + pxAusStil(el, 'marginLeft')) + 'px';
+        }
+      });
+      kasten.replaceWith(...bloecke);
+    }
+  }
+
   function htmlToParagraphs(html) {
     const paragraphs = [];
     if (!html) return paragraphs;
@@ -750,6 +802,7 @@
     const doc = new DOMParser().parseFromString('<div id="root">' + html + '</div>', 'text/html');
     const root = doc.getElementById('root');
     if (!root) return paragraphs;
+    kaestenAufloesen(root);
 
     let current = null;
 
@@ -894,7 +947,14 @@
           const zeilen = tabellenZeilen(child, next);
           if (zeilen.length) {
             current = null;
-            paragraphs.push({ tabelle: { zeilen } });
+            /* Ihr Einzug: aus einem Textkasten (kaestenAufloesen setzt
+               margin-left bzw. left) oder die Lage einer frei gesetzten
+               Tabelle. Word kennt keine freie Lage im Fluss – der linke
+               Rand bleibt ihm aber, und damit steht sie unter ihrem Text. */
+            const einzugPx = pxAusStil(child, 'marginLeft')
+              || (child.classList.contains('j-frei') ? pxAusStil(child, 'left') : 0)
+              || (parseInt(child.getAttribute('x') || '0', 10) || 0);
+            paragraphs.push({ tabelle: { zeilen, einzugPx } });
           }
           continue;
         }
@@ -922,7 +982,7 @@
            selbst steht weiterhin kein einziges. Das ist der Punkt der
            ganzen Umstellung: der Verlust bleibt in der Kopie, statt im
            Original zu stehen. */
-        if (tag === 'SPAN' && child.classList && child.classList.contains('j-luecke')) {
+        if (tag === 'SPAN' && child.classList?.contains('j-luecke')) {
           const px = pxAusStil(child, 'width');
           if (px > 0) {
             const anzahl = Math.max(1, Math.min(120, Math.round(px / LUECKE_ZEICHEN_PX)));
@@ -946,7 +1006,7 @@
            nachzubauen hiesse, den Einfärber ein zweites Mal zu
            schreiben – für ein Word-Dokument, in dem man den Code
            ohnehin weiterbearbeitet. */
-        if (tag === 'PRE' && child.classList && child.classList.contains('j-code')) {
+        if (tag === 'PRE' && child.classList?.contains('j-code')) {
           const zeilen = (child.textContent || '').replace(/\n$/, '').split('\n');
           for (const zeile of zeilen) {
             const p = openParagraph('code');
@@ -971,11 +1031,13 @@
              bei einer Seite, die nur aus Klicks entstanden ist (der
              uebliche Fall), kommt der Text damit in Word auf dieselben
              Zeilen wie im Heft. */
-          if (child.classList && child.classList.contains('j-frei')) {
+          if (child.classList?.contains('j-frei')) {
             const obenAbs = pxAusStil(child, 'top');
             absatz.einzugPx = pxAusStil(child, 'left');
             absatz.obenPx = Math.max(0, obenAbs - (letzteFreiUnten === null ? obenAbs : letzteFreiUnten));
-            letzteFreiUnten = obenAbs + FREI_ZEILE_PX;
+            // Ein aufgelöster Kasten (kaestenAufloesen) belegt mehrere Zeilen
+            const zeilen = Math.max(1, parseInt(child.getAttribute('data-zeilen') || '1', 10) || 1);
+            letzteFreiUnten = obenAbs + FREI_ZEILE_PX * zeilen;
           }
 
           if (tag === 'LI' && liste) {
@@ -1381,6 +1443,7 @@
 
     const kopf = '<w:tblPr>'
       + '<w:tblW w:w="0" w:type="auto"/>'
+      + (tabelle.einzugPx > 0 ? `<w:tblInd w:w="${Math.round(tabelle.einzugPx * TWIPS_PER_PX)}" w:type="dxa"/>` : '')
       + '<w:tblLayout w:type="autofit"/>'
       + rahmen
       + '<w:tblCellMar>'
@@ -1429,7 +1492,7 @@
    * @returns {Promise<Uint8Array>} der Inhalt der .docx-Datei
    */
   async function build(entries, options = {}) {
-    const list = Array.isArray(entries) ? entries.filter(e => e && e.page) : [];
+    const list = Array.isArray(entries) ? entries.filter(e => e?.page) : [];
     if (!list.length) throw new Error('EMPTY_SELECTION');
 
     const scale = options.scale || 2;
@@ -1619,7 +1682,7 @@
          tragen – beide gehören in einen Absatz. Und nach der letzten
          Tabelle muss ohnehin einer stehen, sonst öffnet Word die Datei
          gar nicht erst. */
-      if (paragraphs[paragraphs.length - 1].tabelle) {
+      if (paragraphs.at(-1).tabelle) {
         paragraphs.push({ style: 'body', runs: [] });
       }
       let ankerBei = paragraphs.findIndex(p => !p.tabelle);

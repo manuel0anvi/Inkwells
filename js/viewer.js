@@ -47,12 +47,12 @@ const BG_STYLE = {
    Aus der Adresse DIESES Skripts und nicht aus der der Seite: s/ und
    dashboard/ liegen zwar gleich tief, aber eine dritte Seite muss daran
    dann nicht denken. */
-const VIEWER_BASIS = (document.currentScript && document.currentScript.src)
+const VIEWER_BASIS = (document.currentScript?.src)
   ? new URL('..', document.currentScript.src).href
   : new URL('../', window.location.href).href;
 
 // src/canvas/text.js
-const lhForBg = (bg) => (bg === 'grid' || bg === 'dots') ? 24 : 32;
+const lhForBg = (bg) => bg === 'noten' ? 64 : (bg === 'grid' || bg === 'dots') ? 24 : 32;
 const ptForBg = (bg) => Math.round(lhForBg(bg) - 17 * 0.78);
 const rightPadForBg = (bg) => (bg === 'grid' || bg === 'dots' || bg === 'blank' || bg === 'craft') ? 72 : 32;
 
@@ -106,7 +106,7 @@ function getNotebookPages(notebook) {
 
   const pagesById = new Map();
   for (const page of allPages) {
-    if (page && page.id) pagesById.set(page.id, page);
+    if (page?.id) pagesById.set(page.id, page);
   }
 
   /* Umgestelltes Heft: notebook.pages IST die Reihenfolge, und die
@@ -117,7 +117,7 @@ function getNotebookPages(notebook) {
   /* Auch ohne die Angabe: eine Seite mit secId gibt es nur im neuen Aufbau.
      Vor dem Umbau kannte keine Seite dieses Feld, die Probe trifft also nie
      ein altes Heft – und ein gemischtes Heft bleibt gemischt. */
-  if (notebook.schemaVersion === 2 || allPages.some(p => p && p.secId)) return allPages;
+  if (notebook.schemaVersion === 2 || allPages.some(p => p?.secId)) return allPages;
 
   const ordered = [];
   const seen = new Set();
@@ -167,7 +167,7 @@ function normalizeNotebookRecord(row) {
      gehört niemandem sonst – eine tiefe Kopie wäre bei einem Heft von
      mehreren Megabyte nur Wartezeit. Ein übergebenes Heft dagegen kann
      noch woanders in Gebrauch sein und wird kopiert. */
-  const normalized = row && row.notebook_json ? notebook : JSON.parse(JSON.stringify(notebook));
+  const normalized = row?.notebook_json ? notebook : JSON.parse(JSON.stringify(notebook));
   normalized.name = normalized.name || normalized.title || normalized.notebookName || row?.title || 'Untitled';
   normalized.color = normalized.color || '#c8a96e';
   normalized.defaultBg = normalized.defaultBg || 'ruled';
@@ -237,7 +237,7 @@ function traceStrokePath(ctx, s) {
       const my = (pts[i].y + pts[i + 1].y) / 2;
       ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
     }
-    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    ctx.lineTo(pts.at(-1).x, pts.at(-1).y);
   }
   ctx.stroke();
 }
@@ -506,15 +506,8 @@ function buildPageElement(notebook, page, index) {
   date.className = 'j-page-date';
   date.textContent = fmtPageDate(page.date);
   hdr.append(num, date);
-  /* Der Farbstreifen des Abschnitts unter dem Kopf – wie in der App
-     (src/app.js, has-sec). Die Regel dazu steht in css/pages.css, die
-     aus der App kommt; es fehlte nur, sie hier auch einzuschalten. */
-  const sec = abschnittDerSeite(notebook, page);
-  if (sec) {
-    div.style.setProperty('--sec-color', abschnittsFarbe(sec));
-    hdr.classList.add('has-sec');
-  }
   div.appendChild(hdr);
+  abschnittsStreifen(div, notebook, page);
 
   // Hintergrundbild: importierte PDF-Seite, als Bild oder als Verweis
   const pdfVerweis = !page.bgImg && page.pdfRef && page.pdfRef.datei;
@@ -582,7 +575,8 @@ function buildPageElement(notebook, page, index) {
   // Ankreuzliste richten sich danach (css/pages.css)
   textDiv.style.cssText =
     `font-size:17px;--lh:${lh}px;line-height:${lh}px;padding-top:${pt}px;`
-    + `top:64px;left:72px;right:${rightPad}px;bottom:24px;`
+    // Auf Notenpapier beginnt der Text ganz oben, wie in der App (canvas/text.js, topForBg)
+    + `top:${bgId === 'noten' ? 0 : 64}px;left:72px;right:${rightPad}px;bottom:24px;`
     + 'white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word';
   // Fremdes Heft: der Text geht durch die Bereinigung (js/sanitize.js)
   textDiv.innerHTML = sanitizePageHtml(page.textContent);
@@ -664,6 +658,39 @@ window.addEventListener('resize', rescaleAllPages);
   setze();
   if (typeof ResizeObserver === 'function') new ResizeObserver(setze).observe(nav);
   else window.addEventListener('resize', setze);
+})();
+
+/* ══ DIE LEISTE GEHT BEIM LESEN AUS DEM WEG ════════════════════════════
+   >>> Gemeldet: „beim Scrollen stört die Leiste oben mit Freigeben, Titel
+   und Exportieren – runter soll sie weggehen, kurz rauf wieder kommen“ <<<
+   Navigation und Heftleiste nahmen auf dem Handy fast ein Viertel der
+   Höhe. Wer liest, rollt nach unten: dann gleiten beide nach oben weg.
+   Ein kurzes Stück nach oben holt sie zurück, ganz oben sind sie immer
+   da. Die Schwellen fangen das Zittern von Touchpad und Finger ab, sonst
+   zuckte die Leiste bei jedem halben Pixel. Aussehen in css/notebook.css. */
+(function leisteBeimLesenWeg() {
+  const RUNTER = 24, RAUF = 8, OBEN = 120;
+  const wurzel = document.documentElement;
+  let letztesY = window.scrollY, weg = 0;
+  // Nur in der Heftansicht: im Dashboard-Raster bleibt die Navigation stehen
+  const imHeft = () => [...document.querySelectorAll('.viewer-bar, .share-head')]
+    .some(el => el.offsetParent !== null);
+  const zeige = () => { wurzel.classList.remove('leiste-weg'); weg = 0; };
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY, d = y - letztesY;
+    letztesY = y;
+    if (y < OBEN || !imHeft()) { zeige(); return; }
+    // Gezählt wird nur in eine Richtung; ein Richtungswechsel fängt neu an
+    weg = (d > 0) === (weg > 0) ? weg + d : d;
+    if (weg > RUNTER) wurzel.classList.add('leiste-weg');
+    else if (weg < -RAUF) zeige();
+  }, { passive: true });
+
+  // Wer mit der Tastatur hineinspringt, muss sehen, wo er ist
+  document.addEventListener('focusin', e => {
+    if (e.target.closest && e.target.closest('nav, .viewer-bar, .share-head')) zeige();
+  });
 })();
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -757,6 +784,8 @@ function seitenUebernehmen(notebook, pages) {
   pageScalers.forEach((eintrag, k) => {
     eintrag.notebook = notebook;
     eintrag.page = pages[k];
+    // Schon gebaute Seiten kannten die Abschnitte noch nicht (abschnittsStreifen)
+    if (eintrag.pageEl) abschnittsStreifen(eintrag.pageEl, notebook, pages[k]);
     if (!eintrag.wartet) return;
     eintrag.wartet = false;
     if (seitenBeobachter) seitenBeobachter.observe(eintrag.scaler); else baueEintrag(eintrag);
@@ -794,7 +823,7 @@ function seitenVonAbschnitt(notebook, sec) {
   }
   if (notebook.schemaVersion !== 2) {
     for (const id of (sec.pgIds || [])) ids.add(String(id));
-    for (const p of (sec.pages || [])) if (p && p.id) ids.add(String(p.id));
+    for (const p of (sec.pages || [])) if (p?.id) ids.add(String(p.id));
   }
   return ids;
 }
@@ -805,11 +834,30 @@ function seitenVonAbschnitt(notebook, sec) {
 const ABSCHNITT_FARBEN = ['#c04040', '#c87a2a', '#2e8a46', '#2a5fa8', '#7a3aaa', '#8a5030', '#2a8a88', '#606060'];
 
 function abschnittsFarbe(sec) {
-  if (sec && sec.color) return sec.color;
+  if (sec?.color) return sec.color;
   const key = String(sec && sec.id != null ? sec.id : '');
   let hash = 0;
   for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
   return ABSCHNITT_FARBEN[hash % ABSCHNITT_FARBEN.length];
+}
+
+/* Der Farbstreifen des Abschnitts unter dem Kopf – wie in der App
+   (src/app.js, has-sec). Die Regel dazu steht in css/pages.css.
+
+   >>> Gemeldet: „manchmal werden nicht alle Abschnittsfarben auf jeder
+   Seite gerendert“ <<<
+   Beim Laden stehen die ersten Seiten schon da, bevor das Heft ganz
+   angekommen ist (dashboard.js, seitenZerleger). Bekannt ist dann nur, was
+   in der Datei VOR den Seiten steht – die Abschnitte stehen dahinter. Diese
+   Seiten bekamen keinen Streifen, und seitenUebernehmen tauschte später nur
+   das Heft darunter aus. Deshalb setzt es den Streifen jetzt nach. */
+function abschnittsStreifen(pageEl, notebook, page) {
+  const hdr = pageEl.querySelector('.j-page-hdr');
+  if (!hdr) return;
+  const sec = abschnittDerSeite(notebook, page);
+  if (sec) pageEl.style.setProperty('--sec-color', abschnittsFarbe(sec));
+  else pageEl.style.removeProperty('--sec-color');
+  hdr.classList.toggle('has-sec', !!sec);
 }
 
 /** Der Abschnitt einer Seite – über secId, bei älteren Heften über die Listen. */
@@ -848,7 +896,19 @@ function abschnitteVon(notebook, pages) {
 function zeigeAbschnitte(notebook, pages, leiste, beiWechsel) {
   if (!leiste) return;
   const liste = abschnitteVon(notebook, pages);
-  leiste.innerHTML = '';
+
+  /* Während ein Heft lädt, kommt diese Reihe mit jeder Seite neu
+     (dashboard.js, renderNotebook). Sind es dieselben Abschnitte, werden
+     nur Seiten und Zahlen nachgetragen: ein Neubau unter dem Mauszeiger
+     hätte einen Klick verschluckt, und die gewählte Reihe sprang zurück. */
+  const schluessel = liste.map(a => [a.sec.id, a.sec.name, abschnittsFarbe(a.sec)].join('|')).join('\n');
+  const stand = leiste._abschnittStand;
+  if (liste.length && stand && stand.schluessel === schluessel) {
+    stand.trageNach(liste, pages, beiWechsel);
+    return;
+  }
+  leiste._abschnittStand = null;
+  leiste.replaceChildren();
   leiste.hidden = !liste.length;
 
   // Ein Abschnitt aus der Adresse (geteilter Link), sonst alle Seiten
@@ -872,8 +932,10 @@ function zeigeAbschnitte(notebook, pages, leiste, beiWechsel) {
     b.appendChild(zahl);
     b.addEventListener('click', () => waehle(wahl, b));
     leiste.appendChild(b);
+    knoepfe.push({ b, zahl, wahl });
     return b;
   };
+  const knoepfe = [];
 
   function waehle(eintrag, b) {
     _abschnittSeiten = eintrag ? eintrag.ids : null;
@@ -908,6 +970,51 @@ function zeigeAbschnitte(notebook, pages, leiste, beiWechsel) {
     if (a === start) startKnopf = b;
   }
   waehle(start, startKnopf);
+  ueberlaufZeigen(leiste);
+  if (startKnopf !== alle) startKnopf.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
+  leiste._abschnittStand = {
+    schluessel,
+    trageNach(neu, neueSeiten, neuBeiWechsel) {
+      pages = neueSeiten;
+      beiWechsel = neuBeiWechsel;
+      knoepfe[0].zahl.textContent = pages.length;
+      neu.forEach((a, k) => {
+        knoepfe[k + 1].wahl.ids = a.ids;
+        knoepfe[k + 1].zahl.textContent = a.ids.size;
+      });
+      // Die Wahl bleibt; neu angekommene Seiten werden ein- oder ausgeblendet
+      const aktiv = knoepfe.find(k => k.b.classList.contains('aktiv')) || knoepfe[0];
+      waehle(aktiv.wahl, aktiv.b);
+      ueberlaufZeigen(leiste);
+    }
+  };
+}
+
+/* Die Abschnitte stehen in der Leiste neben dem Titel und lassen sich
+   seitlich schieben, wenn sie nicht hineinpassen. Eine Bildlaufleiste sah
+   dort aus wie ein Fehler; stattdessen läuft der Rand aus, auf dem noch
+   etwas kommt (css/notebook.css). Mit der Maus schiebt das Rad seitlich –
+   ohne Touchpad käme man sonst nicht an die hinteren Abschnitte. */
+function ueberlaufZeigen(leiste) {
+  const pruefe = () => {
+    const rest = leiste.scrollWidth - leiste.clientWidth - leiste.scrollLeft;
+    leiste.classList.toggle('mehr-links', leiste.scrollLeft > 1);
+    leiste.classList.toggle('mehr-rechts', rest > 1);
+  };
+  pruefe();
+  if (leiste.dataset.ueberlauf) return;
+  leiste.dataset.ueberlauf = '1';
+  leiste.addEventListener('scroll', pruefe, { passive: true });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(pruefe).observe(leiste);
+  else window.addEventListener('resize', pruefe);
+  leiste.addEventListener('wheel', e => {
+    if (!e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const vorher = leiste.scrollLeft;
+    leiste.scrollLeft += e.deltaY;
+    // Am Ende angekommen: das Rad rollt wieder die Seite
+    if (leiste.scrollLeft !== vorher) e.preventDefault();
+  }, { passive: false });
 }
 
 /** Die gewählten (sonst alle) Seiten jetzt bauen – vor dem Drucken. */

@@ -61,11 +61,7 @@ function triggerDownload(url, filename) {
 }
 
 function closeDowngradeModal(){
-  const modal = document.getElementById('downgrade-modal');
-  if (!modal) return;
-  modal.classList.remove('open');
-  modal.setAttribute('aria-hidden', 'true');
-  pendingDowngrade = null;
+  document.getElementById('downgrade-modal')?.close();
 }
 
 function openDowngradeModal(url, filename, version){
@@ -75,8 +71,7 @@ function openDowngradeModal(url, filename, version){
   if (!modal || !versionLabel) return;
 
   versionLabel.textContent = tf('downgrade_version', { version: version || '-' });
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
+  if (!modal.open) modal.showModal();
 }
 
 function setupDowngradeGuard(){
@@ -108,9 +103,8 @@ function setupDowngradeGuard(){
   modal?.addEventListener('click', (event) => {
     if (event.target === modal) closeDowngradeModal();
   });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeDowngradeModal();
-  });
+  // Auf jedem Weg hinaus (Knopf, daneben, Escape) ist der Download vergessen
+  modal?.addEventListener('close', () => { if (!modal.open) pendingDowngrade = null; });
   confirmBtn?.addEventListener('click', () => {
     if (!pendingDowngrade) return;
     triggerDownload(pendingDowngrade.url, pendingDowngrade.filename);
@@ -125,9 +119,14 @@ async function loadReleases(){
     releases = await r.json();
     if(releases.length){
       const tag = releases[0].tag_name;
-      document.getElementById('hv').textContent = tag;
-      document.getElementById('vbadge').textContent = 'Version '+tag;
-      document.getElementById('dm-ver').textContent = 'Version '+tag;
+      // Seit dem Neuentwurf steht die Fassung nur noch in der Fußzeile;
+      // die anderen beiden Stellen gibt es dann nicht mehr.
+      const hv = document.getElementById('hv');
+      if (hv) hv.textContent = tag;
+      for (const id of ['vbadge', 'dm-ver']) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = 'Version '+tag;
+      }
       
       const asset = releases[0].assets.find(a=>a.name.endsWith('.exe'));
       if(asset){
@@ -183,11 +182,7 @@ let plattformBestaetigt = false;
 let plattformWeiter = null;
 
 function schliessePlatModal() {
-  const m = document.getElementById('plat-modal');
-  if (!m) return;
-  m.classList.remove('open');
-  m.setAttribute('aria-hidden', 'true');
-  plattformWeiter = null;
+  document.getElementById('plat-modal')?.close();
 }
 
 function zeigePlatModal(weiter) {
@@ -204,18 +199,16 @@ function zeigePlatModal(weiter) {
   document.getElementById('plat-soon').style.display =
     (art === 'apple' || art === 'mobile') ? '' : 'none';
 
-  m.classList.add('open');
-  m.setAttribute('aria-hidden', 'false');
+  if (!m.open) m.showModal();
 }
 
 function setupPlattformGuard() {
   document.getElementById('plat-cancel')?.addEventListener('click', schliessePlatModal);
-  document.getElementById('plat-modal')?.addEventListener('click', (ev) => {
+  const m = document.getElementById('plat-modal');
+  m?.addEventListener('click', (ev) => {
     if (ev.target === ev.currentTarget) schliessePlatModal();
   });
-  document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') schliessePlatModal();
-  });
+  m?.addEventListener('close', () => { if (!m.open) plattformWeiter = null; });
   document.getElementById('plat-confirm')?.addEventListener('click', () => {
     const weiter = plattformWeiter;
     plattformBestaetigt = true;
@@ -247,8 +240,7 @@ loadReleases();
 const btnOpenLogin = document.getElementById('btn-open-login');
 
 function openLoginModal(reason) {
-  loginModal.classList.add('open');
-  loginModal.setAttribute('aria-hidden', 'false');
+  if (!loginModal.open) loginModal.showModal();
 
   // Wer aus dem Dashboard hierher zurückgeworfen wurde, weil die Sitzung
   // still abgelaufen ist, soll das auch erfahren.
@@ -347,13 +339,11 @@ document.getElementById('login-google-btn').addEventListener('click', () => {
 const msHintModal = document.getElementById('ms-hint-modal');
 
 function closeMsHint() {
-  msHintModal.classList.remove('open');
-  msHintModal.setAttribute('aria-hidden', 'true');
+  msHintModal.close();
 }
 
 document.getElementById('login-microsoft-btn').addEventListener('click', () => {
-  msHintModal.classList.add('open');
-  msHintModal.setAttribute('aria-hidden', 'false');
+  if (!msHintModal.open) msHintModal.showModal();
   document.getElementById('ms-hint-confirm').focus();
 });
 
@@ -368,13 +358,8 @@ msHintModal.addEventListener('click', (event) => {
   if (event.target === msHintModal) closeMsHint();
 });
 
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && msHintModal.classList.contains('open')) closeMsHint();
-});
-
 document.getElementById('login-cancel').addEventListener('click', () => {
-  loginModal.classList.remove('open');
-  loginModal.setAttribute('aria-hidden', 'true');
+  loginModal.close();
 });
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -427,11 +412,9 @@ function openAdminModal() {
   const eye = adminModal.querySelector('.pw-eye');
   if (eye) eye.classList.remove('revealed');
 
-  loginModal.classList.remove('open');
-  loginModal.setAttribute('aria-hidden', 'true');
+  loginModal.close();
 
-  adminModal.classList.add('open');
-  adminModal.setAttribute('aria-hidden', 'false');
+  if (!adminModal.open) adminModal.showModal();
   document.getElementById('admin-password').focus();
 
   // Schon im Hintergrund laden, während das Passwort getippt wird
@@ -439,8 +422,7 @@ function openAdminModal() {
 }
 
 function closeAdminModal() {
-  adminModal.classList.remove('open');
-  adminModal.setAttribute('aria-hidden', 'true');
+  adminModal.close();
 }
 
 /* Drei Klicks zählen, aber nur solange sie zusammengehören: nach einer
@@ -467,10 +449,6 @@ adminModal.addEventListener('click', (event) => {
   if (event.target === adminModal) closeAdminModal();
 });
 
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && adminModal.classList.contains('open')) closeAdminModal();
-});
-
 document.getElementById('admin-login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -495,6 +473,6 @@ document.getElementById('admin-login-form').addEventListener('submit', async (ev
 
 if (typeof addLangChangeListener === 'function') {
   addLangChangeListener(() => {
-    if (adminModal.classList.contains('open')) applyAdminModalLabels();
+    if (adminModal.open) applyAdminModalLabels();
   });
 }

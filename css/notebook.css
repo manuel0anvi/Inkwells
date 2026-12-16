@@ -4,26 +4,9 @@
    Änderungen hier bitte in beiden Dateien nachziehen.
    ══════════════════════════════════════════════════════════════════════ */
 
-.ink {
-  --sh: #12121a;
-  --sp: #17171f;
-  --sc: #1d1d28;
-  --sh2: #242435;
-  --sb: #2a2a3e;
-  --sb2: #383858;
-  --gold: #c8a96e;
-  --gd: #7a6340;
-  --gb: #e0c07a;
-  --hi: #ede8e0;
-  --md: #9a9080;
-  --lo: #554e48;
-  --paper: #faf7f0;
-  --pl: #e2dbd0;
-  --pg: #ddd6c8;
-  --pm: rgba(190, 120, 120, .18);
-  --ptx: #1a1510;
-  --shad: 0 6px 40px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .03);
-}
+/* Die Farben der App (--sh, --sc, --hi, --paper …) stehen seit dem
+   Neuentwurf in css/style.css – mit denselben Werten wie src/css/base.css.
+   Hier stand früher eine Abschrift des alten dunklen Themas. */
 
 /* ══════════════════════════════════════════════════════════════════════
    RAHMEN VON DASHBOARD UND LESEANSICHT
@@ -35,8 +18,8 @@
    ══════════════════════════════════════════════════════════════════════ */
 
 .dash-wrap {
-  padding: 120px 40px 100px;
-  max-width: 1000px;
+  padding: 140px var(--gut) 100px;
+  max-width: 1280px;
   margin: 0 auto;
   min-height: 100vh;
 }
@@ -44,40 +27,39 @@
 .dash-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 40px;
+  align-items: flex-end;
+  margin-bottom: 48px;
   flex-wrap: wrap;
   gap: 20px;
 }
 .dash-head-title h2 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 42px;
-  font-style: italic;
-  font-weight: 300;
+  font: 400 clamp(46px, 6vw, 84px)/1 var(--f-d);
+  letter-spacing: -.015em;
   margin: 0;
-  line-height: 1.15;
 }
 .dash-head-title #last-sync-time {
-  font-family: 'Jost', sans-serif;
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
+  margin-top: 12px;
 }
 .dash-head-actions {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
   flex-wrap: wrap;
 }
+/* Mit welchem Dienst man verbunden ist: eine zarte Fläche in Salbei,
+   kein Knopf – man kann nichts daran tun */
 #drive-connected-indicator {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--gold);
-  border: 1px solid var(--gold);
-  padding: 6px 12px;
-  border-radius: 4px;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 15px;
+  color: var(--ok);
+  background: var(--s1);
+  padding: 0 14px;
+  border-radius: 8px;
   pointer-events: none;
   white-space: nowrap;
 }
@@ -140,33 +122,56 @@
   width: 100vw;
   transform: translateX(-50%);
   z-index: -1;
-  background: rgba(12, 14, 24, 0.97);
-  backdrop-filter: blur(8px);
-  border-bottom: 0.5px solid var(--navy-border);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
+
+/* Beim Runterscrollen gleiten Navigation und Leiste gemeinsam nach oben
+   weg, ein Stück zurück holt sie wieder (js/viewer.js, leisteBeimLesenWeg).
+   Die Leiste wandert um ihre eigene Höhe plus die der Navigation, sonst
+   bliebe sie dort stehen, wo eben noch die Navigation war. */
+nav,
+.viewer-bar,
+.share-head {
+  transition: transform .35s var(--ease);
+}
+.leiste-weg nav {
+  transform: translateY(-100%);
+}
+.leiste-weg .viewer-bar,
+.leiste-weg .share-head {
+  transform: translateY(calc(-100% - var(--nav-hoehe, 64px)));
+}
+@media (prefers-reduced-motion: reduce) {
+  nav, .viewer-bar, .share-head { transition: none; }
+}
+
 .viewer-bar #viewer-back {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 0.5px solid var(--navy-border);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--gold-light);
-  border-radius: 999px;
-  font-size: 16px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 10px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
   flex-shrink: 0;
   justify-self: start;
+  transition: background .25s, color .25s;
+}
+.viewer-bar #viewer-back:hover {
+  background: var(--soft);
+  color: var(--text);
 }
 .viewer-bar #viewer-title {
   grid-column: 2;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 32px;
-  font-style: italic;
+  font: 500 30px/1.15 var(--f-d);
   margin: 0;
   text-align: center;
   min-width: 0;
@@ -181,26 +186,50 @@
   justify-content: flex-end;
 }
 .viewer-bar-actions #viewer-page-num-top {
-  font-family: 'Jost', sans-serif;
-  font-size: 13px;
-  color: var(--gold-light);
+  font-size: 14px;
+  color: var(--muted);
   white-space: nowrap;
+  margin-right: 6px;
 }
 .viewer-bar-actions .btn-m {
-  padding: 6px 12px;
-  font-size: 12px;
+  padding: 0 14px;
   white-space: nowrap;
 }
 
-/* ══ ABSCHNITTE (js/viewer.js, zeigeAbschnitte) ═══════════════════════ */
-.viewer-abschnitte {
+/* ══ ABSCHNITTE (js/viewer.js, zeigeAbschnitte) ═══════════════════════
+   Stehen in der Leiste links neben dem Titel, gegenüber von Freigeben und
+   Exportieren. Viele Abschnitte laufen nicht in eine zweite Zeile, sondern
+   lassen sich seitlich schieben – die Leiste bleibt so niedrig wie vorher. */
+.viewer-bar-links {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 860px;
-  margin: -8px auto 22px;
-  padding: 0 16px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.viewer-abschnitte {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  margin-right: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.viewer-abschnitte::-webkit-scrollbar { display: none; }
+/* Statt einer Bildlaufleiste läuft der Rand weich aus, solange es dort
+   weitergeht (js/viewer.js, ueberlaufZeigen) */
+.viewer-abschnitte.mehr-rechts {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+.viewer-abschnitte.mehr-links {
+  mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+}
+.viewer-abschnitte.mehr-links.mehr-rechts {
+  mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+.viewer-abschnitte .abschnitt-knopf {
+  flex: none;
+  white-space: nowrap;
 }
 .viewer-abschnitte[hidden] {
   display: none;
@@ -208,24 +237,25 @@
 .abschnitt-knopf {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 0.5px solid var(--navy-border);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--cream);
-  font-family: 'Jost', sans-serif;
-  font-size: 13px;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 15px var(--f-t);
   cursor: pointer;
   max-width: 100%;
+  transition: background .25s, color .25s;
 }
 .abschnitt-knopf:hover {
-  border-color: var(--gold-light);
+  background: var(--soft);
+  color: var(--text);
 }
 .abschnitt-knopf.aktiv {
-  background: rgba(200, 169, 110, 0.18);
-  border-color: var(--gold);
-  color: var(--gold-light);
+  background: var(--soft);
+  color: var(--text);
 }
 .abschnitt-punkt {
   width: 9px;
@@ -257,22 +287,29 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(6, 8, 14, 0.72);
+  background: color-mix(in srgb, #171b22 34%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   align-items: center;
   justify-content: center;
   padding: 20px;
 }
+.web-dialog-backdrop[open] {
+  display: flex;
+}
 .web-dialog {
-  background: var(--navy-card);
-  border: 0.5px solid var(--navy-border);
-  border-radius: 10px;
-  max-width: 520px;
+  background: var(--sc);
+  color: var(--text);
+  border: 0;
+  border-radius: 14px;
+  max-width: 560px;
   width: 100%;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
-  padding: 28px;
-  font-family: 'Jost', sans-serif;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  padding: 30px 28px;
+  font-family: var(--f-t);
+  box-shadow: 0 30px 70px -30px #000a, 0 0 0 1px var(--line);
+  animation: fu .22s var(--ease);
 }
 @supports (max-height: 100dvh) {
   .web-dialog { max-height: calc(100dvh - 40px); }
@@ -286,54 +323,66 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
 
 /* ── Übersicht: Notizbuch-Karten ─────────────────────────────────── */
 
+/* Ein Regal aus Einbänden – wie die Übersicht von Inkwells 2
+   (src/css/neuentwurf.css). Die Heftfarbe wird zur Fläche, mit dem Papier
+   gemischt: bestehende Hefte haben oft kräftige Farben (#c04040 …), die
+   das Regal laut machen würden. */
 .nb-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
-  gap: 20px;
-  margin-bottom: 32px;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 34px 28px;
+  margin-bottom: 40px;
 }
 
 .nb-card {
   position: relative;
-  border-radius: 10px;
+  aspect-ratio: 3 / 4;
+  border-radius: 2px 8px 8px 2px;
   cursor: pointer;
-  transition: transform .15s, box-shadow .15s;
+  transition: transform .25s var(--ease);
   user-select: none;
-  overflow: hidden;
 }
 
 .nb-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+  transform: translateY(-2px);
 }
 
+/* Der Rücken: die volle Heftfarbe als schmaler Streifen links */
 .nb-card-spine {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 12px;
+  width: 9px;
   z-index: 1;
+  border-radius: 2px 0 0 2px;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .12);
 }
 
 .nb-card-body {
-  padding: 20px 16px 16px 24px;
-  min-height: 160px;
+  height: 100%;
+  padding: 14% 9% 10% 18%;
   display: flex;
   flex-direction: column;
-  background: var(--sc);
-  border: 2px solid var(--nb-color, var(--sb2));
-  border-radius: 10px;
+  background: color-mix(in oklab, var(--nb-color, var(--g2)) 58%, var(--paper));
+  border-radius: 2px 8px 8px 2px;
+  box-shadow: 0 0 0 1px var(--sb), 0 14px 26px -18px rgba(20, 25, 35, .7);
   position: relative;
+  transition: box-shadow .4s var(--ease);
 }
 
+.nb-card:hover .nb-card-body {
+  box-shadow: 0 0 0 1px var(--sb), 0 24px 34px -20px rgba(20, 25, 35, .7);
+}
+
+/* Auf dem Einband steht immer dunkle Schrift, auch im dunklen Thema:
+   der Einband ist ein Gegenstand und bleibt hell */
 .nb-card-name {
-  font-family: 'Cormorant Garamond', 'Crimson Pro', Georgia, serif;
-  font-size: 16px;
-  font-style: italic;
-  color: var(--hi);
+  font: 400 22px/1.1 var(--f-d);
+  color: #1e2530;
   margin-bottom: auto;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /* Das Heft ist noch unterwegs (dashboard.js, ladeHeft) – die Zeile
@@ -346,18 +395,15 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
 }
 
 .nb-card-meta {
-  font-family: 'DM Mono', 'Consolas', 'Courier New', monospace;
-  font-size: 9px;
-  color: var(--lo);
-  margin-top: 12px;
+  font: 400 13px var(--f-t);
+  color: rgba(30, 37, 48, .72);
+  margin-top: 10px;
 }
 
+/* Das Papiermuster als Streifen auf dem Einband war Unruhe ohne Nutzen
+   (wie in der App) */
 .nb-card-bg {
-  width: 100%;
-  height: 28px;
-  border-radius: 4px;
-  margin-top: 8px;
-  opacity: .6;
+  display: none;
 }
 
 /* ── Seitenansicht ───────────────────────────────────────────────── */
@@ -412,14 +458,13 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
    ══════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 1024px) {
-  .dash-wrap { padding: 110px 28px 80px; }
+  .dash-wrap { padding-top: 120px; }
   .viewer-wrap { padding: 96px 16px 40px; }
 }
 
 @media (max-width: 768px) {
   .dash-wrap { padding: 100px 20px 64px; }
   .dash-head { margin-bottom: 28px; gap: 14px; }
-  .dash-head-title h2 { font-size: 32px; }
 
   .viewer-wrap { padding: 92px 12px 32px; }
 
@@ -434,34 +479,36 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
     font-size: 24px;
     text-align: left;
   }
+  .viewer-bar-links { display: contents; }
+  .viewer-bar #viewer-back { grid-row: 1; grid-column: 1; }
+  .viewer-bar #viewer-title { grid-row: 1; grid-column: 2; }
   .viewer-bar-actions {
+    grid-row: 2;
     grid-column: 1 / -1;
     justify-self: stretch;
     justify-content: flex-start;
   }
+  .viewer-bar .viewer-abschnitte { grid-row: 3; grid-column: 1 / -1; margin-right: 0; }
   .viewer-bar-actions .btn-m { flex: 1 1 auto; text-align: center; }
 
   .viewer-pages { gap: 18px; }
 
-  .nb-grid { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 14px; }
-  .nb-card-body { min-height: 140px; padding: 16px 12px 12px 20px; }
+  .nb-grid { grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr)); gap: 24px 18px; }
 
   .web-dialog { padding: 20px 16px; max-height: calc(100vh - 24px); }
   .web-dialog-backdrop { padding: 12px; }
 }
 
 @media (max-width: 480px) {
-  .dash-wrap { padding: 96px 14px 56px; }
-  .dash-head-title h2 { font-size: 27px; }
+  .dash-wrap { padding: 92px 16px 56px; }
   .dash-head-actions { width: 100%; }
   .dash-head-actions .btn-m { flex: 1; text-align: center; }
 
   .viewer-wrap { padding: 88px 8px 28px; }
-  .viewer-bar #viewer-title { font-size: 21px; }
+  .viewer-bar #viewer-title { font-size: 22px; }
 
-  .nb-grid { grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr)); gap: 12px; }
-  .nb-card-body { min-height: 118px; }
-  .nb-card-name { font-size: 15px; }
+  .nb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+  .nb-card-name { font-size: 19px; }
 
   .web-dialog-actions .btn-m { flex: 1; text-align: center; }
 }

@@ -290,7 +290,7 @@
   const _flaechen = typeof WeakMap === 'function' ? new WeakMap() : null;
 
   function flaecheVon(pts, breite) {
-    const a = pts[0], h = pts[pts.length >> 1], z = pts[pts.length - 1];
+    const a = pts[0], h = pts[pts.length >> 1], z = pts.at(-1);
     const merk = _flaechen && _flaechen.get(pts);
     if (merk && merk.n === pts.length && merk.b === breite
       && merk.ax === a.x && merk.ay === a.y && merk.hx === h.x && merk.hy === h.y
@@ -442,7 +442,7 @@
       const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
       d += 'Q' + zahl(pts[i].x) + ' ' + zahl(pts[i].y) + ' ' + zahl(mx) + ' ' + zahl(my);
     }
-    const z = pts[pts.length - 1];
+    const z = pts.at(-1);
     return d + 'L' + zahl(z.x) + ' ' + zahl(z.y);
   }
 

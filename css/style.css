@@ -1,178 +1,156 @@
+/* ══════════════════════════════════════════════════════════════════════
+   UNTERSEITEN — Dashboard, Leseansicht (s/), Community, Datenschutz, Admin
+
+   Im Neuentwurf (10. 11. 2026): Palette „Garten“, Cormorant Garamond für
+   Überschriften, Jost für alles Bedienbare. Viel Luft, wenig Linien;
+   Flächen statt Rahmen. Hell ist die Grundfassung, dunkel folgt dem System.
+   Die Startseite hat ihre eigene Datei (css/rund-start.css), css/rund.css
+   legt sich als letztes Stylesheet über die Unterseiten.
+
+   >>> Warum die alten Namen bleiben <<<
+   --gold, --navy-card, --cream … stehen in Hunderten style-Attributen, in
+   dashboard.js, export-ui.js und den seite-*.js. Wie in der App (src/css/
+   base.css) bedeuten sie jetzt eine ROLLE, keinen Farbton mehr:
+     --navy        Grund der Seite          --cream / --text-body  Schrift
+     --navy-card   Karten und Fenster       --text-muted           Nebenschrift
+     --navy-border Linien                   --gold / --gold-light  Akzent (Staubblau)
+     --gold-dim    zarte Akzentfläche       --gold-dark            kräftiger Akzent
+   Dazu die Kurznamen der App (--sh, --sc, --hi, --md …) mit genau den
+   Werten der App, damit die Heftseiten (css/pages.css) und die Einbände im
+   Dashboard aussehen wie in Inkwells 2.
+   ══════════════════════════════════════════════════════════════════════ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --gold:#c9a227;
-  --gold-light:#d4a857;
-  --gold-dark:#9c7c1b;
-  --gold-dim:rgba(201,162,39,0.15);
-  --navy:#0c0e18;
-  --navy-card:#151724;
-  --navy-border:rgba(201,162,39,0.15);
-  --cream:#faf8f3;
-  --text-muted:rgba(250,248,243,0.65);
-  --text-body:rgba(250,248,243,0.85)
+  --f-d:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --f-t:'Jost','Segoe UI',system-ui,sans-serif;
+  --f-ui:var(--f-t);
+  --f-hand:'Reenie Beanie','Segoe Print',cursive;
+  --gut:clamp(20px,6vw,104px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+
+  /* Die fünf Gartenfarben */
+  --c1:#7fa68c;--c2:#7d9cb8;--c3:#a08fbc;--c4:#c997a5;--c5:#d4b483;
+  --g1:var(--c1);--g2:var(--c2);--g3:var(--c3);--g4:var(--c4);--g5:var(--c5);
+
+  /* Rollen – Werte wie in der App (src/css/base.css) */
+  --sh:#f1f2ee;--sp:#f7f7f4;--sc:#fbfbf8;--desk:#e6e8e3;--sh2:#e4e6e1;
+  --sb:#2c344020;--sb2:#2c344038;
+  --gold:#4f6984;--gd:#8ea4ba;--gb:#3f5873;
+  --hi:#2c3440;--md:#5e6672;--lo:#8a919b;--red:#b0544a;
+  --ok:#4f7a5a;--warn:#9a6430;
+  /* Das Blatt bleibt ein heller Gegenstand, auch im dunklen Thema */
+  --paper:#fbfbf8;--pl:#e2e4de;--pg:#dcdfd8;--pm:rgba(201,151,165,.22);--ptx:#2c3440;
+  --shad:0 18px 40px -24px rgba(30,37,48,.45),0 0 0 1px var(--sb);
+
+  /* Abgeleitet */
+  --bg:var(--sh);--text:var(--hi);--muted:var(--md);--line:var(--sb);--soft:var(--sh2);
+  --accent:var(--gold);--on:var(--sh);
+  --feld:var(--sh2);                                          /* Eingabefelder */
+  --hinweis:color-mix(in srgb,var(--c5) 24%,var(--sc));      /* leiser Hinweis, Sand */
+  --rot-flaeche:color-mix(in srgb,var(--c4) 22%,var(--sc));  /* Warnung, Rosé */
+  --s1:color-mix(in srgb,var(--c1) 24%,var(--sh));--s2:color-mix(in srgb,var(--c2) 24%,var(--sh));
+  --s3:color-mix(in srgb,var(--c3) 24%,var(--sh));--s4:color-mix(in srgb,var(--c4) 24%,var(--sh));
+  --s5:color-mix(in srgb,var(--c5) 24%,var(--sh));
+
+  /* Die alten Namen der Website */
+  --navy:var(--sh);--navy-card:var(--sc);--navy-border:var(--sb);
+  --cream:var(--hi);--text-body:var(--hi);--text-muted:var(--md);
+  --gold-light:var(--gold);--gold-dark:var(--gb);
+  --gold-dim:color-mix(in srgb,var(--gold) 13%,transparent);
+  color-scheme:light;
 }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --sh:#20252e;--sp:#242a33;--sc:#2b313c;--desk:#1b2028;--sh2:#363d49;
+  --sb:#eceee91f;--sb2:#eceee938;
+  --gold:#94afc8;--gd:#5f7891;--gb:#b3c7da;
+  --hi:#eceee9;--md:#aab0b8;--lo:#6f7782;--red:#e0968c;
+  --ok:#9cc5a6;--warn:#e2b47a;
+  --shad:0 18px 40px -20px rgba(0,0,0,.7),0 0 0 1px var(--sb);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sh:#20252e;--sp:#242a33;--sc:#2b313c;--desk:#1b2028;--sh2:#363d49;
+  --sb:#eceee91f;--sb2:#eceee938;
+  --gold:#94afc8;--gd:#5f7891;--gb:#b3c7da;
+  --hi:#eceee9;--md:#aab0b8;--lo:#6f7782;--red:#e0968c;
+  --ok:#9cc5a6;--warn:#e2b47a;
+  --shad:0 18px 40px -20px rgba(0,0,0,.7),0 0 0 1px var(--sb);
+  color-scheme:dark}
+
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--navy);color:var(--cream);font-family:'Jost',sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font:400 16px/1.6 var(--f-t);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{font:inherit;color:inherit}
 
 /* Nichts darf breiter werden als der Bildschirm. Ohne das reicht ein
    einziges zu breites Bild oder eine lange Adresse, und die ganze Seite
    lässt sich seitlich schieben. */
 img,svg,video{max-width:100%}
 
-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 56px;background:rgba(12,14,24,0.97);backdrop-filter:blur(8px);border-bottom:0.5px solid var(--navy-border)}
-.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--gold-light);letter-spacing:0.06em}
-.nav-logo svg, .nav-logo img{width:26px;height:26px;object-fit:contain}
-.nav-right{display:flex;align-items:center;gap:16px}
-.nav-dl{background:transparent;border:0.5px solid var(--gold);color:var(--gold-light);padding:7px 18px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;transition:background .2s}
-.nav-dl:hover{background:var(--gold-dim)}
-
-/* ── Community in der Kopfzeile ──────────────────────────────────────
-   Stand vorher nur in der Fußzeile und wurde übersehen.
-
-   Am Computer nur der Schriftzug, ohne Kasten drumherum – hebt sich durch
-   die Linie beim Überfahren ab, nicht durch eine Fläche.
-
-   Auf dem Handy bleibt die gefüllte, runde Fläche mit Symbol bestehen
-   (Regeln im Media-Block weiter unten): dort fällt die Beschriftung weg
-   und ohne Symbol bliebe der Knopf leer. */
-.nav-community{display:inline-flex;align-items:center;background:transparent;border:none;padding:0;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s}
-.nav-community:hover{background:transparent;border-bottom-color:var(--gold-light)}
-.nav-community svg{width:15px;height:15px;flex-shrink:0;display:none}
+/* ══ KOPFZEILE ══════════════════════════════════════════════════════════
+   Wie auf der Startseite: Logo links, rechts leise Wörter statt Kästen.
+   Anders als dort liegt sie immer auf einer Fläche, weil hier gleich
+   Inhalt darunter durchrollt. Ihre Höhe misst js/viewer.js (--nav-hoehe). */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px var(--gut);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:500 24px var(--f-d)}
+.nav-logo svg,.nav-logo img{width:28px;height:28px;object-fit:contain;flex:none}
+.nav-right{display:flex;align-items:center;gap:clamp(12px,2.2vw,28px)}
+.nav-dl{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;padding:0;color:var(--muted);font:400 16px var(--f-t);text-decoration:none;cursor:pointer;transition:color .25s}
+.nav-dl:hover{color:var(--text)}
+.nav-dl svg{width:16px;height:16px;flex:none}
+.nav-community svg{display:none}
 /* Auf der Community-Seite selbst: zeigt an, wo man ist. */
-.nav-community[aria-current="page"]{border-bottom-color:var(--gold);color:var(--cream)}
-.lang-sw{display:flex;align-items:center;gap:1px;border:0.5px solid var(--navy-border);padding:2px}
-.lb{background:transparent;border:none;color:var(--text-muted);font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.1em;padding:5px 8px;cursor:pointer;transition:color .2s,background .2s;text-transform:uppercase}
-.lb:hover{color:var(--gold-light)}
-.lb.active{background:var(--gold-dim);color:var(--gold-light)}
+.nav-community[aria-current="page"]{color:var(--text);box-shadow:inset 0 -1px 0 currentColor}
+.lang-sw{display:flex;gap:2px}
+.lb{min-height:36px;min-width:34px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--muted);font:400 13px var(--f-t);letter-spacing:.06em;cursor:pointer;transition:background .25s,color .25s}
+.lb:hover{color:var(--text)}
+.lb.active{background:var(--soft);color:var(--text)}
+/* Das frühere Sprachmenü fürs Handy ist nicht mehr nötig: die drei
+   Kürzel passen auch dort in die Zeile. */
+.lang-sw-mobile-custom{display:none!important}
 
-/* Die Regeln für schmale Bildschirme stehen gesammelt am Ende der Datei.
-   Hier stand früher ein zweiter, fast gleicher Media-Block – einer davon
-   sprach sogar eine Klasse an (.lang-select-mobile), die es in keiner
-   Seite gibt. Zwei Orte für dieselbe Sache laufen auseinander. */
+/* ══ KNÖPFE ═════════════════════════════════════════════════════════════
+   .btn-m ist der leise Knopf (Fläche erst beim Überfahren), .btn-p und
+   .btn-m.warn der eine Hauptknopf eines Bereichs. */
+.btn-m{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:transparent;color:var(--text);font:500 15px var(--f-t);text-decoration:none;cursor:pointer;transition:background .25s,color .25s}
+.btn-m:hover{background:var(--soft)}
+.btn-m:disabled{opacity:.45;cursor:default}
+.btn-m.warn,.btn-p{background:var(--accent);color:var(--on)}
+.btn-m.warn:hover,.btn-p:hover{background:color-mix(in srgb,var(--accent) 86%,var(--text))}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border:0;border-radius:6px;font:500 15px var(--f-t);text-decoration:none;cursor:pointer;transition:background .25s,transform .25s var(--ease)}
 
-.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 40px 100px;position:relative;overflow:hidden}
-/* Auf dem Handy ist 100vh die Höhe OHNE die ein- und ausfahrenden
-   Browserleisten – der Bereich ist dadurch höher als das Sichtfeld und die
-   untere Zeile liegt beim Laden angeschnitten. svh misst, was wirklich zu
-   sehen ist. */
-@supports (min-height: 100svh) {
-  .hero{min-height:100svh}
-}
-.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 30%,rgba(201,162,39,.07) 0%,transparent 70%),radial-gradient(ellipse 40% 60% at 20% 80%,rgba(201,162,39,.04) 0%,transparent 60%);pointer-events:none}
-.hero-badge{display:inline-block;border:0.5px solid var(--navy-border);color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:6px 18px;margin-bottom:40px;opacity:0;animation:fu .7s .1s forwards}
-.hero-icon{width:84px;height:84px;margin-bottom:34px;opacity:0;animation:fu .7s .2s forwards}
-.hero-icon img{width:100%;height:100%;object-fit:contain}
-.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(68px,10vw,120px);font-weight:300;font-style:italic;line-height:.9;color:var(--cream);margin-bottom:26px;opacity:0;animation:fu .7s .3s forwards}
-.hero h1 span{color:var(--gold-light)}
-.hero-tagline{font-family:'Cormorant Infant',serif;font-style:italic;font-size:21px;font-weight:300;color:var(--text-body);max-width:500px;margin:0 auto 52px;opacity:0;animation:fu .7s .4s forwards}
-.hero-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fu .7s .55s forwards;margin:20px 0}
-.btn-p{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:var(--navy);text-decoration:none;font-family:'Jost',sans-serif;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:18px 46px;transition:background .2s,transform .15s;cursor:pointer;border:none}
-.btn-p:hover, .btn-p:active, .btn-p:focus{background:var(--cream);color:var(--navy);transform:translateY(-2px);outline:none;box-shadow:0 6px 20px rgba(201,162,39,0.3)}
-.btn-g{display:inline-flex;align-items:center;gap:8px;color:var(--text-muted);text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;transition:color .2s;cursor:pointer;padding:18px 24px}
-.btn-g:hover, .btn-g:active, .btn-g:focus{color:var(--gold);outline:none}
-/* Der leise Hinweis unter den Knoepfen (Mac/iPad) */
-.hero-soon{margin:2px 0 0;font-size:11.5px;letter-spacing:.06em;color:var(--text-muted);opacity:0;animation:fu .7s .62s forwards}
-.hero-meta{margin-top:52px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);opacity:0;animation:fu .7s .7s forwards}
-.hero-meta span{color:var(--gold);margin:0 5px}
 
-.ornament{text-align:center;padding:40px 0 70px;color:var(--gold);font-size:17px;opacity:.4}
+/* Laden, leer, Fehler – eine ruhige Zeile statt eines Kastens */
+.v-loading,.v-error{text-align:center;padding:36px 20px;font-size:15px;color:var(--muted);border-radius:10px;background:var(--navy-card)}
 
-.features{max-width:1000px;margin:0 auto;padding:0 40px 120px}
-.sec-label{text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
-.sec-title{text-align:center;font-family:'Cormorant Garamond',serif;font-size:clamp(34px,5vw,52px);font-weight:300;font-style:italic;color:var(--cream);margin-bottom:64px;line-height:1.1}
-/* min(…,100%) statt einer festen Mindestbreite: sonst ist eine Spalte auf
-   einem schmalen Handy breiter als der Bildschirm und die Seite schiebt. */
-.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1px;border:0.5px solid var(--navy-border)}
-.fc{padding:38px 34px;background:var(--navy-card);border:0.5px solid transparent;transition:border-color .3s,background .3s;text-align:left}
-.fc:hover{border-color:var(--navy-border);background:rgba(201,162,39,.04)}
-.fi{width:34px;height:34px;color:var(--gold);margin-bottom:18px}
-.fc h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;font-style:italic;color:var(--cream);margin-bottom:9px}
-.fc p{font-size:16px;color:var(--text-body);line-height:1.65}
-
-.dl-section{max-width:720px;margin:0 auto;padding:80px 40px 80px;text-align:center;position:relative}
-.dl-section::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:0.5px;height:56px;background:linear-gradient(to bottom,transparent,var(--gold))}
-.ver-badge{display:inline-block;border:0.5px solid var(--navy-border);color:var(--gold);font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:5px 15px;margin-bottom:30px}
-.dl-section h2{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,50px);font-weight:300;font-style:italic;margin-bottom:14px;color:var(--cream)}
-.dl-section>p{font-size:16px;color:var(--text-body);margin-bottom:44px;max-width:440px;margin-left:auto;margin-right:auto}
-.dl-box{background:var(--navy-card);border:0.5px solid var(--navy-border);padding:36px}
-.dl-plat{display:flex;align-items:center;gap:14px;margin-bottom:24px}
-.pl-icon{width:42px;height:42px;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold-light)}
-.pl-icon svg{width:20px;height:20px}
-.pl-info{text-align:left}
-.pl-info strong{display:block;font-size:15px;font-weight:400;color:var(--cream);font-family:'Cormorant Garamond',serif;font-style:italic}
-.pl-info span{font-size:12px;color:var(--text-muted)}
-.dl-store{margin-top:22px}
-.dl-or{display:flex;align-items:center;gap:14px;margin:0 0 18px;color:var(--text-muted);font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-.dl-or::before,.dl-or::after{content:'';flex:1;height:0;border-top:0.5px solid var(--navy-border)}
-.btn-store{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;box-sizing:border-box;background:transparent;color:var(--gold-light);text-decoration:none;font-family:'Jost',sans-serif;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:16px 24px;border:0.5px solid var(--gold);transition:background .2s,color .2s,transform .15s}
-.btn-store:hover,.btn-store:active,.btn-store:focus{background:var(--gold);color:var(--navy);transform:translateY(-2px);outline:none}
-.dl-store-note,.dl-direct-note{margin:12px 0 0;text-align:center;font-size:11px;line-height:1.65;color:var(--text-muted);letter-spacing:.05em}
-/* Was als Naechstes kommt – in der Download-Box, nicht im Kleingedruckten */
-.dl-soon{margin:14px 0 0;text-align:center;font-size:11.5px;line-height:1.65;color:var(--gold-light,#ffd289);letter-spacing:.06em}
-.dl-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);letter-spacing:.07em;border-top:0.5px solid var(--navy-border);padding-top:18px;margin-top:18px}
-
-.ver-section{max-width:720px;margin:0 auto;padding:0 40px 140px}
-.ver-section h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;font-style:italic;color:var(--cream);margin-bottom:6px;text-align:center}
-.ver-section>p{font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:28px}
-.ver-list{display:flex;flex-direction:column;gap:1px;border:0.5px solid var(--navy-border)}
-.vr{background:var(--navy-card);padding:16px 22px;display:flex;align-items:center;gap:14px;transition:background .2s;flex-wrap:wrap;justify-content:space-between}
-.vr:hover{background:rgba(201,162,39,.04)}
-.vr.latest{border-left:2px solid var(--gold)}
-.v-tag{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--cream);min-width:72px}
-.v-date{font-size:12px;color:var(--text-muted);letter-spacing:.05em;min-width:90px}
-.v-new{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:0.5px solid var(--gold-dim);padding:3px 10px;white-space:nowrap}
-.v-dl{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0.5px solid var(--navy-border);color:var(--text-body);text-decoration:none;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:7px 14px;white-space:nowrap;transition:border-color .2s,color .2s;cursor:pointer}
-.v-dl:hover{border-color:var(--gold);color:var(--gold-light)}
-.v-dl svg{width:12px;height:12px;flex-shrink:0}
-.v-loading,.v-error{text-align:center;padding:36px;font-size:12px;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase}
-
-.modal-backdrop{position:fixed;inset:0;background:rgba(8,10,16,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:300;padding:24px}
-.modal-backdrop.open{display:flex}
+/* ══ FENSTER ════════════════════════════════════════════════════════════ */
+.modal-backdrop{position:fixed;inset:0;z-index:300;display:none;align-items:flex-start;justify-content:center;padding:13vh 16px 16px;background:color-mix(in srgb,#171b22 34%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.modal-backdrop[open]{display:flex;animation:fd .3s}
 /* max-height + overflow: auf einem Handy ist ein Dialog schnell höher als
    der Bildschirm. Ohne das ragt er oben und unten heraus und die Knöpfe
    sind nicht erreichbar – scrollen ließ er sich nämlich nicht. */
-.modal-card{width:min(620px,100%);max-height:calc(100vh - 48px);overflow-y:auto;background:linear-gradient(180deg,rgba(24,26,38,.98),rgba(16,18,30,.98));border:0.5px solid var(--navy-border);box-shadow:0 18px 40px rgba(0,0,0,.35);padding:24px 22px;text-align:left}
+.modal-card{width:min(560px,100%);max-height:calc(87vh - 16px);overflow-y:auto;background:var(--sc);color:var(--text);border-radius:14px;padding:28px 26px;box-shadow:0 30px 70px -30px #000a,0 0 0 1px var(--line);text-align:left;animation:fu .22s var(--ease)}
 @supports (max-height: 100dvh) {
-  .modal-card{max-height:calc(100dvh - 48px)}
+  .modal-card{max-height:calc(87dvh - 16px)}
 }
-.modal-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,170,40,.85);margin-bottom:10px}
-.modal-card h4{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;font-size:30px;line-height:1.1;color:var(--cream);margin-bottom:12px}
-.modal-card p{font-size:14px;color:var(--text-body);line-height:1.65;margin-bottom:12px}
-.modal-note{font-size:12px;color:rgba(255,170,40,.9);border:0.5px solid rgba(255,170,40,.25);background:rgba(255,170,40,.07);padding:10px 12px;margin-bottom:14px}
-.modal-version{display:inline-block;border:0.5px solid var(--navy-border);font-size:12px;letter-spacing:.08em;color:var(--gold-light);padding:6px 10px;margin:4px 0 14px}
-.modal-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
-.btn-m{border:0.5px solid var(--navy-border);background:transparent;color:var(--text-body);font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:10px 15px;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
-.btn-m:hover{border-color:var(--gold);color:var(--gold-light)}
-.btn-m.warn{border-color:rgba(255,170,40,.65);color:#ffd289;background:rgba(255,170,40,.09)}
-.btn-m.warn:hover{background:rgba(255,170,40,.16)}
+.modal-kicker{font-size:14px;color:var(--muted);margin-bottom:6px}
+.modal-card h4{font:400 34px/1.08 var(--f-d);color:var(--text);margin-bottom:14px}
+.modal-card p{font-size:16px;color:var(--text);line-height:1.6;margin-bottom:12px}
+.modal-note{font-size:15px;color:var(--text);background:var(--hinweis);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.modal-version{display:inline-block;font-size:14px;color:var(--muted);background:var(--soft);border-radius:6px;padding:6px 10px;margin:2px 0 14px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 
 /* ── Auswahl mit Erklärtext (Freigabe- und Export-Dialog) ─────────────
    Gegenstück zu .opt-radio in src/css/modals.css. Ein Raster mit fester
    erster Spalte hält die Auswahlpunkte ganz links und exakt untereinander;
    mit flex rutschte die zweite Zeile nach rechts, sobald die Texte
    unterschiedlich lang waren. */
-.opt-radio-list{display:flex;flex-direction:column;gap:12px}
-.opt-radio{
-  display:grid;
-  grid-template-columns:16px minmax(0,1fr);
-  column-gap:10px;
-  align-items:start;
-  cursor:pointer;
-  margin:0;
-}
-.opt-radio > input[type="radio"]{
-  width:16px;height:16px;margin:2px 0 0;flex:none;
-  accent-color:var(--gold-light);cursor:pointer;
-}
+.opt-radio-list{display:flex;flex-direction:column;gap:14px}
+.opt-radio{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:12px;align-items:start;cursor:pointer;margin:0}
+.opt-radio > input[type="radio"]{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--accent);cursor:pointer}
 .opt-radio-body{min-width:0}
-.opt-radio-title{display:block;font-size:14px;color:var(--cream)}
-.opt-radio-hint{display:block;font-size:12px;color:var(--text-muted);line-height:1.5}
-.opt-radio-input{
-  grid-column:2;margin-top:6px;width:100%;
-  padding:8px 11px;background:rgba(0,0,0,0.28);
-  border:0.5px solid var(--navy-border);border-radius:5px;color:var(--cream);
-  font-family:'DM Mono',Consolas,monospace;font-size:12px;
-}
+.opt-radio-title{display:block;font-size:15px;color:var(--text)}
+.opt-radio-hint{display:block;font-size:14px;color:var(--muted);line-height:1.5}
+.opt-radio-input{grid-column:2;margin-top:8px;width:100%;min-height:40px;padding:0 12px;background:var(--feld);border:0;border-radius:8px;color:var(--text);font:14px 'DM Mono',Consolas,monospace}
 .opt-radio-input:disabled{opacity:.45}
 
 /* ── Freigabe: Link-Zeile ────────────────────────────────────────────
@@ -180,61 +158,35 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
    Personen darunter, damit man die Frage „nur lesen oder bearbeiten?"
    nur einmal versteht. Gegenstück zu .share-link-head in
    src/css/modals.css. */
-.share-link-head{
-  display:flex;align-items:center;gap:10px;
-  padding:9px 12px;background:rgba(0,0,0,0.28);
-  border:0.5px solid var(--navy-border);border-radius:5px;
-}
-.share-link-toggle{
-  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;
-  font-family:'Jost',sans-serif;font-size:13px;color:var(--cream);cursor:pointer;
-}
+.share-link-head{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--feld);border-radius:10px}
+.share-link-toggle{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;font:15px var(--f-t);color:var(--text);cursor:pointer}
 /* Der Typ gehört in den Selektor: sonst kann eine breitere Regel für
    Eingabefelder das Häkchen auf volle Breite ziehen und die
    Beschriftung aus der Zeile schieben. */
-.share-link-toggle input[type="checkbox"]{
-  flex:none;width:15px;height:15px;padding:0;margin:0;
-  accent-color:var(--gold-light);cursor:pointer;
-}
+.share-link-toggle input[type="checkbox"]{flex:none;width:17px;height:17px;padding:0;margin:0;accent-color:var(--accent);cursor:pointer}
 .share-link-toggle span{min-width:0}
 /* ── Rollen-Auswahl ────────────────────────────────────────────────
-   Das eingebaute Aussehen eines <select> kommt vom Betriebssystem und
-   passte nirgends zum dunklen Fenster: heller Kasten, blaue Markierung,
-   ein Pfeil in Windows-Grau. Mit appearance:none fällt das weg, der
-   Pfeil kommt als Hintergrundbild dazu.
-
-   Die aufgeklappte Liste zeichnet weiterhin der Browser. Sie folgt aber
-   den Farben, die an <option> stehen – deshalb sind sie hier gesetzt und
-   nicht nur am Kasten. Gegenstück in der App: src/css/modals.css. */
+   Das eingebaute Aussehen eines <select> kommt vom Betriebssystem. Mit
+   appearance:none fällt es weg, der Pfeil kommt als Hintergrundbild dazu
+   (in --md, hell und dunkel lesbar). Die aufgeklappte Liste zeichnet der
+   Browser; sie folgt den Farben an <option>. */
 .share-role-select,
 .share-person select{
-  flex:none;
-  appearance:none;-webkit-appearance:none;
-  padding:7px 28px 7px 11px;
-  background-color:rgba(0,0,0,0.32);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9bfa8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;
-  background-position:right 9px center;
-  background-size:9px 6px;
-  border:0.5px solid var(--navy-border);border-radius:6px;color:var(--cream);
-  font-family:'Jost',sans-serif;font-size:12px;line-height:1.35;
-  cursor:pointer;
-  transition:border-color .14s,background-color .14s,box-shadow .14s;
+  flex:none;appearance:none;
+  min-height:36px;padding:0 30px 0 12px;
+  background-color:var(--sc);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a919b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:9px 6px;
+  border:0;border-radius:8px;box-shadow:0 0 0 1px var(--line);color:var(--text);
+  font:14px var(--f-t);cursor:pointer;transition:box-shadow .15s
 }
-.share-person select{padding:5px 24px 5px 9px;font-size:11px;background-position:right 7px center}
-
+.share-person select{min-height:32px;padding:0 26px 0 10px;font-size:13px;background-position:right 9px center}
 .share-role-select:hover:not(:disabled),
-.share-person select:hover{
-  border-color:rgba(212,168,87,0.5);background-color:rgba(0,0,0,0.45);
-}
+.share-person select:hover{box-shadow:0 0 0 1px var(--sb2)}
 .share-role-select:focus-visible,
-.share-person select:focus-visible{
-  outline:none;border-color:var(--gold-light);
-  box-shadow:0 0 0 3px rgba(212,168,87,0.16);
-}
+.share-person select:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent)}
 .share-role-select option,
-.share-person select option{background:#141622;color:var(--cream)}
-
+.share-person select option{background:var(--sc);color:var(--text)}
 .share-role-select:disabled{opacity:.4;cursor:not-allowed}
 
 /* Solange geschrieben wird, keine zweite Änderung annehmen – sonst
@@ -243,446 +195,143 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 #share-dlg-people-section.busy{opacity:.55;pointer-events:none}
 /* Der Kreisel vor der Statuszeile, solange ein Schritt läuft (dashboard.js, setShareBusy) */
 #share-dlg-status.share-laedt{display:flex;align-items:center;gap:8px}
-#share-dlg-status.share-laedt::before{content:'';width:13px;height:13px;flex-shrink:0;border:2px solid var(--navy-border);border-top-color:var(--gold-light);border-radius:50%;animation:share-dreh .7s linear infinite}
+#share-dlg-status.share-laedt::before{content:'';width:13px;height:13px;flex-shrink:0;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:share-dreh .7s linear infinite}
 @keyframes share-dreh{to{transform:rotate(360deg)}}
 #share-dlg-revoke:disabled{opacity:.45;cursor:default}
 
-/* General layouts for other subpages (Community & Datenschutz) */
-.page-container{
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 140px 40px 100px;
-  min-height: 100vh;
-}
-.page-header{
-  text-align: center;
-  margin-bottom: 60px;
-}
-.page-title{
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(38px, 6vw, 56px);
-  font-weight: 300;
-  font-style: italic;
-  color: var(--cream);
-  margin-bottom: 16px;
-  line-height: 1.1;
-}
-.page-subtitle{
-  font-family: 'Cormorant Infant', serif;
-  font-style: italic;
-  font-size: 19px;
-  color: var(--text-body);
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-/* Datenschutz Specific Layout */
-.privacy-content{
-  background: var(--navy-card);
-  border: 0.5px solid var(--navy-border);
-  padding: 48px;
+/* ── Bausteine der Dialoge (Freigabe im Dashboard, Export im Dashboard
+   und auf s/ – js/export-ui.js) ──────────────────────────────────── */
+.dlg-kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.dlg-titel { font: 400 32px/1.1 var(--f-d); color: var(--text); margin: 0; }
+.dlg-zu {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: -6px -8px 0 0;
+  background: none;
+  border: 0;
   border-radius: 8px;
-}
-.privacy-section{
-  margin-bottom: 38px;
-}
-.privacy-section:last-child{
-  margin-bottom: 0;
-}
-.privacy-section h2{
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 24px;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--gold-light);
-  margin-bottom: 16px;
-  border-bottom: 0.5px solid var(--navy-border);
-  padding-bottom: 8px;
-}
-.privacy-section p{
-  font-size: 14px;
-  color: var(--text-body);
-  line-height: 1.8;
-  margin-bottom: 14px;
-}
-.privacy-section ul{
-  margin-left: 20px;
-  margin-bottom: 14px;
-  font-size: 14px;
-  color: var(--text-body);
-}
-.privacy-section li{
-  margin-bottom: 6px;
-}
-.privacy-section li strong{
-  color: var(--gold-light);
-  font-weight: 500;
-}
-
-/* Stand-Datum unter dem Seitentitel */
-.privacy-updated{
-  font-family: 'Jost', sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-top: 18px;
-}
-
-/* Kurzübersicht über dem Volltext */
-.privacy-summary{
-  background: var(--gold-dim);
-  border: 0.5px solid rgba(201,162,39,0.35);
-  border-radius: 8px;
-  padding: 32px 36px;
-  margin-bottom: 28px;
-}
-.privacy-summary h2{
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 24px;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--gold-light);
-  margin-bottom: 20px;
-}
-.privacy-summary-list{
-  display: grid;
-  grid-template-columns: minmax(140px, max-content) 1fr;
-  gap: 10px 28px;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.privacy-summary-list dt{
-  font-family: 'Jost', sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold-light);
-  padding-top: 3px;
-}
-.privacy-summary-list dd{
-  margin: 0;
-  color: var(--text-body);
-}
-
-/* Tabellen im Datenschutztext */
-.privacy-table-scroll{
-  overflow-x: auto;
-  margin: 8px 0 16px;
-  -webkit-overflow-scrolling: touch;
-}
-.privacy-table{
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 460px;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.privacy-table th{
-  text-align: left;
-  font-family: 'Jost', sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold-light);
-  font-weight: 500;
-  padding: 10px 14px 10px 0;
-  border-bottom: 0.5px solid var(--navy-border);
-  white-space: nowrap;
-}
-.privacy-table td{
-  color: var(--text-body);
-  padding: 11px 14px 11px 0;
-  border-bottom: 0.5px solid rgba(255,255,255,0.04);
-  vertical-align: top;
-}
-.privacy-table tr:last-child td{
-  border-bottom: none;
-}
-
-/* Weiterführende Links */
-.privacy-links{
-  list-style: none;
-  margin-left: 0;
-  padding-left: 0;
-}
-.privacy-links li{
-  margin-bottom: 8px;
-}
-.privacy-links a{
-  color: var(--gold-light);
-  text-decoration: none;
-  border-bottom: 0.5px solid rgba(201,162,39,0.4);
-  padding-bottom: 1px;
-  transition: border-color .2s;
-}
-.privacy-links a:hover{
-  border-bottom-color: var(--gold-light);
-}
-
-/* Ergänzender Hinweis am Abschnittsende */
-.privacy-note{
-  border-left: 2px solid var(--gold);
-  padding-left: 14px;
-  color: var(--text-muted) !important;
-  font-size: 13px !important;
-}
-
-/* Community Specific Layout */
-.community-gallery-title{
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 28px;
-  font-style: italic;
-  color: var(--cream);
-  margin: 50px 0 24px;
-  border-bottom: 0.5px solid var(--navy-border);
-  padding-bottom: 8px;
-  text-align: left;
-}
-.community-grid{
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 24px;
-  margin-bottom: 40px;
-}
-.forum-list{
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.forum-card{
-  background: var(--navy-card);
-  border: 0.5px solid var(--navy-border);
-  padding: 22px 26px;
-  border-radius: 6px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  transition: transform .2s, border-color .2s;
-  text-decoration: none;
-  color: inherit;
-  text-align: left;
-}
-.forum-card:hover{
-  border-color: var(--gold);
-  transform: translateX(4px);
-}
-.forum-info h4{
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 18px;
-  font-weight: 400;
-  color: var(--cream);
-  margin-bottom: 4px;
-}
-.forum-info span{
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.forum-stats{
-  text-align: right;
-  flex-shrink: 0;
-}
-.forum-stats strong{
-  display: block;
+  color: var(--muted);
   font-size: 16px;
-  color: var(--gold-light);
+  cursor: pointer;
+  line-height: 1;
 }
-.forum-stats span{
-  font-size: 10px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-/* Call-to-action Block */
-.cta-block{
-  background: linear-gradient(135deg, rgba(201,162,39,0.06) 0%, rgba(21,23,36,0.98) 100%);
-  border: 0.5px solid var(--gold);
-  padding: 40px;
-  text-align: center;
-  margin-top: 60px;
+.dlg-zu:hover { background: var(--soft); color: var(--text); }
+.dlg-text { font-size: 15px; color: var(--text); line-height: 1.6; margin: 0 0 18px; }
+.dlg-hinweis { font-size: 14px; color: var(--text); line-height: 1.6; background: var(--hinweis); border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; }
+.dlg-label { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.dlg-zeile { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.dlg-feld {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  background: var(--feld);
+  border: 0;
   border-radius: 8px;
+  color: var(--text);
+  font: 15px var(--f-t);
 }
-.cta-block h3{
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 28px;
-  font-style: italic;
-  color: var(--gold-light);
-  margin-bottom: 12px;
-}
-.cta-block p{
-  font-size: 14px;
-  color: var(--text-body);
-  max-width: 500px;
-  margin: 0 auto 24px;
-}
+.dlg-feld:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.dlg-status { font-size: 14px; color: var(--muted); min-height: 20px; margin-bottom: 14px; }
 
-footer{border-top:0.5px solid var(--navy-border);padding:32px 56px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
-footer p{font-size:12px;color:var(--text-muted)}
-footer a{color:var(--text-muted);text-decoration:none;font-size:12px;transition:color .2s}
-footer a:hover{color:var(--gold-light)}
+/* ══ SEITENRAHMEN (Community, Datenschutz, Admin) ══════════════════════ */
+.page-container{max-width:1000px;margin:0 auto;padding:150px var(--gut) 110px;min-height:100vh}
+.page-header{margin-bottom:56px}
+.page-title{font:400 clamp(48px,7vw,96px)/.98 var(--f-d);letter-spacing:-.015em;color:var(--text);margin-bottom:22px;text-wrap:balance}
+.page-subtitle{font-size:18px;color:var(--muted);max-width:32em}
+
+/* ══ DATENSCHUTZ ════════════════════════════════════════════════════════ */
+.privacy-content{background:var(--sc);padding:clamp(28px,5vw,56px);border-radius:12px;box-shadow:0 24px 50px -40px #0006}
+.privacy-section{margin-bottom:44px}
+.privacy-section:last-child{margin-bottom:0}
+.privacy-section h2{font:400 30px/1.15 var(--f-d);color:var(--text);margin-bottom:14px}
+.privacy-section p{font-size:16px;color:var(--text);line-height:1.75;margin-bottom:14px}
+.privacy-section ul{margin-left:20px;margin-bottom:14px;font-size:16px;color:var(--text);line-height:1.7}
+.privacy-section li{margin-bottom:6px}
+.privacy-section li strong{color:var(--text);font-weight:500}
+/* Stand-Datum unter dem Seitentitel */
+.privacy-updated{font-size:14px;color:var(--muted);margin-top:16px}
+/* Kurzübersicht über dem Volltext */
+.privacy-summary{background:var(--s2);border-radius:12px;padding:clamp(24px,4vw,40px);margin-bottom:28px}
+.privacy-summary h2{font:400 30px/1.15 var(--f-d);color:var(--text);margin-bottom:20px}
+.privacy-summary-list{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:12px 28px;margin:0;font-size:16px;line-height:1.6}
+.privacy-summary-list dt{font-size:14px;color:var(--muted);padding-top:2px}
+.privacy-summary-list dd{margin:0;color:var(--text)}
+/* Tabellen im Datenschutztext */
+.privacy-table-scroll{overflow-x:auto;margin:8px 0 16px}
+.privacy-table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px;line-height:1.6}
+.privacy-table th{text-align:left;font-size:13px;color:var(--muted);font-weight:400;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.privacy-table td{color:var(--text);padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.privacy-table tr:last-child td{border-bottom:none}
+/* Weiterführende Links */
+.privacy-links{list-style:none;margin-left:0!important;padding-left:0}
+.privacy-links li{margin-bottom:8px}
+.privacy-links a{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:4px;transition:text-decoration-color .2s}
+.privacy-links a:hover{text-decoration-color:currentColor}
+/* Ergänzender Hinweis am Abschnittsende */
+.privacy-note{background:var(--hinweis);border-radius:8px;padding:12px 14px;color:var(--text)!important;font-size:15px!important}
+
+/* ══ FUSSZEILE ══════════════════════════════════════════════════════════ */
+footer{padding:36px var(--gut) 56px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 30px;font-size:15px;color:var(--muted)}
+footer p{font-size:15px;color:var(--muted)}
+footer a{color:var(--muted);text-decoration:none;transition:color .2s}
+footer a:hover{color:var(--text);text-decoration:underline}
 .fl{display:flex;gap:24px}
 
-@keyframes fu{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fd{from{opacity:0}}
 
-/* ══════════════════════════════════════════════════════════════════════
-   SCHMALE BILDSCHIRME
-
-   Drei Stufen, weil sich Tablet und Handy deutlich unterscheiden:
-     ≤ 1024px  Tablet – nur die großzügigen Außenabstände zurücknehmen
-     ≤ 768px   Handy quer / kleines Tablet – Navigation auf Symbole
-     ≤ 480px   Handy hoch – alles einspaltig, Knöpfe über die volle Breite
-   ══════════════════════════════════════════════════════════════════════ */
-
-@media(max-width:1024px){
-  nav{padding:16px 28px}
-  footer{padding:28px 28px}
-  .hero,.features,.dl-section,.ver-section,.page-container{padding-left:28px;padding-right:28px}
-  .privacy-content{padding:34px 28px}
-}
-
-@media(max-width:768px){
-  /* Navigation: Beschriftungen weg, nur noch Symbole – sonst passt die
-     Leiste auf keinem Handy in eine Zeile. */
-  nav{padding:12px 16px !important;gap:8px}
-  .nav-logo span{display:none !important}
-  #btn-open-login span, .nav-dl span{display:none !important}
-  #btn-open-login, .nav-dl{
-    padding:8px !important;
-    border-radius:50% !important;
-    display:inline-flex !important;
-    align-items:center;
-    justify-content:center;
-    width:36px;
-    height:36px;
-    flex-shrink:0;
-  }
-  .dl-icon-mobile{display:inline-block !important}
-  .lang-sw{display:none !important}
-  .lang-sw-mobile-custom{display:inline-block !important}
-  .nav-right{gap:10px}
-
-  /* Community-Kreis am Handy: hier greift die schlankere Desktop-Regel
-     oben nicht – der Knopf bleibt gefüllt und mit Rand, wie vorher. */
-  .nav-community{background:var(--gold-dim) !important;border:0.5px solid var(--gold-light) !important}
-  .nav-community:hover{background:rgba(201,162,39,.28) !important}
-  .nav-community svg{display:inline-block !important}
-  .nav-community[aria-current="page"]{background:rgba(201,162,39,.32) !important;border-color:var(--gold) !important}
-
-  .hero,.features,.dl-section,.ver-section,.page-container{padding-left:20px;padding-right:20px}
-  .hero{padding-top:104px;padding-bottom:72px}
-  .page-container{padding-top:112px;padding-bottom:72px}
-  .hero-tagline{font-size:19px;margin-bottom:38px}
-  .hero-badge{margin-bottom:30px}
-  .hero-icon{width:68px;height:68px;margin-bottom:26px}
-  .hero-meta{margin-top:38px}
-
-  .features{padding-bottom:80px}
-  .sec-title{margin-bottom:44px}
-  .fc{padding:28px 24px}
-
-  .dl-box{padding:22px 16px}
-  .dl-meta{flex-wrap:wrap;gap:6px}
-  .ver-section{padding-bottom:90px}
-
-  /* Version und Datum in eine Zeile, der Knopf darunter über die volle
-     Breite. Untereinander gestapelt brauchte jede Version drei Zeilen und
-     die Liste wurde endlos lang. */
-  .vr{
-    padding:14px 16px;
-    display:grid;
-    grid-template-columns:auto minmax(0,1fr);
-    align-items:center;
-    gap:8px 12px;
-  }
-  .vr .v-tag{min-width:0}
-  .vr .v-date{min-width:0}
-  .vr .v-dl{grid-column:1 / -1;justify-content:center}
-
-  .privacy-content{padding:24px 18px}
-  .privacy-summary{padding:22px 18px}
-  .privacy-summary-list{grid-template-columns:1fr;gap:2px 0}
-  .privacy-summary-list dd{margin-bottom:12px}
-
-  /* Die Tabellen bleiben seitlich scrollbar (drei Spalten passen auf kein
-     Handy), werden aber kompakter, damit weniger geschoben werden muss. */
-  .privacy-table{min-width:400px;font-size:12px}
-  .privacy-table th{font-size:9px;padding-right:10px}
-  .privacy-table td{padding-right:10px}
-  .privacy-table-scroll{
-    border:0.5px solid var(--navy-border);
-    border-radius:6px;
-    padding:0 12px;
-  }
-
-  .modal-backdrop{padding:14px}
-  .modal-card{padding:18px 16px;max-height:calc(100vh - 28px)}
-  .modal-card h4{font-size:25px}
-
-  footer{padding:24px 20px;flex-direction:column;text-align:center}
-  .fl{flex-wrap:wrap;justify-content:center;gap:18px}
-
-  .forum-card{flex-direction:column;align-items:flex-start;gap:8px}
-  .forum-stats{text-align:left}
-  .community-gallery-title{margin-top:36px;font-size:24px}
-  .cta-block{padding:28px 20px;margin-top:40px}
-}
-
-@media(max-width:480px){
-  /* „Inkwells" bei 68px passt auf einem 320px-Bildschirm gerade so – mit
-     Rand daneben aber nicht mehr. Deshalb hier kleiner werden dürfen. */
-  .hero h1{font-size:clamp(52px,17vw,88px)}
-  .hero,.features,.dl-section,.ver-section,.page-container{padding-left:16px;padding-right:16px}
-
-  /* Nebeneinander wird auf einem Handy zu eng: der Download-Knopf soll die
-     volle Breite bekommen, der GitHub-Link darunter stehen. */
-  .hero-actions{flex-direction:column;align-items:stretch;gap:6px;width:100%}
-  .btn-p{width:100%;justify-content:center;padding:16px 22px}
-  .btn-g{justify-content:center;padding:14px 20px}
-
-  .hero-tagline{font-size:17px}
-  .hero-meta{font-size:10px;letter-spacing:.08em}
-  .sec-title{margin-bottom:36px}
-  .fc{padding:24px 20px}
-  .fc p{font-size:15px}
-
-  .privacy-content{padding:20px 14px}
-  .privacy-summary{padding:18px 14px}
-  .privacy-section h2{font-size:21px}
-
-  .modal-card h4{font-size:22px}
-  .modal-actions{gap:8px}
-  .modal-actions .btn-m{flex:1;text-align:center}
-
-  .fl{gap:14px}
-}
-
-/* ── Passwortfeld mit Auge ───────────────────────────────────────────
-   Genutzt im Anmeldefenster des Adminbereichs (index.html) und beim
-   Passwortwechsel (admin/index.html).
-
-   Der Knopf liegt IM Feld, deshalb bekommt das Feld rechts so viel
-   Innenabstand, wie der Knopf breit ist – sonst verschwinden die letzten
-   Zeichen darunter. Das Auge ist bewusst kein <input type="checkbox">:
-   es schaltet nur die Sichtbarkeit um und gehört nicht ins Formular. */
+/* ══ PASSWORTFELD MIT AUGE ══════════════════════════════════════════════
+   Genutzt beim Passwortwechsel (admin/index.html). Der Knopf liegt IM
+   Feld, deshalb bekommt das Feld rechts so viel Innenabstand, wie der
+   Knopf breit ist – sonst verschwinden die letzten Zeichen darunter. */
 .pw-field{position:relative;display:block}
-.pw-field input{width:100%;padding-right:44px !important}
-.pw-eye{
-  position:absolute;top:50%;right:6px;transform:translateY(-50%);
-  display:flex;align-items:center;justify-content:center;
-  width:32px;height:32px;padding:0;
-  background:transparent;border:0;cursor:pointer;
-  color:var(--text-muted);transition:color .2s
-}
-.pw-eye:hover{color:var(--gold-light)}
-.pw-eye svg{width:17px;height:17px;display:block}
+.pw-field input{width:100%;padding-right:48px!important}
+.pw-eye{position:absolute;top:50%;right:4px;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;background:transparent;border:0;border-radius:8px;cursor:pointer;color:var(--muted);transition:color .2s}
+.pw-eye:hover{color:var(--text)}
+.pw-eye svg{width:18px;height:18px;display:block}
 /* Zwei Symbole übereinander: sichtbar ist immer nur eines. */
 .pw-eye .eye-off{display:none}
 .pw-eye.revealed .eye-on{display:none}
 .pw-eye.revealed .eye-off{display:block}
-
 /* Edge/IE blenden ein eigenes Auge ein – sonst stünden dort zwei. */
 .pw-field input::-ms-reveal,
 .pw-field input::-ms-clear{display:none}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SCHMALE BILDSCHIRME
+     ≤ 768px   Handy quer / kleines Tablet – Kopfzeile wird knapper
+     ≤ 480px   Handy hoch – nur noch Symbole in der Kopfzeile
+   ══════════════════════════════════════════════════════════════════════ */
+@media(max-width:768px){
+  nav{min-height:64px;gap:10px}
+  .nav-logo{font-size:22px}
+  .nav-right{gap:10px}
+  /* Community steht unten in der Fußzeile; oben bleibt nur das Symbol */
+  .nav-community span{display:none}
+  .nav-community svg{display:block;width:20px;height:20px}
+  .page-container{padding-top:116px;padding-bottom:72px}
+  .page-header{margin-bottom:36px}
+  .privacy-summary-list{grid-template-columns:1fr;gap:2px 0}
+  .privacy-summary-list dd{margin-bottom:12px}
+  /* Die Tabellen bleiben seitlich scrollbar (drei Spalten passen auf kein
+     Handy), werden aber kompakter, damit weniger geschoben werden muss. */
+  .privacy-table{min-width:400px;font-size:14px}
+  .modal-backdrop{padding:10vh 12px 12px}
+  .modal-card{padding:22px 18px}
+  .modal-card h4{font-size:28px}
+  footer{flex-direction:column;align-items:flex-start}
+  .fl{flex-wrap:wrap;gap:18px}
+}
+@media(max-width:480px){
+  .nav-logo span{display:none}
+  /* „Zur Startseite“ / „Dashboard“ / „Inkwells holen“: das Symbol reicht */
+  #btn-open-login span,.nav-dl span{display:none}
+  .dl-icon-mobile{display:block!important}
+  .lb{min-width:30px;padding:0 4px}
+  .modal-actions .btn-m{flex:1}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
