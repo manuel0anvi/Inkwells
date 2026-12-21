@@ -55,7 +55,7 @@ const MICROSOFT_GRAPH = 'https://graph.microsoft.com/v1.0';
    >>>>>>>>>>>  HIER DIE E-MAIL DES ADMINKONTOS EINTRAGEN  <<<<<<<<<<<
    Dieselbe Adresse wie in Firebase → Authentication → Users.
    ─────────────────────────────────────────────────────────────────── */
-const ADMIN_EMAIL = 'admin@inkwells.me';
+const ADMIN_EMAIL = 'info@inkwells.eu';
 
 // Anzeigename, unter dem der Admin im Forum antwortet.
 const ADMIN_DISPLAY_NAME = 'Inkwells Team';
