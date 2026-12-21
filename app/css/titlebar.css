@@ -1,0 +1,352 @@
+/* Module: Titlebar Styling */
+
+.titlebar {
+  height: 36px;
+  background: var(--sh);
+  border-bottom: 1px solid var(--sb);
+  display: flex;
+  align-items: center;
+  -webkit-app-region: drag;
+  user-select: none;
+  position: relative;
+  z-index: 400;
+  flex-shrink: 0
+}
+
+.tbar-l {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  -webkit-app-region: no-drag
+}
+
+.tbar-c {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--f-d);
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-style: italic;
+  pointer-events: none
+}
+
+#tbar-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.tbar-title-accent {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .25)
+}
+
+.tbar-r {
+  display: flex;
+  gap: 2px;
+  padding: 0 6px;
+  -webkit-app-region: no-drag
+}
+
+.app-logo {
+  color: var(--gd)
+}
+
+.home-btn {
+  background: transparent;
+  border: 1px solid var(--sb2);
+  border-radius: 5px;
+  color: var(--md);
+  cursor: pointer;
+  padding: 3px 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-family: var(--f-ui);
+  transition: all .12s
+}
+
+.home-btn:hover {
+  background: var(--sh2);
+  color: var(--hi);
+  border-color: var(--gd)
+}
+
+.wbtn {
+  width: 30px;
+  height: 26px;
+  background: transparent;
+  border: none;
+  color: var(--gd);
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s
+}
+
+.wbtn:hover {
+  background: var(--sh2);
+  color: var(--gold)
+}
+
+.wbtn.x:hover {
+  background: var(--red);
+  color: #fff
+}
+
+/* Maximieren: ein Quadrat. Maximiert: zwei versetzte (ui/titlebar.js). */
+.wbtn .wbtn-restore-icon,
+.wbtn.maximiert .wbtn-max-icon {
+  display: none
+}
+
+.wbtn.maximiert .wbtn-restore-icon {
+  display: block
+}
+
+.titlebar-settings-btn {
+  width: 34px;
+  height: 28px;
+  background: none !important;
+  border: none !important;
+  border-radius: 6px;
+  color: var(--gd);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s;
+  margin-left: 6px;
+  margin-right: 4px;
+  /* Bezugspunkt für den Zähler unten */
+  position: relative;
+}
+
+/* Kleiner Zähler am Knopf, wie man ihn aus anderen Programmen kennt:
+   im Kontofenster wartet ein Hinweis. Ohne ihn bliebe unbemerkt, dass
+   dort noch etwas steht – der Hinweis selbst lässt sich ja wegdrücken. */
+.titlebar-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: var(--red);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0;
+  /* Der Klick soll den Knopf treffen, nicht den Zähler */
+  pointer-events: none;
+}
+
+.titlebar-settings-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--gd);
+  transition: stroke .12s;
+}
+
+.titlebar-settings-btn:hover {
+  background: var(--sh2) !important;
+}
+
+.titlebar-settings-btn:hover svg {
+  stroke: var(--gold);
+}
+
+.window-controls-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--sb2);
+  margin: 0 4px;
+  align-self: center;
+}
+
+.titlebar-update-btn {
+  height: 26px;
+  min-width: 100px;
+  background: var(--sh2);
+  border: 1px solid var(--sb2);
+  border-radius: 4px;
+  color: var(--md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  font-size: 11px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  transition: all .12s;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.titlebar-update-btn:not(:disabled):hover {
+  border-color: var(--gd);
+  color: var(--hi);
+}
+
+.titlebar-update-btn:disabled {
+  opacity: 0.8;
+  cursor: default;
+}
+
+.update-progress-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  background: rgba(255, 170, 40, 0.15);
+  transition: width 0.15s ease-out;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.update-text {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* ── Der Zustand der Synchronisation steckt in der Farbe ─────────────
+   Gruen: alles ist oben. Blau: da wartet noch etwas.
+
+   Statt einer Zahl in der Ecke. Ein Abzeichen mit einer Ziffer sieht aus
+   wie eine ungelesene Nachricht - etwas, das man wegdruecken soll. Hier
+   gibt es aber nichts wegzudruecken, es ist schlicht ein Zustand, und
+   der aendert sich von selbst.
+   ─────────────────────────────────────────────────────────────────── */
+
+/* ── Der geteilte Knopf ───────────────────────────────────────────────
+   Links die breite Haelfte, die handelt (speichern und hochladen),
+   rechts der schmale Pfeil, der das Fenster oeffnet. Sie sitzen ohne
+   Luft nebeneinander und teilen sich den Aussenabstand, damit sie als
+   EIN Knopf gelesen werden und nicht als zwei. */
+.tbar-sync {
+  display: flex;
+  align-items: center;
+  margin-left: 6px;
+  margin-right: 4px
+}
+
+.tbar-sync .titlebar-settings-btn {
+  margin-left: 0;
+  margin-right: 0
+}
+
+.tbar-sync .sync-tun {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0
+}
+
+/* Ohne Anmeldung gibt es den Pfeil nicht (ui/syncPanel.js) – dann ist
+   der Knopf wieder ein ganzer und bekommt seine rechte Ecke zurueck. */
+.tbar-sync.ohne-pfeil .sync-tun {
+  border-radius: 6px
+}
+
+.tbar-sync .sync-mehr {
+  width: 16px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  font-size: 10px;
+  line-height: 1;
+  opacity: .75
+}
+
+.tbar-sync .sync-mehr:hover {
+  opacity: 1
+}
+
+/* Das Zeichen fuer „ohne Anmeldung": dasselbe, das der Speicher-Knopf in
+   der Werkzeugleiste getragen hat. Haken heisst gesichert, Punkt heisst
+   noch nicht. */
+.sync-zeichen-platte {
+  font-size: 15px;
+  line-height: 1
+}
+
+/* ── Die Zustaende ────────────────────────────────────────────────────
+   Gruen: gesichert. Orange: noch nicht einmal auf der Platte – das ist
+   die Haelfte, die ein Absturz kostet, und deshalb die auffaelligste
+   Farbe. Blau: auf der Platte, aber noch nicht oben.
+
+   >>> Warum die Klasse an der HUELLE haengt und nicht am Knopf <<<
+   Weil sich beide Haelften faerben muessen: der Knopf und der Pfeil
+   daneben. Ein zweifarbiger Knopf saehe aus wie zwei, und die Farbe
+   gilt fuer den Zustand, nicht fuer eine Haelfte. Vom Knopf aus kaeme
+   man an den Pfeil nur ueber :has() an der Huelle – ein Umweg ueber
+   drei Ecken, wo eine Klasse an der Huelle beides direkt trifft. */
+/* >>> Die Farbe steht EINMAL da, nicht dreimal je Haelfte <<<
+   Der Zustand setzt --zustand an der Huelle; Zeichen, Haken und Pfeil
+   lesen es. Vorher stand je Zustand ein Regelpaar da – eines fuer das
+   Zeichen, eines fuer den Pfeil –, und wer eine Haelfte dazunimmt,
+   muss an drei Stellen daran denken. */
+.tbar-sync {
+  --zustand: var(--gd)
+}
+
+.tbar-sync.ist-gesichert { --zustand: var(--sync-ok) }
+.tbar-sync.ist-offen { --zustand: var(--sync-wait) }
+.tbar-sync.nicht-gespeichert { --zustand: var(--sync-warn) }
+.tbar-sync.laeuft { --zustand: var(--sync-wait) }
+
+.tbar-sync .sync-tun svg {
+  stroke: var(--zustand);
+  transition: stroke .18s ease-out
+}
+
+.tbar-sync .sync-zeichen-platte,
+.tbar-sync .sync-mehr {
+  color: var(--zustand)
+}
+
+/* Waehrend etwas laeuft, dreht sich das Zeichen langsam - dann sieht man,
+   dass gerade wirklich etwas passiert, statt nur "es steht etwas aus". */
+.tbar-sync.laeuft .sync-tun svg {
+  animation: sync-dreht 1.6s linear infinite
+}
+
+@keyframes sync-dreht {
+  from { transform: rotate(0deg) }
+  to   { transform: rotate(360deg) }
+}
+
+/* ── Der Punkt am Fragezeichen ────────────────────────────────────────
+   Steht da, bis die Hilfe einmal offen war (ui/hilfe.js). Bewusst kein
+   Zähler wie am Postfach: dort steht eine Menge, hier nur „es gibt mich".
+   Deshalb auch ohne Zahl und ohne Rand. */
+.hilfe-punkt {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  pointer-events: none;
+}

@@ -1,0 +1,3066 @@
+/* Module: Modals, Dialogs & Overlays */
+
+/* ══════════════════════════════════════════════════════════════════════
+   DIE EBENEN – WAS LIEGT ÜBER WAS
+
+   Fenster sind <dialog class="overlay"> und gehen mit showModal() auf
+   (zeigeFenster, core/dialogs.js). Damit liegen sie in der obersten Ebene
+   des Browsers – über ALLEM auf der Seite, ganz ohne z-index –, und was
+   später aufgeht, liegt über dem früheren: eine Rückfrage über dem
+   Fenster, das sie stellt, der einmalige Hinweis über seinem Fenster.
+   Rückfragen (.rueckfrage) holt zeigeFenster wieder nach oben, wenn
+   hinter ihnen noch ein Fenster aufgeht.
+
+   Alles ausserhalb des obersten Fensters ist unbedienbar (inert). Was AUS
+   einem Fenster aufgeht – Kontextmenüs, die Farbwahl, Meldungen, das
+   Sichern beim Beenden –, rückt deshalb vor dem Zeigen in das Fenster
+   hinein (obenauf, core/dialogs.js) und liegt dort wie gewohnt:
+
+     bis 1500   was auf der Seite schwebt: Auswahl-Leiste (.ink-sel-bar 1400),
+                Werkzeug-Popups (1300), Kommentare, Iris (1440–1460),
+                Vorschau einer Formel aus Handschrift (.schoen-formel 1500)
+       3060     Kontextmenüs und die Farbwahl
+       3200     Meldungen (.toasts)
+
+   >>> Gemeldet mit Bild (17. 11. 2026) <<<
+   Die Fenster lagen auf 900, die Rückfragen auf 1400 – genau so hoch wie
+   die Leiste der Auswahl, und die kam später ins Dokument: sie lag über
+   der Rückfrage und verdeckte ihren Text. In der obersten Ebene kann das
+   nicht mehr geschehen; `test:schoene` prüft es weiter („Fenster liegen oben“).
+   ══════════════════════════════════════════════════════════════════════ */
+.overlay {
+  /* die Masse des Browsers für <dialog> zurücknehmen: das Fenster ist die
+     ganze Fläche, die Abdunklung malt es selbst */
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: rgba(0, 0, 0, .65);
+  backdrop-filter: blur(4px);
+  overflow: visible
+}
+
+.overlay[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center
+}
+
+.overlay::backdrop {
+  background: none
+}
+
+.modal {
+  background: var(--sc);
+  border: 1px solid var(--sb2);
+  border-radius: 12px;
+  padding: 26px 28px;
+  min-width: 320px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .5)
+}
+
+.modal-nb {
+  min-width: 360px
+}
+
+.modal h3 {
+  font-family: var(--f-d);
+  font-weight: 300;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--hi);
+  margin-bottom: 14px
+}
+
+.modal-label {
+  display: block;
+  font-size: 10px;
+  color: var(--lo);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px
+}
+
+.modal input:not([type=color]) {
+  width: 100%;
+  background: var(--sp);
+  border: 1px solid var(--sb2);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 16px;
+  outline: none
+}
+
+.modal input:focus {
+  border-color: var(--gd)
+}
+
+.modal-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  justify-content: flex-end
+}
+
+.modal-btns button {
+  padding: 7px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--sb2);
+  background: var(--sp);
+  color: var(--md);
+  cursor: pointer;
+  font-family: var(--f-ui);
+  font-size: 14px;
+  transition: all .12s
+}
+
+.modal-btns button:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.ok-btn {
+  background: var(--gold) !important;
+  color: var(--sh) !important;
+  border-color: transparent !important
+}
+
+.ok-btn:hover {
+  background: var(--gb) !important
+}
+
+.danger-btn {
+  background: transparent !important;
+  color: var(--red) !important;
+  border: 1px solid var(--red) !important;
+}
+
+.danger-btn:hover {
+  background: var(--red) !important;
+  color: #fff !important;
+}
+
+/* ── Seiten in ein anderes Heft ──────────────────────────────────────
+   Nutzt Fenster, Liste und Zeilen der Abschnittsverwaltung mit
+   (.sec-mgr-modal, .mgr-pg-list, .mgr-pg-item). Neu ist nur die Zeile
+   für das Zielheft und das Häkchen je Seite. */
+.pt-target {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 22px 12px
+}
+
+.pt-target label {
+  font-family: var(--f-ui);
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--md);
+  flex-shrink: 0
+}
+
+.pt-target select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--sb2);
+  background: var(--sp);
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 14px
+}
+
+/* „Abschnitt mitnehmen" – steht nur da, wenn wenigstens eine gewählte
+   Seite einen trägt. Dasselbe 16px-Raster wie die Auswahlzeilen im
+   Export, damit Häkchen und Schrift nicht auseinanderlaufen. */
+.pt-keepsec {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  margin: 0 22px 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--sb);
+  border-radius: 8px;
+  background: var(--sc);
+  cursor: pointer
+}
+
+.pt-keepsec .pt-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px
+}
+
+.pt-keepsec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0
+}
+
+.pt-keepsec-title {
+  font-family: var(--f-ui);
+  font-size: 14px;
+  color: var(--hi)
+}
+
+.pt-keepsec-hint {
+  font-size: 11px;
+  color: var(--lo);
+  line-height: 1.45
+}
+
+/* Zählt links neben den Knöpfen mit, damit „Verschieben" nie ins Leere
+   greift, ohne dass man die Häkchen abzählen müsste. */
+.pt-count {
+  margin-right: auto;
+  align-self: center;
+  font-family: var(--f-ui);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--lo)
+}
+
+/* Die Zeilen sind hier zum Anklicken da, nicht zum Ziehen. */
+#pt-list .mgr-pg-item {
+  cursor: pointer
+}
+
+#pt-list .mgr-pg-item.picked {
+  border-color: var(--gold);
+  background: var(--sh2)
+}
+
+.pt-check {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer
+}
+
+/* ── Abschnittsauswahl im Export ─────────────────────────────────────
+   Eine Zeile je Abschnitt mit Haekchen, Farbpunkt und Anzahl.
+
+   >>> Warum dasselbe Raster wie .opt-radio <<<
+   Darueber stehen im selben Dialog die Auswahlzeilen fuer die Seiten:
+   16px Spalte, 10px Abstand, kein Innenabstand links. Hier stand
+   stattdessen padding+gap – das Haekchen bekam zu viel Luft und die
+   Schrift stand gegenueber den Zeilen darueber versetzt. Jetzt dieselbe
+   erste Spalte, damit alles untereinander sitzt; der negative Aussenrand
+   laesst nur den Hover-Kasten ueber die Kante hinausgehen. */
+.export-sec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px
+}
+
+.export-sec-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+  margin: 0 -8px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background .12s, border-color .12s
+}
+
+.export-sec-row:hover {
+  background: var(--sh2);
+  border-color: var(--sb2)
+}
+
+.export-sec-row .pt-check {
+  width: 16px;
+  height: 16px
+}
+
+/* Farbpunkt und Name sitzen zusammen in der zweiten Spalte */
+.export-sec-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0
+}
+
+.export-sec-name {
+  font-family: var(--f-ui);
+  font-size: 14px;
+  color: var(--hi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.export-sec-count {
+  font-family: var(--f-ui);
+  font-size: 10px;
+  color: var(--lo)
+}
+
+/* Farbpunkt im Abschnitts-Menue am Seitenkopf */
+.ctx-sec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0
+}
+
+.ctx-item.on {
+  color: var(--gold)
+}
+
+/* „+ Abschnitt" ganz unten im selben Menue – abgesetzt, weil es nicht
+   auswaehlt, sondern etwas Neues anlegt */
+.ctx-item-new {
+  border-top: 1px solid var(--sb);
+  margin-top: 3px;
+  padding-top: 7px;
+  color: var(--lo);
+  font-style: italic
+}
+
+.color-palette {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap
+}
+
+.cp-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  transition: all .12s
+}
+
+.cp-swatch:hover {
+  transform: scale(1.12)
+}
+
+.cp-swatch.active {
+  border-color: var(--gold);
+  transform: scale(1.08)
+}
+
+/* „Automatisch" im Abschnitts-Editor: zeigt die aus der Kennung
+   gerechnete Farbe, gestrichelt umrandet, damit sie nicht wie eine
+   getroffene Wahl aussieht. */
+.cp-swatch.auto {
+  border-style: dashed;
+  opacity: .7
+}
+
+.cp-swatch.auto.active {
+  opacity: 1
+}
+
+/* ── „Eigene Farbe" ──────────────────────────────────────────────────
+   >>> Buchstäblich derselbe Knopf wie am Stift <<<
+   Er sah zuerst nur ähnlich aus: ein Regenbogen über die ganze Fläche,
+   mit anderen Farben und ohne Ring. Gemeldet wurde genau das – das
+   Zeichen für „eigene Farbe" muss überall dasselbe sein, sonst muss man
+   an jeder Stelle neu raten, was es tut.
+
+   Also der Aufbau der Werkzeugleiste: ein Ring, darin ein Punkt mit dem
+   Farbkreis (css/toolbar.css, .color-ring und #pen-color-ring
+   .color-dot). Bis auf die Größe steht hier dieselbe Regel.
+
+   Und wie dort bleibt der Punkt bunt, auch wenn schon eine Farbe
+   gewählt ist: er ist der WEG zur Farbwahl, nicht ihre Anzeige. Dass
+   eine eigene Farbe gilt, sagt der goldene Ring – dieselbe Sprache, die
+   die Felder daneben sprechen. */
+/* Das Farbrad (css/toolbar.css, .color-ring.farbrad) – im selben Mass
+   wie oben in der Leiste. Die Felder daneben sind 28 px gross, der Rand
+   von einem Pixel hält es mit ihnen auf einer Linie. */
+.cp-swatch.cp-eigen {
+  width: 26px;
+  height: 26px;
+  margin: 1px;
+  background: transparent;
+  border: 2px solid var(--sb2);
+  padding: 0
+}
+
+/* Genauer als .cp-swatch.active, sonst gewänne der Ring oben und die
+   getroffene Wahl wäre nicht zu sehen. Dieselbe Markierung wie
+   .color-ring.active in der Werkzeugleiste. */
+.cp-swatch.cp-eigen.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold)
+}
+
+/* Section manager modal */
+.sec-mgr-modal {
+  width: 720px;
+  max-width: 95vw;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 14px
+}
+
+.sec-mgr-head {
+  display: flex;
+  align-items: center;
+  padding: 18px 22px 12px;
+  border-bottom: 1px solid var(--sb);
+  flex-shrink: 0
+}
+
+.sec-mgr-head h3 {
+  font-family: var(--f-d);
+  font-weight: 300;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--hi);
+  flex: 1
+}
+
+.modal-close-x {
+  background: transparent;
+  border: none;
+  color: var(--gd);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all .12s;
+  font-weight: 300
+}
+
+.modal-close-x:hover {
+  background: var(--sh2);
+  color: var(--gold)
+}
+
+.sec-mgr-hint {
+  padding: 6px 22px 8px;
+  font-size: 11px;
+  color: var(--lo);
+  font-style: italic;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--sb)
+}
+
+.sec-mgr-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb) transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 14px
+}
+
+/* ── Zwei Spalten: links die Abschnitte, rechts die Seiten ──────────────
+   Nur die Verwaltung ist so aufgebaut. Der Übertragungs-Dialog benutzt
+   .sec-mgr-body weiterhin allein, deshalb steht hier alles unter
+   .sec-mgr-main bzw. #sec-mgr-body. */
+.sec-mgr-main {
+  flex: 1;
+  display: flex;
+  min-height: 0
+}
+
+.sec-mgr-side {
+  width: 190px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--sb);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 10px 14px;
+  gap: 8px
+}
+
+.sec-mgr-side-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb) transparent
+}
+
+#sec-mgr-body {
+  padding: 10px 14px;
+  gap: 3px;
+  min-width: 0;
+  /* Muss positioniert sein: das Ziehen misst die Zeilen ueber offsetTop,
+     und das zaehlt vom naechsten positionierten Vorfahren. Ohne das
+     laege die Ablegemarke um den Versatz des Fensters daneben. */
+  position: relative
+}
+
+.mgr-side-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: background .12s
+}
+
+.mgr-side-row:hover {
+  background: var(--sh2)
+}
+
+.mgr-side-row.active {
+  background: var(--sc);
+  border-left-color: var(--gold)
+}
+
+.mgr-side-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0
+}
+
+/* „Alle Seiten" und „Ohne Abschnitt" sind keine Abschnitte, sondern
+   deren Aufhebung – ein Ring statt einer Füllung, wie in der Navigation */
+.mgr-side-dot.hollow {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--gd)
+}
+
+.mgr-side-row.active .mgr-side-dot.hollow {
+  box-shadow: inset 0 0 0 1.5px var(--gold)
+}
+
+.mgr-side-name {
+  flex: 1;
+  font-size: 12px;
+  color: var(--hi);
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.mgr-side-row.active .mgr-side-name {
+  color: var(--gold)
+}
+
+.mgr-side-count {
+  font-family: var(--f-ui);
+  font-size: 9px;
+  color: var(--lo);
+  flex-shrink: 0
+}
+
+.mgr-side-tools {
+  display: flex;
+  gap: 1px;
+  opacity: 0;
+  transition: opacity .12s
+}
+
+.mgr-side-row:hover .mgr-side-tools {
+  opacity: 1
+}
+
+.mgr-side-tool {
+  background: none;
+  border: none;
+  color: var(--lo);
+  cursor: pointer;
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  transition: color .1s
+}
+
+.mgr-side-tool:hover {
+  color: var(--gold);
+  background: var(--sh2)
+}
+
+.mgr-side-tool.danger:hover {
+  color: var(--red)
+}
+
+.mgr-btn-wide {
+  width: 100%;
+  padding: 6px;
+  flex-shrink: 0
+}
+
+/* Das Etikett einer Seite – ein Schild, kein Knopf. Geaendert wird es
+   ueber dieselben Befehle wie alles andere. */
+.mgr-pg-sec {
+  flex-shrink: 0;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--f-ui);
+  font-size: 10px;
+  font-style: italic;
+  padding: 2px 9px;
+  border-radius: 10px;
+  color: var(--hi);
+  background: color-mix(in srgb, var(--sec-color, var(--gd)) 22%, transparent);
+  border: 1px solid var(--sec-color, var(--gd))
+}
+
+/* Ohne Etikett bleibt es blass – sonst sähe „kein Abschnitt" aus wie einer */
+.mgr-pg-sec.none {
+  color: var(--lo);
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--sb2)
+}
+
+.sec-mgr-footer {
+  padding: 12px 22px;
+  border-top: 1px solid var(--sb);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0
+}
+
+/* Zwei Leisten, immer nur eine sichtbar: gewoehnlich und im Auswahlmodus */
+.sec-mgr-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  justify-content: flex-end
+}
+
+.sec-mgr-pick-count {
+  flex: 1;
+  font-family: var(--f-ui);
+  font-size: 11px;
+  color: var(--gold)
+}
+
+/* >>> Warum das hier stehen muss <<<
+   .ok-btn setzt nur Farben. Groesse, Schrift und Innenabstand kommen von
+   .modal-btns button – und diese Fussleiste ist kein .modal-btns. Der
+   Knopf bekam also Browser-Standardschrift in einer 12px runden Form:
+   die Schrift passte nicht hinein. Gilt genauso fuer den Uebertragungs-
+   Dialog, der dieselbe Fussleiste benutzt. */
+.sec-mgr-footer .ok-btn {
+  padding: 6px 20px;
+  border: none;
+  border-radius: 14px;
+  font-family: var(--f-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: all .12s
+}
+
+.mgr-btn {
+  background: transparent;
+  border: 1px solid var(--sb2);
+  border-radius: 4px;
+  color: var(--md);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 3px 8px;
+  font-family: var(--f-ui);
+  transition: all .12s
+}
+
+.mgr-btn:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.mgr-btn.danger:hover {
+  background: var(--red);
+  color: #fff;
+  border-color: transparent
+}
+
+.mgr-pg-item {
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  background: var(--sp);
+  border: 1px solid var(--sb);
+  border-radius: 5px;
+  gap: 8px;
+  /* Kein grab-Zeiger: Ziehen gibt es hier nicht. Der Hinweistext versprach
+     es seit jeher, umgesetzt war es nirgends. */
+  user-select: none;
+  transition: all .15s
+}
+
+.mgr-pg-item:hover {
+  background: var(--sh2);
+  border-color: var(--sb2)
+}
+
+/* Der Farbstreifen des Abschnitts – dasselbe Zeichen wie am Seitenkopf.
+   Nur in der Verwaltung; der Übertragungs-Dialog teilt sich .mgr-pg-item. */
+#sec-mgr-body .mgr-pg-item {
+  border-left: 3px solid var(--sec-color, transparent)
+}
+
+#sec-mgr-body .mgr-pg-item.no-sec {
+  border-left-color: var(--sb)
+}
+
+/* ── Ziehen und Ablegen ──────────────────────────────────────────────
+   Die Marke ist ein INNERER Schatten, keine eingeschobene Zeile. Ein
+   Schatten verschiebt nichts – die beim Aufnehmen gemessenen Zeilenmitten
+   bleiben damit gueltig, und die Liste zappelt nicht unter dem Zeiger. */
+.mgr-pg-grip {
+  color: var(--lo);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: -1px;
+  cursor: grab;
+  flex-shrink: 0;
+  opacity: .4;
+  transition: opacity .12s;
+  /* Der Griff faengt den Zug selbst ab – der Browser darf hier weder
+     scrollen noch Text markieren, sonst reisst der Zug sofort ab. */
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none
+}
+
+.mgr-pg-item:hover .mgr-pg-grip {
+  opacity: 1
+}
+
+.mgr-pg-grip:active {
+  cursor: grabbing
+}
+
+/* Waehrend ein Zug laeuft, darf die Liste nicht mitscrollen */
+#sec-mgr-body.dragging-now {
+  touch-action: none
+}
+
+.mgr-pg-item.dragging {
+  opacity: .35
+}
+
+.mgr-pg-item.drop-before {
+  box-shadow: inset 0 3px 0 -1px var(--gold)
+}
+
+.mgr-pg-item.drop-after {
+  box-shadow: inset 0 -3px 0 -1px var(--gold)
+}
+
+/* ── Mehrfachauswahl ─────────────────────────────────────────────────
+   Lange druecken schaltet sie ein. Das Haekchen steht immer im Aufbau,
+   nimmt aber erst im Auswahlmodus Platz ein – so muss die Liste dafuer
+   nicht neu gebaut werden, und die fuers Ziehen gemessenen Zeilenmitten
+   bleiben gueltig. */
+.mgr-pg-pick {
+  width: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: transparent;
+  border-radius: 50%;
+  transition: width .14s, color .14s, background .14s;
+  box-shadow: inset 0 0 0 0 transparent
+}
+
+#sec-mgr-body.picking .mgr-pg-pick {
+  width: 16px;
+  height: 16px;
+  box-shadow: inset 0 0 0 1.5px var(--gd)
+}
+
+#sec-mgr-body.picking .mgr-pg-item.picked .mgr-pg-pick {
+  background: var(--gold);
+  color: var(--sh);
+  box-shadow: none
+}
+
+/* Im Auswahlmodus zieht man nicht um – ein Griff waere irrefuehrend */
+#sec-mgr-body.picking .mgr-pg-grip {
+  opacity: 0;
+  pointer-events: none
+}
+
+#sec-mgr-body.picking .mgr-pg-item {
+  cursor: pointer
+}
+
+#sec-mgr-body .mgr-pg-item.picked {
+  background: rgba(200, 169, 110, .1);
+  border-color: var(--gd)
+}
+
+/* Ausserhalb der Auswahl ist die ganze Zeile der Knopf */
+#sec-mgr-body .mgr-pg-item {
+  cursor: pointer;
+  /* Langes Druecken waehlt aus – der Browser darf daraus keine
+     Textmarkierung und kein eigenes Menue machen. */
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent
+}
+
+.mgr-pg-num {
+  font-family: var(--f-ui);
+  font-size: 10px;
+  color: var(--gd);
+  min-width: 24px;
+  text-align: right;
+  flex-shrink: 0
+}
+
+.mgr-pg-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0
+}
+
+.mgr-pg-date {
+  font-size: 11px;
+  color: var(--md)
+}
+
+.mgr-pg-preview {
+  font-size: 10px;
+  color: var(--lo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.mgr-pg-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0
+}
+
+.mgr-mv-btn {
+  background: var(--sb);
+  border: none;
+  border-radius: 3px;
+  color: var(--lo);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 2px 7px;
+  transition: all .12s
+}
+
+.mgr-mv-btn:hover {
+  background: var(--gd);
+  color: var(--hi)
+}
+
+.mgr-pg-del {
+  background: none;
+  border: none;
+  color: var(--lo);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  transition: color .1s
+}
+
+.mgr-pg-del:hover {
+  color: var(--red)
+}
+
+.mgr-sec-empty {
+  padding: 14px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--lo);
+  font-style: italic;
+  border: 1px dashed var(--sb2);
+  border-radius: 5px;
+  margin: 6px
+}
+
+.ctx-menu {
+  position: fixed;
+  background: var(--sc);
+  border: 1px solid var(--sb2);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+  z-index: 3060;
+  min-width: 150px
+}
+
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 8px 14px;
+  color: var(--md);
+  font-size: 13px;
+  font-family: var(--f-ui);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all .1s
+}
+
+.ctx-item .btn-icon-svg {
+  color: var(--gold);
+  flex-shrink: 0
+}
+
+.ctx-item:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.ctx-item.danger:hover {
+  background: var(--red);
+  color: #fff
+}
+
+.ctx-item.danger:hover .btn-icon-svg {
+  color: #fff
+}
+
+/* Custom confirm / alert dialogs */
+.confirm-modal {
+  min-width: 280px;
+  max-width: 400px
+}
+
+.confirm-msg {
+  font-size: 15px;
+  color: var(--hi);
+  line-height: 1.6;
+  margin-bottom: 4px;
+  /* Der Text kommt ueber textContent hinein (core/dialogs.js), ein <br>
+     waere dort nur Zeichen. Eine Aufzaehlung wie der Bericht nach dem
+     Oeffnen eines Word-Dokuments braucht aber echte Zeilen. */
+  white-space: pre-line
+}
+
+/* Nachgeordneter Satz unter .confirm-msg – erklärt den Grund, ohne der
+   eigentlichen Aussage die Aufmerksamkeit zu nehmen. */
+.confirm-note {
+  font-size: 13px;
+  color: var(--lo);
+  line-height: 1.55;
+  margin-top: 10px
+}
+
+/* Schließkreuz in Hinweisfeldern (etwa der abgelaufenen Sitzung) */
+.notice-close {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0 2px;
+  margin: -1px -2px 0 0;
+  color: var(--lo);
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: color .12s
+}
+
+.notice-close:hover {
+  color: var(--hi)
+}
+
+.toasts {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 3200;
+  display: flex;
+  flex-direction: column;
+  gap: 7px
+}
+
+.toast {
+  background: var(--sc);
+  border: 1px solid var(--sb2);
+  border-left: 3px solid var(--gold);
+  border-radius: 7px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--hi);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .4);
+  animation: tIn .22s ease, tOut .22s ease 2.78s forwards
+}
+
+.toast.err {
+  border-left-color: var(--red)
+}
+
+@keyframes tIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px)
+  }
+
+  to {
+    opacity: 1;
+    transform: none
+  }
+}
+
+@keyframes tOut {
+  from {
+    opacity: 1
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(14px)
+  }
+}
+
+/* Settings Modal */
+.settings-modal {
+  width: 500px;
+  max-width: 95vw;
+  padding: 0;
+  border-radius: 14px;
+}
+
+/* ── Der Kopf des Formel-Fensters (ui/formula.js) ─────────────────────
+   Überschrift links, ✕ oben rechts. Ein eigener Kopf und nicht
+   .modal-head: die Klasse darunter bringt Innenabstand und Trennlinie
+   mit und gehört zu Fenstern, die selbst keinen Abstand haben. Das
+   Formel-Fenster hat einen – ihm fehlte nur die Zeile.
+
+   Die negativen Ränder ziehen das ✕ in die Ecke des Innenabstands, denn
+   „oben rechts" heißt oben rechts und nicht 26 Pixel daneben. */
+.formula-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px
+}
+
+.formula-head h3 {
+  flex: 1;
+  min-width: 0
+}
+
+.formula-head .modal-close-x {
+  margin: -8px -12px 0 0;
+  flex-shrink: 0
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--sb);
+}
+
+.modal-head h3 {
+  flex: 1;
+  margin: 0;
+}
+
+.settings-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-label {
+  font-size: 11px;
+  color: var(--gd);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Erklaerender Satz unter einer Einstellung – dort, wo frueher eine
+   Auswahl stand, die nichts bewirkte. */
+.settings-hint {
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: var(--lo);
+  line-height: 1.5;
+}
+
+.settings-row input[type="text"] {
+  flex: 1;
+  background: var(--sp);
+  border: 1px solid var(--sb2);
+  border-radius: 6px;
+  padding: 9px 12px;
+  color: var(--md);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  outline: none;
+  min-width: 0;
+}
+
+.settings-btn {
+  padding: 10px 22px;
+  border-radius: 7px;
+  border: none;
+  background: var(--gd);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--f-ui);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all .12s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: fit-content;
+}
+
+.settings-btn:hover {
+  background: var(--gb);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(200, 169, 110, 0.3);
+}
+
+.settings-btn:active {
+  transform: translateY(0);
+}
+
+.settings-select {
+  background: var(--sp);
+  border: 1px solid var(--sb2);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  flex: 1;
+}
+
+.settings-select:focus {
+  border-color: var(--gd);
+}
+
+.settings-modal .modal-btns {
+  padding: 16px 24px;
+  border-top: 1px solid var(--sb);
+  margin: 0;
+}
+
+.settings-version {
+  padding: 0 24px 16px;
+  font-family: var(--f-ui);
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--lo);
+  text-align: right;
+}
+
+/* Toggle Switch */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--sb);
+  transition: .3s;
+  border-radius: 24px;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--md);
+  transition: .3s;
+  border-radius: 50%;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--gold);
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(20px);
+  background-color: var(--sh);
+}
+
+.toggle-label {
+  font-size: 14px;
+  color: var(--hi);
+  font-family: var(--f-ui);
+  user-select: none;
+}
+
+
+/* ═══ Papierkorb-Zähler ═══ */
+.trash-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 9px;
+  background: var(--gd);
+  color: var(--sh);
+  font-family: var(--f-ui);
+  font-size: 9px;
+}
+
+/* ═══ Papierkorb-Zeile arbeitet gerade ═══
+   Zurückholen und endgültiges Löschen fassen die Cloud an und brauchen
+   ihre Zeit. Solange blendet die Zeile ab und dreht einen Kreisel – wie
+   die Karte auf der Startseite (.nb-card-busy in css/layout.css).
+
+   Abgeblendet wird nur der INHALT, nicht der Kreisel. Vorher lag die
+   Blende auf der ganzen Zeile, und damit war ausgerechnet das Zeichen,
+   auf das man wartet, das blasseste darin. */
+.trash-row-busy { pointer-events: none }
+
+.trash-row-busy > *:not(.trash-row-spinner) {
+  opacity: .4;
+  filter: grayscale(1)
+}
+
+.trash-row-spinner {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 2px solid var(--sb2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: busy-spin .7s linear infinite
+}
+
+/* ═══ Tastenkürzel-Übersicht ═══ */
+.sc-group { margin-bottom: 22px; }
+.sc-group:last-of-type { margin-bottom: 12px; }
+.sc-group-title {
+  font-family: var(--f-ui);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--sb);
+}
+.sc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 5px 0;
+  flex-wrap: wrap;
+}
+.sc-label {
+  font-size: 14px;
+  color: var(--hi);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sc-changed-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+.sc-row-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.sc-keys { display: inline-flex; align-items: center; gap: 4px; }
+.sc-keys kbd {
+  display: inline-block;
+  min-width: 22px;
+  text-align: center;
+  padding: 3px 7px;
+  background: var(--sh2);
+  border: 1px solid var(--sb2);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: var(--f-ui);
+  font-size: 11px;
+  color: var(--hi);
+}
+.sc-sep { color: var(--lo); font-size: 11px; }
+
+/* Anklickbare Belegung */
+.sc-keys-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 3px 5px;
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+.sc-keys-btn:hover { border-color: var(--sb2); background: rgba(255,255,255,.03); }
+.sc-keys-btn.capturing {
+  border-color: var(--gold);
+  background: rgba(200,169,110,.1);
+  animation: sc-pulse 1.1s ease-in-out infinite;
+}
+@keyframes sc-pulse { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
+
+/* Kreisel im Kontofenster, solange eine Anmeldung läuft.
+   Dreht sich mit busy-spin aus css/layout.css. */
+.auth-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--sb2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: busy-spin .7s linear infinite
+}
+.sc-capture-hint {
+  font-family: var(--f-ui);
+  font-size: 11px;
+  color: var(--gold);
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+.sc-keys-fixed { opacity: .55; }
+
+.sc-reset-btn {
+  background: none;
+  border: 1px solid var(--sb2);
+  border-radius: 5px;
+  color: var(--md);
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.sc-reset-btn:hover { color: var(--gold); border-color: var(--gd); }
+
+/* Fehlermeldung unter der Zeile */
+.sc-error {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: #d9534f;
+  padding: 4px 0 2px;
+  line-height: 1.4;
+}
+
+.sc-footer {
+  border-top: 1px solid var(--sb);
+  padding-top: 14px;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sc-hint { font-size: 12px; color: var(--md); line-height: 1.5; margin: 0; }
+
+/* ═══ Reiter im Einstellungen-Dialog ═══ */
+.settings-modal { width: 620px; }
+
+.settings-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--sb);
+}
+.settings-tab {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--md);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  padding: 11px 14px;
+  cursor: pointer;
+  transition: color .12s, border-color .12s;
+  margin-bottom: -1px;
+}
+.settings-tab:hover { color: var(--hi); }
+.settings-tab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+/* Der Kürzel-Reiter kann lang werden */
+#settings-panel-shortcuts {
+  max-height: 60vh;
+  overflow-y: auto;
+  gap: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MELDEN
+
+   Derselbe Dialog wie ueberall, nur schmaler: es sind fuenf Zeilen zum
+   Ankreuzen und ein Feld. Breiter gaebe es nur mehr leere Flaeche.
+   ══════════════════════════════════════════════════════════════════════ */
+.modal-melden {
+  max-width: 460px
+}
+
+.melden-wen {
+  margin: -4px 0 16px;
+  font-size: 13px;
+  color: var(--md)
+}
+
+.modal-melden textarea {
+  width: 100%;
+  padding: 9px 11px;
+  background: var(--sc);
+  border: 1px solid var(--sb);
+  border-radius: 7px;
+  color: var(--hi);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical
+}
+
+.modal-melden textarea:focus {
+  outline: none;
+  border-color: var(--gold)
+}
+
+.melden-zaehler {
+  margin-top: 5px;
+  text-align: right;
+  font-size: 11px;
+  color: var(--md)
+}
+
+/* Was NICHT mitgeht, gehoert vor den Knopf und nicht in eine
+   Datenschutzerklaerung, die niemand aufschlaegt. */
+.melden-hinweis {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--sb2);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--md)
+}
+
+/* ── Was der Besitzer sieht ─────────────────────────────────────────── */
+.meldungen-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 52vh;
+  overflow-y: auto
+}
+
+.meldung-karte {
+  padding: 14px 16px;
+  border: 1px solid var(--sb);
+  border-left: 2px solid #d98b7a;
+  border-radius: 8px;
+  background: var(--sc)
+}
+
+.meldung-kopf {
+  font-size: 14px;
+  color: var(--hi);
+  margin-bottom: 6px
+}
+
+.meldung-wer,
+.meldung-wo {
+  font-size: 12px;
+  color: var(--md);
+  line-height: 1.6
+}
+
+.meldung-notiz {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--sb);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--hi);
+  white-space: pre-wrap
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   DIE KNOEPFE AN EINER MELDUNG
+
+   Sie stehen NICHT in .modal-btns, sondern mitten in der Karte – die
+   Regel dort greift also nicht, und hier stand zuerst `btn-m`. Das ist
+   eine Klasse der WEBSITE; in der App gibt es sie gar nicht. Heraus
+   kamen rohe Browser-Knoepfe, weiss und eckig mitten im dunklen Fenster.
+   Deshalb hier dieselbe Bauart wie in .modal-btns, ausgeschrieben.
+   ══════════════════════════════════════════════════════════════════════ */
+.meldung-knoepfe {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap
+}
+
+.meldung-knoepfe button {
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--sb2);
+  background: var(--sp);
+  color: var(--md);
+  cursor: pointer;
+  font-family: var(--f-ui);
+  font-size: 13px;
+  transition: all .12s
+}
+
+.meldung-knoepfe button:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+/* Das Verbannen ist die schwerere Entscheidung – es soll sich auch so
+   anfuehlen, aber nicht schreien. Farbe erst beim Daraufzeigen. */
+.meldung-knoepfe button.gefaehrlich {
+  border-color: rgba(217, 139, 122, .4);
+  color: #d98b7a
+}
+
+.meldung-knoepfe button.gefaehrlich:hover {
+  background: rgba(217, 139, 122, .14);
+  border-color: #d98b7a;
+  color: #e8a294
+}
+
+.meldung-knoepfe button:disabled {
+  opacity: .5;
+  cursor: default
+}
+
+/* ── Auswahl mit Erklärtext (Freigabe- und Export-Dialog) ─────────────
+   Vorher trug jede Zeile eigene Inline-Styles mit display:flex. Die
+   Auswahlpunkte standen dadurch nicht sauber untereinander: sobald ein
+   Text unterschiedlich lang war, schob der Flex-Umbruch die zweite Zeile
+   nach rechts. Ein Raster mit fester erster Spalte hält sie an Ort und
+   Stelle – ganz links und exakt übereinander. */
+.opt-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.opt-radio {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  cursor: pointer;
+  margin: 0;
+}
+.opt-radio > input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  flex: none;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.opt-radio-body { min-width: 0; }
+.opt-radio-title {
+  display: block;
+  font-size: 14px;
+  color: var(--hi);
+}
+.opt-radio-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--md);
+  line-height: 1.5;
+}
+/* Eingabefeld, das zu einer Auswahlzeile gehört (z. B. „1-3, 5") */
+.opt-radio-input {
+  grid-column: 2;
+  margin-top: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--sc);
+  border: 1px solid var(--sb);
+  border-radius: 6px;
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 12px;
+}
+.opt-radio-input:disabled { opacity: .45; }
+
+/* ── Freigabe-Dialog: Bereiche, Personenliste ─────────────────────────
+   Zwei Wege in einem Dialog: der Link oben, einzelne Adressen darunter.
+   Die Personenliste zeigt beide gemischt – sonst könnte der Besitzer
+   genau die Leute nicht entfernen, die er nie eingeladen hat.
+   ─────────────────────────────────────────────────────────────────── */
+
+.share-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.share-section-label {
+  font-family: var(--f-ui);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--lo);
+}
+
+.share-people {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.share-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--sc);
+  border: 1px solid var(--sb);
+  border-radius: 6px;
+}
+
+.share-person-mail {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--hi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-person-via {
+  flex: none;
+  font-family: var(--f-ui);
+  font-size: 9px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lo);
+}
+
+.share-person select {
+  flex: none;
+  padding: 5px 24px 5px 9px;
+  background-position: right 7px center;
+  font-size: 11px;
+}
+
+.share-person-remove {
+  flex: none;
+  background: none;
+  border: none;
+  color: var(--lo);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.share-person-remove:hover { color: #d9534f; }
+
+.share-people-empty {
+  font-size: 11px;
+  color: var(--lo);
+  line-height: 1.6;
+}
+
+.share-person.blocked .share-person-mail { text-decoration: line-through; opacity: .6; }
+
+/* ── Link-Zeile ──────────────────────────────────────────────────────
+   Schalter links, Rollenauswahl rechts – dieselbe Auswahl wie bei den
+   Personen darunter, damit man die Frage „nur lesen oder bearbeiten?"
+   nur einmal versteht.
+   ─────────────────────────────────────────────────────────────────── */
+
+.share-link-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--sc);
+  border: 1px solid var(--sb);
+  border-radius: 6px;
+}
+
+.share-link-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--hi);
+  cursor: pointer;
+}
+
+/* Der Typ MUSS im Selektor stehen: weiter oben zieht
+   „.modal input:not([type=color])" jedes Eingabefeld auf volle Breite.
+   Ohne ihn gewinnt diese Regel, das Häkchen wird 250 Pixel breit und
+   schiebt die Beschriftung aus der Zeile. */
+.share-link-toggle input[type="checkbox"] {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.share-link-toggle span {
+  min-width: 0;
+}
+
+/* Auch im Kopf der Personenzeile benutzt – deshalb eine eigene Klasse
+   statt Stil direkt am Element. */
+/* ── Rollen-Auswahl ────────────────────────────────────────────────
+   Das eingebaute Aussehen eines <select> kommt vom Betriebssystem und
+   passte nirgends zum dunklen Fenster: heller Kasten, blaue Markierung,
+   ein Pfeil in Windows-Grau. Mit appearance:none fällt das weg, der
+   Pfeil kommt als Hintergrundbild dazu.
+
+   Die aufgeklappte Liste zeichnet weiterhin der Browser. Sie folgt aber
+   den Farben, die an <option> stehen – deshalb sind sie hier gesetzt und
+   nicht nur am Kasten. Gegenstück auf der Website: css/style.css. */
+.share-role-select,
+.share-person select {
+  flex: none;
+  appearance: none;
+  padding: 7px 28px 7px 11px;
+  background-color: var(--sh);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b9b0a2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 9px 6px;
+  border: 1px solid var(--sb);
+  border-radius: 6px;
+  color: var(--hi);
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color .14s, background-color .14s, box-shadow .14s;
+}
+
+.share-role-select:hover:not(:disabled),
+.share-person select:hover {
+  border-color: var(--gd);
+  background-color: var(--sc);
+}
+
+.share-role-select:focus-visible,
+.share-person select:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200, 169, 110, .16);
+}
+
+.share-role-select option,
+.share-person select option {
+  background: var(--sc);
+  color: var(--hi);
+}
+
+.share-role-select:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Solange geschrieben wird, keine zweite Änderung annehmen – sonst
+   überholen sich zwei Schreibvorgänge in Firestore. */
+.share-section.busy { opacity: .55; pointer-events: none; }
+
+/* Der Kreisel vor der Statuszeile, solange ein Schritt läuft
+   (ui/share.js, MAN SIEHT, DASS ETWAS LÄUFT). Dreht sich mit busy-spin
+   aus css/layout.css – derselbe wie im Papierkorb und im Kontofenster. */
+#share-status.share-laedt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Gesperrt, solange etwas läuft – und das soll man ihm ansehen */
+#share-revoke:disabled {
+  opacity: .45;
+  cursor: default
+}
+
+#share-status.share-laedt::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border: 2px solid var(--sb2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: busy-spin .7s linear infinite
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Sync-Status-Anzeige im Konto-Modal
+   ══════════════════════════════════════════════════════════════════════ */
+
+.sync-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--md);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.sync-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+}
+
+.sync-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--sidebar-bg);
+  line-height: 1.4;
+}
+
+.sync-item-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 9px;
+}
+
+/* Die Zeichen sind SVG im Stil des Hauses, nicht mehr Emoji. Groesse und
+   Strichstaerke hier, die Farbe ueber currentColor aus den Regeln darunter. */
+.sync-item-icon svg { width: 14px; height: 14px }
+
+.sync-item-icon.upload  { background: var(--sync-wait-bg); color: var(--sync-wait) }
+.sync-item-icon.delete  { background: var(--sync-bad-bg);  color: var(--sync-bad) }
+.sync-item-icon.trash   { background: var(--sync-bad-bg);  color: var(--sync-bad) }
+.sync-item-icon.restore { background: var(--sync-ok-bg);   color: var(--sync-ok) }
+
+/* ── Die Farbe sagt den ZUSTAND, nicht die Art ─────────────────────
+   Blau: steht noch aus. Gruen: ist erledigt. Rot: ist schiefgegangen.
+
+   Die Regeln darueber faerben nach der ART des Vorgangs (hochladen,
+   loeschen, zurueckholen). Das ist nur richtig, solange die Art auch das
+   Interessante ist – in der Warteliste ist sie es nicht. Dort zaehlt
+   einzig: es ist noch nicht oben. Ein rotes Papierkorb-Zeichen neben
+   einem blauen Pfeil las sich wie zwei verschiedene Dringlichkeiten,
+   dabei warten beide auf dasselbe.
+
+   Diese Regeln stehen mit drei Klassen ueber den zweiklassigen darueber
+   und gewinnen deshalb unabhaengig von der Reihenfolge. */
+
+.sync-item-status.queued  .sync-item-icon { background: var(--sync-wait-bg); color: var(--sync-wait) }
+.sync-item-status.success .sync-item-icon { background: var(--sync-ok-bg);   color: var(--sync-ok) }
+.sync-item-status.failed  .sync-item-icon { background: var(--sync-bad-bg);  color: var(--sync-bad) }
+
+.sync-item-body { flex: 1; min-width: 0; }
+.sync-item-name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sync-item-detail { color: var(--text-muted); font-size: 10px; }
+.sync-item-time {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ── Der Streifen im Sync-Fenster ────────────────────────────────────
+   Beantwortet "ist alles gesichert?" auf einen Blick, bevor man die
+   Listen darunter liest. Drei Zustaende, drei Farben: erledigt, es
+   wartet etwas, kein Netz. Bewusst dieselben Toene wie anderswo in der
+   App - Gold fuer "beachte mich", Gruen fuer "erledigt".
+   ─────────────────────────────────────────────────────────────────── */
+
+.sync-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.55;
+  border-radius: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--sb);
+  color: var(--md);
+}
+
+.sync-state-icon { flex-shrink: 0; display: flex; align-items: center; height: 18px }
+.sync-state-icon svg { width: 15px; height: 15px }
+
+.sync-state.ok {
+  border-color: var(--sync-ok-bg);
+  background: var(--sync-ok-bg);
+}
+.sync-state.ok .sync-state-icon { color: var(--sync-ok) }
+
+.sync-state.warten {
+  border-color: var(--sync-wait-bg);
+  background: var(--sync-wait-bg);
+  color: var(--hi);
+}
+.sync-state.warten .sync-state-icon { color: var(--sync-wait) }
+
+/* Dreht sich, solange wirklich etwas laeuft */
+.sync-state.warten.laeuft .sync-state-icon svg { animation: sync-dreht 1.6s linear infinite }
+
+.sync-state.offline {
+  border-color: var(--sync-bad-bg);
+  background: var(--sync-bad-bg);
+  color: var(--hi);
+}
+.sync-state.offline .sync-state-icon { color: var(--sync-bad) }
+
+
+/* Zurueckhaltender Knopf im Sync-Fenster.
+
+   Beides dort ist eine Abkuerzung, keine Aufgabe: hochgeladen wird von
+   selbst, und das Protokoll muss niemand leeren. Im gefuellten Goldton
+   der App lasen sie sich wie die Hauptsache - und der Eindruck, man
+   muesse selbst hochladen, war genau das Missverstaendnis. */
+.sync-quiet-btn {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 5px 11px;
+  background: none;
+  border: 1px solid var(--sb);
+  border-radius: 6px;
+  color: var(--md);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: color .12s, border-color .12s;
+}
+
+.sync-quiet-btn:hover {
+  color: var(--hi);
+  border-color: var(--sb2);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   WIRD GESCHLOSSEN
+
+   Zwischen dem Klick auf das Kreuz und dem wirklichen Zumachen liegen
+   mitunter ein paar Sekunden - erst wird oertlich gespeichert, dann
+   gehen geteiltes Dokument, Cloud und der Live-Raum hinaus.
+
+   Ohne Rueckmeldung sah das aus, als haenge die App. Und wer dann ein
+   zweites Mal klickt oder zum Task-Manager greift, bricht genau das
+   Speichern ab, auf das er gerade wartet. Deshalb: alles abdunkeln,
+   Kreisel, ein Satz dazu.
+
+   pointer-events bleibt an, aber es gibt nichts zu bedienen - das ist
+   Absicht. Was jetzt laeuft, laesst sich nicht mehr abbrechen.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.quitting {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 14, .82);
+  backdrop-filter: blur(3px);
+  -webkit-app-region: no-drag;
+}
+
+.quitting.an { display: flex }
+
+.quitting-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 30px 38px;
+  text-align: center;
+  /* Kommt sanft, damit ein schnelles Schliessen nicht aufblitzt */
+  animation: quitting-auf .18s ease-out both;
+  animation-delay: .12s;
+}
+
+@keyframes quitting-auf {
+  from { opacity: 0; transform: translateY(4px) }
+  to   { opacity: 1; transform: none }
+}
+
+.quitting-title {
+  font-family: var(--f-d);
+  font-weight: 300;
+  font-style: italic;
+  font-size: 21px;
+  color: var(--hi);
+}
+
+.quitting-hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--md);
+  max-width: 300px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ZWEI FASSUNGEN DESSELBEN HEFTS
+
+   Das Band unter der Titelleiste und die Ansicht dahinter. Farbe wie die
+   Warnung des Abgleichs (--sync-warn): es ist kein Fehler, aber etwas,
+   das eine Antwort braucht.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Warum die Hoehe festgeschrieben ist ─────────────────────────────
+   Das Band steht im gewoehnlichen Fluss ueber beiden Ansichten – so ist
+   es auch in einem offenen Heft zu sehen und nicht nur in der
+   Uebersicht. Die Ansichten sind aber auf `calc(100vh - 36px)` gerechnet
+   (layout.css), also auf die Fensterhoehe minus Titelleiste. Ein Band
+   davor schiebt sie um seine eigene Hoehe nach unten, und genau so viel
+   verschwindet unten aus dem Bild – beim Heft waere das der untere Rand
+   der Seite.
+
+   Deshalb steht die Hoehe hier als Zahl und wird unten von den Ansichten
+   wieder abgezogen. Beide muessen dieselbe kennen, also gibt es sie
+   genau einmal. */
+:root { --konflikt-hoehe: 42px }
+
+.conflict-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--konflikt-hoehe);
+  padding: 0 16px;
+  background: var(--sync-warn-bg, rgba(200, 122, 42, .16));
+  border-bottom: 1px solid rgba(200, 122, 42, .35);
+  font-size: 13px;
+  color: var(--hi);
+  /* Ueber dem Inhalt, aber unter jedem Fenster – sonst stuende es vor
+     der Ansicht, die es selbst aufmacht. */
+  position: relative;
+  z-index: 40;
+  box-sizing: border-box;
+}
+
+/* Steht das Band, ist fuer die Ansichten weniger Platz. Die Marke setzt
+   core/conflicts.js beim Ein- und Ausblenden. */
+body.hat-konflikt .view {
+  height: calc(var(--app-h, 100vh) - 36px - var(--konflikt-hoehe));
+}
+
+.conflict-bar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sync-warn);
+  flex-shrink: 0;
+}
+
+.conflict-bar-text { flex: 1; min-width: 0; }
+
+.conflict-bar-btns {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.conflict-bar-ghost,
+.conflict-bar-main {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 13px;
+  border-radius: 5px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background .12s, border-color .12s;
+}
+
+.conflict-bar-ghost {
+  background: transparent;
+  border-color: var(--sb2);
+  color: var(--md);
+}
+.conflict-bar-ghost:hover { background: var(--sh2); color: var(--hi); }
+
+.conflict-bar-main {
+  background: var(--gold);
+  color: var(--sh);
+  font-weight: 500;
+}
+.conflict-bar-main:hover { background: var(--gb); }
+
+.conflict-nb-name {
+  font-family: var(--f-d);
+  font-size: 20px;
+  color: var(--hi);
+}
+
+/* Zwei Karten nebeneinander. Untereinander, sobald es eng wird – bei
+   zwei Textbloecken nebeneinander liest man sonst gar nichts mehr. */
+.conflict-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 620px) {
+  .conflict-sides { grid-template-columns: 1fr; }
+}
+
+.conflict-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--sidebar-bg, var(--sc));
+  border: 1px solid var(--sb);
+  border-radius: 8px;
+}
+
+.conflict-side-title {
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--md);
+}
+
+.conflict-side-when {
+  font-size: 14px;
+  color: var(--hi);
+}
+
+.conflict-side-meta {
+  font-size: 12px;
+  color: var(--md);
+  line-height: 1.6;
+}
+
+/* Der Unterschied in Zahlen. Sichtbar hervorgehoben, wo eine Seite mehr
+   hat – das ist die Auskunft, nach der man wirklich sucht. */
+.conflict-side-meta b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.conflict-side-pick {
+  margin-top: auto;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--sb2);
+  background: var(--sh2);
+  color: var(--hi);
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.conflict-side-pick:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--sh);
+}
+
+/* ═══ Verweis setzen ═══ */
+
+.link-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.link-field > span {
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--md);
+}
+
+.link-field input {
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--sb);
+  background: var(--sh);
+  color: var(--hi);
+}
+.link-field input:focus {
+  outline: none;
+  border-color: var(--gd);
+}
+
+.link-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--red);
+}
+
+/* Links neben Abbrechen/Einfuegen. „Entfernen" ist das Gegenteil der
+   beiden anderen und gehoert nicht in ihre Reihe. */
+.link-remove-btn { margin-right: auto; }
+
+/* ═══ Wie ein PDF hereinkommt ═══
+   Zwei grosse Flaechen statt zweier Knoepfe: die Entscheidung hat Folgen,
+   die man erst spaeter merkt, deshalb steht der Preis gleich mit da. */
+
+.pdf-mode-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--sb);
+  background: var(--sc);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+.pdf-mode-opt:hover { border-color: var(--gold); background: var(--sh2); }
+
+.pdf-mode-name {
+  font-family: var(--f-d);
+  font-size: 19px;
+  color: var(--hi);
+}
+
+.pdf-mode-hint {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--md);
+}
+
+/* ═══ Adresse oder Seite? ═══ */
+
+.link-kind {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--sh);
+  border: 1px solid var(--sb);
+  border-radius: 7px;
+}
+
+.link-kind-btn {
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--md);
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.link-kind-btn:hover { color: var(--hi); }
+.link-kind-btn.active { background: var(--sh2); color: var(--gold); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   WOHIN EIN VERWEIS FUEHRT
+
+   Ein Faehnchen ueber dem Verweis. Es sass zuerst unten links wie die
+   Statuszeile eines Browsers – dort gehoert sie zum FENSTER, hier
+   gehoert die Auskunft aber zu einem Wort mitten im Text. Und mit dem
+   Finger ist der untere Rand oft von der eigenen Hand verdeckt.
+
+   Stelle und Groesse setzt ui/links.js; hier steht nur das Aussehen.
+   `pointer-events: none` ist wesentlich: das Faehnchen liegt ueber dem
+   Text und duerfte sonst genau den Verweis abfangen, dessen Ziel es
+   gerade anzeigt – der zweite Tipp mit dem Finger ginge ins Leere.
+   ══════════════════════════════════════════════════════════════════════ */
+.link-peek {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 880;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  max-width: min(52vw, 460px);
+  padding: 6px 12px;
+  border-radius: 7px;
+  background: var(--sc);
+  border: 1px solid var(--sb2);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .45);
+  pointer-events: none;
+}
+
+.link-peek-ziel {
+  font-family: var(--f-ui);
+  font-size: 12px;
+  color: var(--hi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.link-peek-hinweis {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--lo);
+}
+
+/* ══ POSTFACH ═══════════════════════════════════════════════════════════
+   Zwei Fenster: die einzelne Nachricht beim Start, und das Fach mit
+   allem Bisherigen. Verdrahtet in ui/postfach.js. */
+
+.modal-nachricht { max-width: 520px; }
+
+.nachricht-datum {
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--md);
+  margin: -6px 0 14px;
+}
+
+/* pre-wrap, damit Absaetze aus dem Adminformular erhalten bleiben – der
+   Text wird als reiner Text eingesetzt, nicht als HTML (siehe
+   ui/postfach.js), sonst waere das eine Einladung fuer fremdes Markup. */
+.nachricht-text {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.modal-postfach { max-width: 560px; }
+
+.postfach-liste {
+  max-height: 52vh;
+  overflow-y: auto;
+  margin: 4px 0 14px;
+}
+
+.postfach-eintrag {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  align-items: start;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--sb);
+}
+.postfach-eintrag:last-child { border-bottom: none; }
+
+/* Ungelesenes bekommt einen Streifen statt Fettschrift – das bleibt
+   auch dann erkennbar, wenn der Titel selbst schon lang ist. */
+.postfach-eintrag.ungelesen {
+  border-left: 2px solid var(--gold);
+  padding-left: 10px;
+}
+
+.postfach-titel { font-weight: 600; }
+.postfach-datum {
+  grid-column: 1;
+  font-size: 11px;
+  color: var(--md);
+  letter-spacing: .05em;
+}
+.postfach-text {
+  grid-column: 1 / -1;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+
+.postfach-weg {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  background: none;
+  border: none;
+  color: var(--md);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.postfach-weg:hover, .postfach-weg:focus-visible {
+  color: var(--red);
+  background: var(--sh2);
+  outline: none;
+}
+
+.postfach-leer {
+  text-align: center;
+  color: var(--md);
+  padding: 28px 0;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   DER CODE-DIALOG  ―  ui/code.js
+
+   Die Huelle ist `modal modal-nb`, wie beim Formel-Editor: Rand,
+   Innenabstand und Schatten kommen von dort. Hier steht nur, was diesem
+   Fenster eigen ist – die Breite, das Codefeld und die Zeile darunter.
+
+   >>> Warum die Farben aus den Veraenderlichen kommen <<<
+   Zuerst standen hier feste Werte (#1e1e1e, #35354a). Damit sass das
+   Fenster neben dem Rest der Oberflaeche: eigener Grauton, eigener Rand,
+   und beim naechsten Wechsel des Erscheinungsbilds waere es das einzige
+   geblieben, das nicht mitgeht. --sp, --sb2, --hi und --gd sind
+   dieselben, die jedes andere Fenster benutzt.
+   ══════════════════════════════════════════════════════════════════════ */
+.code-modal {
+  max-width: 760px;
+  width: min(760px, 92vw)
+}
+
+/* Ueberschrift und Schliesskreuz in einer Zeile – wie .formula-head */
+.code-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px
+}
+
+.code-head h3 {
+  flex: 1;
+  min-width: 0
+}
+
+.code-head .modal-close-x {
+  margin: -8px -12px 0 0;
+  flex-shrink: 0
+}
+
+/* Das Eingabefeld. Feste Schrittweite, KEIN Umbruch und waagerecht
+   rollbar: umgebrochener Code ist unlesbar, und eine eingerueckte Zeile
+   verliert dabei ihre Stufe. Lieber schieben als knicken. */
+#code-quelle {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 260px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--sp);
+  border: 1px solid var(--sb2);
+  border-radius: 6px;
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 13px;
+  line-height: 19px;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  resize: vertical
+}
+
+#code-quelle:focus {
+  border-color: var(--gd);
+  outline: none
+}
+
+/* Die Zeile mit Sprache und Aussehen */
+.code-leiste {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px
+}
+
+/* .modal-label ist ein Block und stuende sonst allein in seiner Zeile */
+.code-leiste .modal-label {
+  margin: 0;
+  flex-shrink: 0
+}
+
+#code-sprache {
+  background: var(--sp);
+  border: 1px solid var(--sb2);
+  border-radius: 6px;
+  padding: 5px 9px;
+  color: var(--hi);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer
+}
+
+#code-sprache:focus {
+  border-color: var(--gd)
+}
+
+/* Was erkannt wurde. Zurueckhaltend – es ist ein Hinweis, keine Ansage. */
+.code-erkannt {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--md)
+}
+
+/* Hell oder dunkel – ein Schalter, kein Kaestchen (ui/code.js).
+   Der Schalter selbst kommt aus .toggle-switch weiter oben; hier steht
+   nur, wie Beschriftung und Schalter zueinander liegen. */
+.code-hell-zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--md);
+  cursor: pointer;
+  user-select: none
+}
+
+/* Etwas kleiner als in den Einstellungen: er steht hier in einer Zeile
+   mit der Sprachauswahl und wuerde sie sonst auseinanderdruecken. */
+.code-hell-zeile .toggle-switch {
+  width: 36px;
+  height: 20px
+}
+
+.code-hell-zeile .toggle-slider:before {
+  height: 14px;
+  width: 14px
+}
+
+.code-hell-zeile .toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(16px)
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   HILFE
+
+   Aufgeteilt wie die Abschnittsverwaltung: links die Themen, rechts der
+   Text. Zwei Fenster mit derselben Aufgabe sollen auch gleich aussehen –
+   wer das eine bedienen kann, kann das andere.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.hilfe-modal {
+  width: 740px;
+  max-width: 95vw;
+  height: 80vh;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 14px
+}
+
+.hilfe-main {
+  flex: 1;
+  display: flex;
+  min-height: 0
+}
+
+.hilfe-themen {
+  width: 200px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--sb);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb) transparent
+}
+
+.hilfe-thema {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  padding: 8px 12px;
+  color: var(--md);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .12s, color .12s
+}
+
+.hilfe-thema:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.hilfe-thema.aktiv {
+  background: var(--sh2);
+  color: var(--gold)
+}
+
+.hilfe-inhalt {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px 26px 26px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb) transparent
+}
+
+.hilfe-h {
+  font-family: var(--f-d);
+  font-weight: 300;
+  font-style: italic;
+  font-size: 21px;
+  color: var(--hi);
+  margin: 0 0 14px
+}
+
+.hilfe-p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--md);
+  margin: 0 0 12px
+}
+
+/* Der eine Satz, auf den es ankommt. Er steht abgesetzt, weil man ihn
+   im Vorbeilesen mitnehmen können soll – wer nur ihn liest, hat das
+   Wichtigste. */
+.hilfe-merk {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--hi);
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border-left: 2px solid var(--gold);
+  background: rgba(200, 169, 110, .07);
+  border-radius: 0 6px 6px 0
+}
+
+.hilfe-liste {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  color: var(--md);
+  font-size: 14px;
+  line-height: 1.65
+}
+
+.hilfe-liste li {
+  margin-bottom: 5px
+}
+
+/* ── Die Schaubilder ─────────────────────────────────────────────── */
+
+.hilfe-bild {
+  margin: 4px 0 16px;
+  padding: 16px;
+  border: 1px solid var(--sb);
+  border-radius: 8px;
+  background: var(--sp)
+}
+
+.hb-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px
+}
+
+.hb-mark {
+  width: 152px;
+  flex-shrink: 0;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--lo)
+}
+
+.hb-seiten {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap
+}
+
+/* Eine Seite als Kärtchen. Die Nummer steht drauf, das Etikett als
+   farbiger Strich darunter – genau so wie in der Verwaltung. */
+.hb-seite {
+  width: 30px;
+  height: 38px;
+  border: 1px solid var(--sb2);
+  border-bottom: 3px solid var(--sb2);
+  border-radius: 3px;
+  background: var(--sc);
+  color: var(--md);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center
+}
+
+.hb-getaggt {
+  color: var(--hi)
+}
+
+.hb-legende {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 12px 164px
+}
+
+.hb-leg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--md)
+}
+
+.hb-leg-punkt {
+  width: 9px;
+  height: 3px;
+  border-radius: 2px
+}
+
+.hb-unter {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--lo)
+}
+
+/* Papier: drei Stufen nebeneinander, die letzte gewinnt */
+.hb-kette {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap
+}
+
+.hb-stufe {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 13px;
+  border: 1px solid var(--sb2);
+  border-radius: 6px;
+  background: var(--sc)
+}
+
+.hb-stufe-gilt {
+  border-color: var(--gold);
+  background: rgba(200, 169, 110, .09)
+}
+
+.hb-stufe-wo {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--lo)
+}
+
+.hb-stufe-was {
+  font-size: 13px;
+  color: var(--hi)
+}
+
+.hb-pfeil {
+  color: var(--gd);
+  font-size: 14px
+}
+
+/* Die Farben des Sync-Knopfs */
+.hb-farben {
+  display: flex;
+  flex-direction: column;
+  gap: 10px
+}
+
+.hb-farbe {
+  display: flex;
+  align-items: baseline;
+  gap: 10px
+}
+
+.hb-farbe-punkt {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  align-self: center
+}
+
+.hb-farbe-name {
+  width: 74px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--hi)
+}
+
+.hb-farbe-was {
+  font-size: 13px;
+  color: var(--md);
+  line-height: 1.5
+}
+
+/* Wer darf was */
+.hb-rollen {
+  display: flex;
+  flex-direction: column;
+  gap: 1px
+}
+
+.hb-r-zeile {
+  display: flex;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--sb)
+}
+
+.hb-r-zeile:last-child {
+  border-bottom: 0
+}
+
+.hb-r-kopf .hb-r-spalte {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--lo)
+}
+
+.hb-r-was {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--md)
+}
+
+.hb-r-spalte {
+  width: 92px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 14px
+}
+
+.hb-ja {
+  color: var(--sync-ok)
+}
+
+.hb-nein {
+  color: var(--lo)
+}
+
+.hinweis-modal {
+  width: 430px;
+  max-width: 92vw
+}
+
+.hinweis-modal h3 {
+  margin-bottom: 12px
+}
+
+.hinweis-text .hilfe-p:last-child {
+  margin-bottom: 0
+}
+
+/* Das Kreuz in der Frage nach Objekt oder Seite.
+
+   Die Frage hatte lange nur zwei Ausgänge, und beide fügten etwas ein.
+   Beim Ausschneiden aus einer Unterlage reicht ein Fingerdruck, der zu
+   lange geriet, um sie auszulösen – dann will man heraus, ohne dass
+   etwas im Heft landet. Das Kreuz sitzt in der Ecke des Fensters, nicht
+   in der Knopfzeile: dort wäre es ein dritter gleichwertiger Weg, und
+   das ist es nicht. */
+.insert-choice-modal {
+  position: relative;
+  padding-top: 26px
+}
+
+.insert-choice-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  /* Mit dem Finger getroffen werden muss es auch */
+  min-width: 34px;
+  min-height: 34px;
+  line-height: 1
+}
+
+
+/* ══ Handschrift in Text umwandeln – das Fenster mit der Zustimmung ════
+   Viel Text, deshalb scrollt der Inhalt und die Knöpfe bleiben unten stehen:
+   wer einschalten will, muss nicht erst ans Ende suchen, wer nur schliessen
+   will, auch nicht. */
+.hs-modal { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column; }
+.hs-titel { margin: 0 0 12px 0; }
+.hs-scroll { overflow-y: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 8px; }
+.hs-kopf { margin: 10px 0 0; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gd); font-weight: 600; }
+.hs-text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--md); }
+.hs-anleitung { white-space: pre-line; background: var(--sidebar-bg); padding: 10px 12px; border-radius: 6px; }
+.hs-warnung { border-left: 3px solid var(--gold); padding-left: 10px; }
+.hs-liste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; color: var(--md); }
+.hs-feld { width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--sb2); background: var(--sp); color: var(--hi); font-size: 14px; }
+.hs-haken { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--md); cursor: pointer; }
+/* Der Typ MUSS im Selektor stehen: ".modal input:not([type=color])" zieht jedes Eingabefeld auf volle
+   Breite. Ohne ihn wird das Häkchen so breit wie das Fenster und schiebt die Beschriftung an den
+   Rand (dieselbe Falle wie bei .share-link-toggle). */
+.hs-modal .hs-haken input[type="checkbox"] { flex: none; width: 18px; height: 18px; padding: 0; margin: 1px 0 0; accent-color: var(--gold); cursor: pointer; }
+.hs-haken span { flex: 1; min-width: 0; }
+.hs-ergebnis { font-size: 13px; color: var(--lo); }
+.hs-ergebnis.hs-gut { color: #3c9a5f; }
+.hs-ergebnis.hs-schlecht { color: #c0504d; }
+.hs-modal .modal-btns { flex-shrink: 0; }
+.hs-modal .modal-btns button:disabled { opacity: .45; cursor: not-allowed; }
+.hs-links { display: flex; gap: 10px; margin-right: auto; flex-wrap: wrap; }
+/* Ersatz-Zugänge (ui/handschrift.js): je Zugang eine Karte, Nummer 2, 3 … – der Anbieter oben ist die 1 */
+.hs-ersatz-liste { display: flex; flex-direction: column; gap: 8px; }
+.hs-ersatz-liste:empty { display: none; }
+.hs-ersatz { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; border: 1px solid var(--sb2); background: var(--sidebar-bg); }
+.hs-ersatz-kopf { display: flex; align-items: center; gap: 8px; }
+.hs-ersatz-kopf .hs-ersatz-art { flex: 1; min-width: 0; }
+.hs-ersatz-nr { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sp); color: var(--md); font-size: 12px; font-weight: 600; }
+.hs-ersatz-knopf { flex: none; width: 30px; height: 30px; padding: 0; border-radius: 6px; border: 1px solid var(--sb2); background: var(--sp); color: var(--md); cursor: pointer; }
+.hs-ersatz-knopf:hover:not(:disabled) { color: var(--hi); }
+.hs-ersatz-knopf:disabled { opacity: .35; cursor: default; }
+.hs-ersatz-fuss { margin: 0; gap: 10px; align-items: center; }
+/* Auf allen Geräten (ui/irisTresor.js) */
+.it-felder { display: flex; flex-direction: column; gap: 6px; }
+.it-knoepfe { margin: 0; gap: 8px; flex-wrap: wrap; }
+.hs-modal .modal-btns { flex-wrap: wrap; }
+/* Die Leiste des Systems ist hell und stach im dunklen Fenster heraus */
+.hs-scroll::-webkit-scrollbar { width: 6px; }
+.hs-scroll::-webkit-scrollbar-track { background: transparent; }
+.hs-scroll::-webkit-scrollbar-thumb { background: var(--sb); border-radius: 3px; }
+
+/* Erkannter Text einer Seite */
+.hs-text-info { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--lo); margin-bottom: 8px; }
+.hs-text-warnung { color: var(--md); border-left: 3px solid var(--gold); padding-left: 10px; margin-top: 4px; line-height: 1.5; }
+.hs-liste-text { display: flex; flex-direction: column; gap: 6px; }
+.hs-zeile { padding: 8px 10px; border-radius: 6px; background: var(--sp); border: 1px solid var(--sb2); }
+/* Seit die Formeln gesetzt werden, ist der Text keine Quelltextzeile mehr: dieselbe Schrift wie im Heft */
+.hs-zeile-text { font-size: 16px; color: var(--hi); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.hs-formel .katex { font-size: 1.05em; }
+.hs-formel-block { display: block; margin: 4px 0; }
+.hs-zeile-art { font-size: 11px; color: var(--lo); margin-top: 2px; }
+.hs-hinweis { font-size: 12px; margin-top: 4px; color: var(--md); }
+.hs-hinweis.hs-stufe-passt-nicht { color: #c0504d; }
+.hs-hinweis.hs-stufe-unsicher { color: #b9822a; }
+.hs-text-info .hs-stufe-passt-nicht { color: #c0504d; }
+/* Das erkannte Blatt neben der Seite (ui/handschriftBlatt.js).
+   Sobald irgendwo eines steht, wird #pages-wrap zum Raster aus zwei Spalten: die Seiten in der
+   ersten, die Blätter in der zweiten, jedes in der Zeile seiner Seite. */
+.pages-wrap.hs-doppelt { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 14px; row-gap: 14px; align-items: start; }
+.pages-wrap.hs-doppelt > * { grid-column: 1; }
+.pages-wrap.hs-doppelt > .hs-blatt { grid-column: 2; }
+
+/* Schrift und Ränder wie auf der Seite (.j-text in pages.css) */
+.hs-blatt { position: relative; box-sizing: border-box; background: var(--paper); box-shadow: var(--shad); flex-shrink: 0;
+  padding: 64px 32px 48px 72px; color: var(--ptx); font-family: var(--f-ui); font-size: 17px; line-height: 32px; }
+.hs-blatt-kopf { position: absolute; top: 16px; left: 72px; right: 32px; display: flex; gap: 8px; justify-content: flex-end; z-index: 2; }
+.hs-blatt-knopf { font: 12px/1 system-ui, sans-serif; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--sb2); background: var(--sp); color: var(--md); cursor: pointer; }
+.hs-blatt-knopf:hover { color: var(--hi); }
+.hs-blatt-ok { border-color: var(--gold); color: var(--gold); }
+.hs-blatt-text { user-select: text; overflow-wrap: anywhere; }
+.hs-blatt-text .hs-zeile-text { font-size: 17px; line-height: 32px; color: var(--ptx); margin: 0 0 32px; }
+.hs-blatt p.j-title-1 { font-size: 24px; }
+.hs-blatt p.j-title-2 { font-size: 21px; }
+.hs-blatt p.j-title-3 { font-size: 19px; }
+/* Der getippte Text der Seite liegt dort absolut über dem Blatt; hier steht er im Fluss */
+.hs-blatt .j-text.hs-blatt-getippt { position: static; z-index: auto; pointer-events: auto; padding: 0; overflow: visible; touch-action: auto; margin: 0; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word; line-height: 32px; }
+/* Frei stehende Absätze und Tabellen liegen auf der Seite absolut an einer festen Stelle. Aufs Blatt
+   kopiert würden sie dort über dem erkannten Text liegen – hier stehen sie im Fluss, wie alles andere. */
+.hs-blatt .j-text p.j-frei, .hs-blatt .j-text table.j-table[x] { position: static !important; margin: 0 !important; left: auto !important; top: auto !important; box-shadow: none; }
+.hs-blatt .j-text p.j-frei { width: auto !important; }
+/* Was auf der Seite nebeneinander stand, steht hier nebeneinander (die Reihenfolge im Dokument bleibt die des Lesens; order ordnet nur die Anzeige) */
+.hs-blatt-reihe { display: flex; gap: 28px; align-items: flex-start; margin: 0 0 8px; }
+.hs-blatt-spalte { min-width: 0; }
+.hs-blatt-spalte .hs-zeile-text { margin-bottom: 8px; }
+.hs-blatt-spalte .hs-blatt-objekt, .hs-blatt-spalte .hs-blatt-zeichnung { margin-left: 0; margin-right: 0; }
+@media (max-width: 700px) { .hs-blatt-reihe { flex-direction: column; } .hs-blatt-spalte { flex: none !important; } }
+/* Eingekreist oder umrahmt auf der Seite: der Text steht in einem Rahmen */
+.hs-blatt-text .hs-umrahmt { border: 2px solid var(--gold); border-radius: 14px; padding: 2px 14px; margin-bottom: 14px; display: inline-block; max-width: 100%; box-sizing: border-box; }
+.hs-blatt-objekt { position: relative; max-width: 100%; margin: 8px 0 24px; }
+.hs-blatt-objekt .obj-body { position: relative; width: 100%; height: 100%; pointer-events: none; }
+/* Die Handschrift in einer Form (umrahmte Formel) liegt in Seitenmassen über ihr */
+.hs-blatt-objekt .hs-blatt-forminhalt { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hs-blatt-objekt .obj-body.hs-blatt-datei { display: inline-block; width: auto; height: auto; padding: 6px 12px; border: 1px solid var(--sb2); border-radius: 6px; font: 13px/1.4 system-ui, sans-serif; background: rgba(0, 0, 0, .04); }
+#btn-hs-heft.active { color: var(--gold); }
+.hs-blatt-zeichnung { display: block; max-width: 100%; height: auto; margin: 8px 0 24px; }
+.hs-blatt-feld { width: 100%; box-sizing: border-box; min-height: 480px; font: inherit; color: var(--ptx); background: transparent; border: 1px dashed var(--sb2); border-radius: 6px; padding: 8px 10px; resize: vertical; margin-top: 8px; }
+/* Hinweise auf dem Blatt: unterstrichen, anklickbar; ein Klick öffnet die Auswahl */
+.hs-markiert { text-decoration: underline wavy #c8860a; text-decoration-thickness: 1.5px; text-underline-offset: 5px; cursor: pointer; position: relative; }
+.hs-markiert-schlimm { text-decoration-color: #c0504d; }
+.hs-formel.hs-markiert { text-decoration: none; border-bottom: 2px dotted #c8860a; }
+.hs-formel.hs-markiert.hs-markiert-schlimm { border-bottom-color: #c0504d; }
+.hs-markiert-ganz { text-decoration-style: dotted; }
+.hs-pop { position: absolute; top: 100%; left: 0; z-index: 20; width: max-content; max-width: 340px; padding: 10px 12px; margin-top: 4px;
+  background: var(--sp); color: var(--hi); border: 1px solid var(--sb2); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  font: 13px/1.4 system-ui, sans-serif; text-decoration: none; cursor: default; white-space: normal; text-align: left; }
+.hs-pop-hinweis + .hs-pop-hinweis { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--sb2); }
+.hs-pop-text { color: var(--md); margin-bottom: 6px; }
+.hs-pop-kopf { color: var(--lo); font-size: 11px; margin: 6px 0 4px; }
+.hs-pop-knopf { display: block; width: 100%; text-align: left; margin: 0 0 4px; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--sb2); background: transparent; color: var(--hi); font: inherit; cursor: pointer; }
+.hs-pop-knopf:hover { border-color: var(--gold); }
+.hs-pop-leise { color: var(--md); }
+/* flex: none: in der scrollenden Spalte schrumpft ein Element mit eigenem Überlauf sonst auf Höhe 0 */
+.hs-auto-liste { display: flex; flex-direction: column; gap: 6px; flex: none; max-height: 160px; overflow-y: auto; padding-right: 4px; }
+.hs-auto-liste .hs-haken input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Die Abschnittsverwaltung stand schon immer als Raster (ui/sidebar.js, openSecMgr) */
+#ov-sec-mgr[open] {
+  display: grid
+}

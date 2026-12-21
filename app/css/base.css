@@ -1,0 +1,138 @@
+/* Module: Base Styles & Theme Variables */
+
+/* ══ DIE FARBEN VON INKWELLS 2 ══════════════════════════════════════════
+   Palette „Garten“ aus dem Neuentwurf: Salbei, Staubblau, Flieder, Rosé,
+   Sand – entsättigt, damit das Blatt die Hauptsache bleibt und die Leiste
+   ringsum zurücktritt. Hell ist die Grundfassung, dunkel folgt dem System.
+
+   Die alten Kurznamen bleiben, weil über 900 Stellen sie benutzen. Sie
+   bedeuten jetzt eine ROLLE und keinen Farbton mehr:
+     --sh   Grund der App          --hi  Schrift
+     --sp   Leisten                --md  Nebenschrift
+     --sc   Karten und Fenster     --lo  Schwaches, Abgeschaltetes (noch 4,5 : 1 auf --sh und --sc)
+     --sh2  Fläche beim Überfahren --sb / --sb2  Linien, schwach / stark
+     --gold Akzent (heißt nur noch so; ist ein gedämpftes Blau)
+     --gd   gedämpfter Akzent für Ränder, --gb der kräftigere beim Überfahren
+   Text auf einer Akzentfläche nimmt --sh: hell auf dem dunklen Akzent im
+   hellen Thema, dunkel auf dem hellen Akzent im dunklen. */
+:root {
+  --f-ui: 'Jost', 'Segoe UI', system-ui, sans-serif;
+  --f-d: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --f-hand: 'Reenie Beanie', 'Segoe Print', cursive;
+
+  /* Die fünf Gartenfarben – für Hefteinbände, Abschnitte, Personen */
+  --g1: #7fa68c;
+  --g2: #7d9cb8;
+  --g3: #a08fbc;
+  --g4: #c997a5;
+  --g5: #d4b483;
+
+  --sh: #f1f2ee;
+  --sp: #f7f7f4;
+  --sc: #fbfbf8;
+  /* Der Tisch, auf dem die Blätter liegen: eine Spur dunkler als der
+     Grund, damit sich das Papier abhebt, ohne dass ein Rahmen nötig ist */
+  --desk: #e6e8e3;
+  --sh2: #e4e6e1;
+  --sb: #2c344020;
+  --sb2: #2c344038;
+  --gold: #4f6984;
+  --gd: #8ea4ba;
+  --gb: #3f5873;
+  --hi: #2c3440;
+  --md: #575f6a;
+  --lo: #62666d;
+  --red: #b0544a;
+  --accent: var(--gold);
+  --bg: var(--sh);
+  --text: var(--hi);
+  --text-muted: var(--md);
+  --sidebar-bg: var(--sp);
+  --paper: #fbfbf8;
+  --pl: #e2e4de;
+  --pg: #dcdfd8;
+  --pm: rgba(201, 151, 165, .22);
+  --ptx: #2c3440;
+  --shad: 0 18px 40px -24px rgba(30, 37, 48, .45), 0 0 0 1px var(--sb);
+
+  /* Ist meine Arbeit sicher? Grün gesichert, Blau unterwegs, Orange noch
+     nicht auf der Platte, Rot Fehler – aus den Gartenfarben abgedunkelt,
+     damit sie als Schrift auf dem hellen Grund lesbar bleiben. */
+  --sync-ok: #4f7a5a;
+  --sync-ok-bg: rgba(127, 166, 140, .22);
+  --sync-wait: #4d6d92;
+  --sync-wait-bg: rgba(125, 156, 184, .22);
+  --sync-warn: #9a6430;
+  --sync-warn-bg: rgba(212, 180, 131, .28);
+  --sync-bad: #a8524a;
+  --sync-bad-bg: rgba(201, 151, 165, .24);
+  color-scheme: light
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sh: #20252e;
+    --sp: #242a33;
+    --sc: #2b313c;
+    --desk: #1b2028;
+    --sh2: #363d49;
+    --sb: #eceee91f;
+    --sb2: #eceee938;
+    --gold: #94afc8;
+    --gd: #5f7891;
+    --gb: #b3c7da;
+    --hi: #eceee9;
+    --md: #aab0b8;
+    --lo: #949aa3;
+    --red: #e0968c;
+    --shad: 0 18px 40px -20px rgba(0, 0, 0, .7), 0 0 0 1px var(--sb);
+    --sync-ok: #9cc5a6;
+    --sync-wait: #a9bfd6;
+    --sync-warn: #e2b47a;
+    --sync-bad: #e0968c;
+    color-scheme: dark
+  }
+}
+
+:root[data-theme="dark"] {
+  --sh: #20252e;
+  --sp: #242a33;
+  --sc: #2b313c;
+  --desk: #1b2028;
+  --sh2: #363d49;
+  --sb: #eceee91f;
+  --sb2: #eceee938;
+  --gold: #94afc8;
+  --gd: #5f7891;
+  --gb: #b3c7da;
+  --hi: #eceee9;
+  --md: #aab0b8;
+  --lo: #949aa3;
+  --red: #e0968c;
+  --shad: 0 18px 40px -20px rgba(0, 0, 0, .7), 0 0 0 1px var(--sb);
+  --sync-ok: #9cc5a6;
+  --sync-wait: #a9bfd6;
+  --sync-warn: #e2b47a;
+  --sync-bad: #e0968c;
+  color-scheme: dark
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sh);
+  color: var(--hi);
+  /* Die Bedienung spricht Jost; Cormorant steht nur dort, wo etwas groß
+     und ruhig benannt wird (Überschriften, Heftnamen). */
+  font-family: var(--f-ui);
+}

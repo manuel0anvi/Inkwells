@@ -178,6 +178,21 @@ function geraeteArt() {
 }
 
 const GERAET = geraeteArt();
+
+/* Die Web-App für iPad und Mac (app/): ihre Karte nur auf dem Gerät, für das sie ist, und dort vor Windows.
+   Dieselbe Erkennung wie app/web/tor.js. */
+const APPLE_GERAET = (() => {
+  const ua = navigator.userAgent || '';
+  if (/iPad/.test(ua)) return 'ipad';
+  if (/Macintosh/.test(ua)) return navigator.maxTouchPoints > 1 ? 'ipad' : 'mac';
+  return '';
+})();
+if (APPLE_GERAET) {
+  const karte = document.getElementById('geraet-' + APPLE_GERAET);
+  if (karte) { karte.hidden = false; karte.parentElement.prepend(karte); }
+  const satz = document.querySelector('[data-i18n="n_hero_sub"]');
+  if (satz) { satz.dataset.i18n = 'n_hero_sub_apple'; satz.textContent = t('n_hero_sub_apple'); }
+}
 let plattformBestaetigt = false;
 let plattformWeiter = null;
 
@@ -197,7 +212,7 @@ function zeigePlatModal(weiter) {
   document.getElementById('plat-soon').textContent = t('plat_soon');
   // Der Satz über Mac und iPad gehört nur dorthin, wo er etwas verspricht
   document.getElementById('plat-soon').style.display =
-    (art === 'apple' || art === 'mobile') ? '' : 'none';
+    APPLE_GERAET ? '' : 'none';
 
   if (!m.open) m.showModal();
 }

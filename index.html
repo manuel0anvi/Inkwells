@@ -178,13 +178,24 @@
           </div>
           <p class="hinweis-exe" data-i18n="dl_direct_note">Der Installierer ist nicht signiert – Windows meldet sich deshalb einmal.</p>
         </div>
-        <div class="geraet">
-          <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#tablet"/></svg><h3>iPad</h3><span class="leise" data-i18n="r_bald">bald</span></div>
-          <p class="leise" data-i18n="r_ipad_t">Mit dem Apple Pencil, so wie auf Papier.</p>
+        <!-- Die Web-App (app/). Jede Karte zeigt js/seite-start.js nur auf ihrem Gerät, dort vor Windows. -->
+        <div class="geraet geraet-an" id="geraet-ipad" hidden>
+          <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#tablet"/></svg><h3>iPad</h3><span class="leise" data-i18n="r_ipad_ver">ab iPadOS 16.4</span></div>
+          <div class="wege">
+            <a class="weg weg-store" href="app/">
+              <strong data-i18n="r_ipad_btn">Inkwells auf das iPad holen</strong>
+              <span data-i18n="r_ipad_t">Mit dem Apple Pencil, auch ohne Internet. Kommt auf den Home-Bildschirm, ohne App Store.</span>
+            </a>
+          </div>
         </div>
-        <div class="geraet">
-          <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#laptop"/></svg><h3>Mac</h3><span class="leise" data-i18n="r_bald">bald</span></div>
-          <p class="leise" data-i18n="r_mac_t">Dieselben Hefte, auf dem Mac weitergeschrieben.</p>
+        <div class="geraet geraet-an" id="geraet-mac" hidden>
+          <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#laptop"/></svg><h3>Mac</h3><span class="leise" data-i18n="r_mac_ver">Safari, Chrome oder Edge</span></div>
+          <div class="wege">
+            <a class="weg weg-store" href="app/">
+              <strong data-i18n="r_mac_btn">Inkwells auf den Mac holen</strong>
+              <span data-i18n="r_mac_t">Auch ohne Internet. Kommt ins Dock, ohne App Store.</span>
+            </a>
+          </div>
         </div>
 
         <details class="aeltere" id="versions">
@@ -312,7 +323,7 @@
     <h4 id="plat-title">Inkwells ist für Windows gemacht</h4>
     <p id="plat-body">Was du hier lädst, ist ein Installierer für Windows 10 und 11.</p>
     <p id="plat-hint" class="modal-note" data-i18n="plat_hint">Lade die Datei auf einem Windows-Rechner herunter – der Link funktioniert dort genauso.</p>
-    <p id="plat-soon" class="modal-note" data-i18n="plat_soon">Fassungen für Mac und iPad sind in Arbeit und kommen bald.</p>
+    <p id="plat-soon" class="modal-note" data-i18n="plat_soon">Für iPad und Mac gibt es eine eigene Fassung.</p>
     <div class="modal-actions">
       <button id="plat-cancel" class="btn-m" type="button" data-i18n="plat_cancel">Abbrechen</button>
       <button id="plat-confirm" class="btn-m warn" type="button" data-i18n="plat_confirm">Trotzdem herunterladen</button>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inkwells</title>
+<!-- Wird diese Seite zum Home-Bildschirm gelegt, startet dank start_url im Manifest die App (../), nicht die Anleitung -->
+<link rel="manifest" href="../web/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../web/icon-180.png">
+<link rel="icon" type="image/png" href="../web/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inkwells">
+<meta name="theme-color" content="#f1f2ee">
+<link rel="stylesheet" href="../schriften/schriften.css">
+<link rel="stylesheet" href="start.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="../../"><img src="../web/icon-192.png" alt="" width="40" height="40">Inkwells</a>
+  <div class="sprachen" role="group" aria-label="Language">
+    <button type="button" data-sprache="de">DE</button>
+    <button type="button" data-sprache="en">EN</button>
+    <button type="button" data-sprache="it">IT</button>
+  </div>
+</header>
+<main id="inhalt"></main>
+<script src="../web/tor.js" data-anleitung></script>
+<script src="start.js"></script>
+</body>
+</html>

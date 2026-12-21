@@ -1,0 +1,381 @@
+/* ══════════════════════════════════════════════════════════════════════
+   IRIS FRAGEN (ui/irisLeiste.js)
+
+     · die Wahl im „+"-Menü – Einkreisen oder Fragen
+     · die Leiste unten: Eingabe, Ideen, Antwort, „‹ 2 von 5 ›"
+     · die Bühne über den Seiten: die Vorschau jedes Vorschlags und die
+       Karte mit Annehmen/Ablehnen am gewählten
+
+   Farben und Glas kommen aus css/matheKi.css (--mk-*): es ist dieselbe
+   Iris, sie soll an beiden Stellen gleich aussehen.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --il-weg: #d0453f;
+  --il-weg-bg: rgba(208, 69, 63, .16);
+  --il-dazu: #2f8f5b;
+  --il-dazu-bg: rgba(47, 143, 91, .13);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --il-weg: #ff7a73;
+    --il-weg-bg: rgba(255, 122, 115, .2);
+    --il-dazu: #5fc58e;
+    --il-dazu-bg: rgba(95, 197, 142, .16);
+  }
+}
+:root[data-theme="dark"] {
+  --il-weg: #ff7a73;
+  --il-weg-bg: rgba(255, 122, 115, .2);
+  --il-dazu: #5fc58e;
+  --il-dazu-bg: rgba(95, 197, 142, .16);
+}
+
+/* ── Die Wahl ─────────────────────────────────────────────────────── */
+.iris-wahl {
+  position: fixed;
+  z-index: 1460;
+  flex-direction: column;
+  min-width: 250px;
+}
+.iris-wahl-item { align-items: flex-start; }
+.iris-wahl-item .insert-icon svg { width: 17px; height: 17px; }
+.iris-wahl-text { display: flex; flex-direction: column; gap: 1px; text-align: left; }
+.iris-wahl-titel { font-weight: 600; }
+.iris-wahl-hinweis { color: var(--md); font-size: 11.5px; }
+
+/* ── Die Leiste ───────────────────────────────────────────────────── */
+.il-leiste {
+  position: fixed;
+  z-index: 1445;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--hi);
+  font: 400 14px/1.5 var(--f-ui);
+  animation: il-auf .26s cubic-bezier(.2, .9, .3, 1.1);
+}
+.il-leiste[hidden] { display: none; }
+@keyframes il-auf { from { opacity: 0; transform: translate(-50%, 10px); } }
+
+.il-zeile,
+.il-antwort {
+  position: relative;
+  border-radius: 20px;
+  background: var(--mk-glas);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 22px 50px -22px rgba(20, 24, 40, .55), 0 2px 8px -2px rgba(20, 24, 40, .16), 0 0 0 1px var(--sb);
+}
+/* Ein Hauch Regenbogen am Rand – er dreht sich, solange Iris nachdenkt */
+.il-zeile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--mk-winkel), var(--mk-bogen));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: .45;
+  transition: opacity .3s ease;
+}
+.il-leiste.denkt .il-zeile::before { opacity: 1; animation: mk-drehen 2.4s linear infinite; }
+
+.il-zeile {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 8px 8px 8px 14px;
+}
+.il-funke {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-bottom: 7px;
+  color: #8b5cf6;
+}
+.il-funke svg { width: 100%; height: 100%; display: block; }
+.il-feld {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  max-height: 140px;
+  padding: 6px 4px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 20px;
+}
+.il-feld::placeholder { color: var(--md); }
+.il-seite {
+  flex: none;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mk-flaeche);
+  color: var(--md);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.il-senden,
+.il-zu,
+.il-nav-knopf {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md);
+  cursor: pointer;
+}
+.il-senden svg,
+.il-zu svg,
+.il-nav-knopf svg { width: 15px; height: 15px; }
+.il-senden { background: var(--hi); color: var(--sc); }
+.il-senden:hover { filter: brightness(1.15); }
+.il-zu:hover,
+.il-nav-knopf:hover:not(:disabled) { background: var(--mk-flaeche-an); color: var(--hi); }
+.il-nav-knopf:disabled { opacity: .35; cursor: default; }
+.il-senden:focus-visible,
+.il-zu:focus-visible,
+.il-nav-knopf:focus-visible,
+.il-idee:focus-visible,
+.il-alle:focus-visible,
+.il-karte button:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+
+.il-ideen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.il-ideen[hidden] { display: none; }
+.il-idee {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mk-glas);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 0 0 1px var(--sb);
+  color: var(--hi);
+  font: 500 12.5px/1.4 var(--f-ui);
+  cursor: pointer;
+}
+.il-idee:hover { background: var(--mk-flaeche-an); }
+
+/* ── Die Antwort über der Eingabe ─────────────────────────────────── */
+.il-antwort {
+  padding: 12px 14px;
+  max-height: 34vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.il-antwort[hidden] { display: none; }
+.il-antwort-text { overflow-y: auto; min-height: 0; }
+.il-antwort.denkt .il-antwort-text { color: var(--md); }
+.il-antwort.fehler .il-antwort-text { color: var(--mk-schlecht); }
+.il-antwort-inhalt > * + * { margin-top: 6px; }
+.il-fertig { margin: 0; color: var(--mk-gut); font-weight: 500; }
+.il-hinweis { margin: 0; color: var(--md); font-size: 12.5px; }
+
+.il-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--sb);
+}
+.il-nav[hidden] { display: none; }
+.il-zaehler { min-width: 64px; text-align: center; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--md); }
+.il-luecke { flex: 1; }
+.il-alle {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  font: 500 12.5px/1.3 var(--f-ui);
+  cursor: pointer;
+}
+.il-alle-ab { background: transparent; color: var(--md); }
+.il-alle-ab:hover { background: var(--mk-flaeche-an); color: var(--hi); }
+.il-alle-an { background: var(--mk-gut); color: #fff; }
+.il-alle-an:hover { filter: brightness(1.08); }
+
+/* ── Die Bühne über den Seiten ────────────────────────────────────── */
+.il-buehne {
+  position: fixed;
+  z-index: 1440;
+  overflow: hidden;
+  pointer-events: none;
+}
+.il-buehne[hidden] { display: none; }
+.il-marken { position: absolute; left: 0; top: 0; overflow: visible; }
+
+/* Die Seite, um die es geht */
+.j-page.il-ziel { box-shadow: var(--shad), 0 0 0 2px color-mix(in srgb, #8b5cf6 45%, transparent); }
+
+/* ── Die Welle, solange Iris die Seite liest (ui/irisLeiste.js, zeigeWelle) ──
+   Zwei Ebenen ohne gemeinsame Hülle (warum: dort).
+   Ein weiches, welliges Band läuft von unten nach oben über das Blatt.
+   „tinte" färbt die Schrift: lighten lässt helles Papier hell und gibt
+   dunkler Schrift die Farbe des Bands (auf dunklem Papier darken).
+   „hauch" legt einen Schimmer aufs Papier – sonst sähe man auf einer leeren
+   Seite nichts. Die Fläche ist doppelt so hoch wie die Seite, das Band
+   steht in jeder Hälfte einmal; sie wandert genau eine Seitenhöhe: nahtlos.
+   Über Leinwand (1100) und Text, unter dem Seitenkopf (1300). */
+.il-welle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 200%;
+  z-index: 1250;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s ease;
+  --il-welle-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='w' x='-0.2' y='-0.6' width='1.4' height='2.2'%3E%3CfeGaussianBlur stdDeviation='4.5'/%3E%3C/filter%3E%3Cpath filter='url(%23w)' fill='white' d='M-10 41 C 12 33 30 47 52 40 S 88 33 110 40 V 60 C 88 67 70 53 48 60 S 12 67 -10 59 Z'/%3E%3C/svg%3E");
+  background: linear-gradient(100deg, var(--mk-bogen));
+  mask: var(--il-welle-band) 0 0 / 100% 50% repeat-y;
+  animation: il-welle 2.8s cubic-bezier(.45, .05, .55, .95) infinite;
+  will-change: transform;
+}
+.il-welle-tinte.an { opacity: 1; }
+.il-welle-tinte { mix-blend-mode: lighten; }
+.il-welle-tinte.dunkel { mix-blend-mode: darken; }
+.il-welle-hauch.an { opacity: .12; }
+.il-welle-hauch.dunkel.an { opacity: .08; }
+@keyframes il-welle { to { transform: translateY(-50%); } }
+
+/* Was wegfällt: rot hinterlegt und durchgestrichen */
+.il-alt {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 3px;
+  background: var(--il-weg-bg);
+  background-image: linear-gradient(transparent calc(50% - 1px), var(--il-weg) calc(50% - 1px), var(--il-weg) calc(50% + 1px), transparent calc(50% + 1px));
+  opacity: .6;
+}
+.il-alt.fokus { opacity: 1; box-shadow: 0 0 0 1.5px var(--il-weg); }
+
+/* Was dazukommt: als Geist an seiner Stelle, mit schimmerndem Rand */
+.il-geist {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  box-sizing: border-box;
+  padding: .15em .3em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--il-dazu-bg) 70%, transparent);
+  line-height: 1.5;
+  opacity: .72;
+}
+.il-geist::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--mk-winkel), var(--mk-bogen));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: .7;
+}
+.il-geist.fokus { opacity: 1; }
+.il-geist.fokus::before { opacity: 1; animation: mk-drehen 3s linear infinite; }
+/* Handschrift, die ersetzt würde: das Papier deckt sie fast zu, der Text liegt darauf */
+.il-geist-handschrift { background: color-mix(in srgb, var(--il-papier, #fff) 94%, transparent); }
+.il-geist-text p { margin: 0; }
+.il-geist-text ul,
+.il-geist-text ol { margin: 0; padding-left: 1.4em; }
+/* Die Schriftfarbe kommt aus dem Textfeld der Seite (ui/irisLeiste.js): der Geist steht auf dem Papier, nicht im Glas */
+.il-geist .mk-formel { color: inherit; }
+
+.il-ziel-flaeche {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.il-ziel-flaeche.fokus { box-shadow: 0 0 0 1.5px color-mix(in srgb, #8b5cf6 55%, transparent); }
+.il-marke {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 6 5;
+  opacity: .6;
+}
+.il-marke.fokus { opacity: 1; animation: il-ameisen 1s linear infinite; }
+@keyframes il-ameisen { to { stroke-dashoffset: -22; } }
+
+/* ── Die Karte am gewählten Vorschlag ─────────────────────────────── */
+.il-karte {
+  position: absolute;
+  width: max-content;
+  max-width: min(340px, calc(100% - 16px));
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+  border-radius: 14px;
+  background: var(--mk-glas);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: 0 18px 40px -18px rgba(20, 24, 40, .55), 0 0 0 1px var(--sb);
+  color: var(--hi);
+  font: 400 13px/1.45 var(--f-ui);
+  animation: il-karte-auf .2s cubic-bezier(.2, .9, .3, 1.15);
+}
+@keyframes il-karte-auf { from { opacity: 0; transform: translateY(4px) scale(.97); } }
+.il-karte-kopf { display: flex; align-items: center; gap: 6px; }
+.il-karte-kopf .il-funke { width: 14px; height: 14px; margin: 0; }
+.il-karte-art { font-weight: 600; font-size: 12px; }
+.il-diff { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.il-diff-alt { color: var(--il-weg); background: var(--il-weg-bg); border-radius: 3px; padding: 0 3px; }
+.il-diff-neu { color: var(--il-dazu); background: var(--il-dazu-bg); border-radius: 3px; padding: 0 3px; text-decoration: none; }
+.il-diff-pfeil { color: var(--md); }
+.il-karte-grund { color: var(--md); font-size: 12px; }
+.il-karte-knoepfe { display: flex; justify-content: flex-end; gap: 6px; }
+.il-karte-ab,
+.il-karte-an {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  font: 500 12.5px/1.3 var(--f-ui);
+  cursor: pointer;
+}
+.il-karte-ab { background: transparent; color: var(--md); }
+.il-karte-ab:hover { background: var(--mk-flaeche-an); color: var(--hi); }
+.il-karte-an { background: var(--mk-gut); color: #fff; }
+.il-karte-an:hover { filter: brightness(1.08); }
+.il-ja { display: inline-flex; width: 13px; height: 13px; }
+.il-ja svg { width: 100%; height: 100%; }
+
+@media (max-width: 560px) {
+  .il-seite { display: none; }
+  .il-nav { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .il-leiste,
+  .il-karte { animation: none; }
+  .il-welle,
+  .il-geist.fokus::before,
+  .il-marke.fokus,
+  .il-leiste.denkt .il-zeile::before { animation: none; }
+}

@@ -1,0 +1,4539 @@
+/* Module: Inkwells 2 – das Aussehen aus dem Neuentwurf
+
+   Steht als LETZTE Datei in index.html und darf deshalb Regeln aus den
+   anderen Dateien überschreiben. Warum eine eigene Datei: pages.css wird
+   per `npm run sync-share` auch für die Website-Ansicht abgeglichen, und
+   die gehört Fassung 1. Was hier steht, betrifft nur die App von Inkwells 2. */
+
+/* ══ DIE ÜBERSICHT: EIN REGAL ═══════════════════════════════════════════
+   Die Hefte stehen als Einbände da, nicht als Karten mit farbigem Rand.
+   Die Farbe des Hefts wird zur Fläche – aber mit dem Papier gemischt, denn
+   die Farben bestehender Hefte sind oft kräftig (#c04040 …) und würden das
+   Regal laut machen. So bleibt jeder Farbton erkennbar und wird ruhig. */
+.home-wrap {
+  padding: 40px clamp(24px, 6vw, 104px) 56px
+}
+
+.home-heading {
+  font-family: var(--f-d);
+  font-size: 46px;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -.01em;
+  line-height: 1.05;
+  margin-bottom: 28px
+}
+
+/* Die Reiter sind leise Wörter in der Schrift der Überschrift, keine
+   Großbuchstaben-Leiste mehr */
+.home-tabs {
+  gap: 4px 26px;
+  border-bottom: 0;
+  margin-bottom: 20px
+}
+
+.home-tab {
+  font-family: var(--f-d);
+  font-size: 26px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--md);
+  border-bottom: 1px solid transparent;
+  padding: 4px 0;
+  min-height: 44px
+}
+
+.home-tab:hover {
+  color: var(--hi)
+}
+
+.home-tab.active {
+  color: var(--hi);
+  border-bottom-color: currentColor
+}
+
+.home-tab-count {
+  color: var(--sh);
+  font-family: var(--f-ui);
+  font-size: 12px;
+  line-height: 18px;
+  min-width: 20px;
+  border-radius: 9px
+}
+
+.shared-hint {
+  font-family: var(--f-ui);
+  font-size: 14px
+}
+
+.nb-grid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 30px 26px
+}
+
+/* Links „Zuletzt geöffnet“, rechts das Regal (ui/homeGrid.js) */
+.home-main {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start
+}
+
+.home-main.home-main-leer {
+  grid-template-columns: minmax(0, 1fr)
+}
+
+.home-main.home-main-leer .home-continue {
+  display: none
+}
+
+.home-continue {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px
+}
+
+.home-continue-label,
+.home-continue-when {
+  font-size: 15px;
+  color: var(--md)
+}
+
+.home-continue-cover {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 14% 9% 10% 17%;
+  text-align: left;
+  cursor: pointer;
+  border: 0;
+  border-radius: 2px 10px 10px 2px;
+  background: color-mix(in oklab, var(--nb-color, var(--g2)) 58%, var(--paper));
+  box-shadow: inset 10px 0 0 var(--nb-color, var(--g2)), 0 0 0 1px var(--sb), 0 18px 32px -20px rgba(20, 25, 35, .75);
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1)
+}
+
+.home-continue-cover:hover {
+  transform: translateY(-4px)
+}
+
+.home-continue-name {
+  font-family: var(--f-d);
+  font-size: clamp(32px, 3vw, 46px);
+  line-height: 1.05;
+  color: #1e2530;
+  word-break: break-word
+}
+
+.home-continue-meta {
+  margin-top: auto;
+  font-size: 14px;
+  color: rgba(30, 37, 48, .72)
+}
+
+@media (max-width: 760px) {
+  .home-main {
+    grid-template-columns: minmax(0, 1fr)
+  }
+
+  .home-continue-cover {
+    max-width: 220px
+  }
+}
+
+.nb-card {
+  overflow: visible;
+  border-radius: 2px 8px 8px 2px;
+  aspect-ratio: 3 / 4;
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1), opacity .15s
+}
+
+.nb-card:hover {
+  transform: translateY(-4px);
+  box-shadow: none
+}
+
+.nb-card-body {
+  height: 100%;
+  min-height: 0;
+  padding: 14% 9% 10% 18%;
+  background: color-mix(in oklab, var(--nb-color, var(--g2)) 58%, var(--paper));
+  border: 0;
+  border-radius: 2px 8px 8px 2px;
+  box-shadow: 0 0 0 1px var(--sb), 0 14px 26px -18px rgba(20, 25, 35, .7);
+  transition: box-shadow .4s cubic-bezier(.2, .7, .2, 1)
+}
+
+.nb-card:hover .nb-card-body {
+  box-shadow: 0 0 0 1px var(--sb), 0 24px 34px -20px rgba(20, 25, 35, .7)
+}
+
+.nb-card.active .nb-card-body {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--gold)
+}
+
+/* Der Rücken: die volle Heftfarbe als schmaler Streifen links */
+.nb-card-spine {
+  width: 9px;
+  z-index: 1;
+  border-radius: 2px 0 0 2px;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .12)
+}
+
+/* Auf dem Einband steht immer dunkle Schrift, auch im dunklen Thema:
+   der Einband ist ein Gegenstand und bleibt hell */
+.nb-card-name {
+  font-family: var(--f-d);
+  font-size: 22px;
+  font-style: normal;
+  line-height: 1.1;
+  color: #1e2530;
+  /* Lange Namen umbrechen, ohne Wörter zu zerreißen; nur was gar nicht
+     passt, wird geteilt */
+  word-break: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto
+}
+
+.nb-card-meta,
+.nb-card-share {
+  font-family: var(--f-ui);
+  font-size: 13px;
+  color: rgba(30, 37, 48, .72)
+}
+
+/* Das Papiermuster als Streifen auf dem Einband war Unruhe ohne Nutzen */
+.nb-card-bg {
+  display: none
+}
+
+/* Unten rechts neben der Seitenzahl, damit der Name die ganze Breite hat */
+.nb-card-edit-btn {
+  top: auto;
+  bottom: 8px;
+  right: 8px;
+  width: 30px;
+  height: 26px;
+  background: rgba(251, 251, 248, .7);
+  border-color: transparent;
+  color: #1e2530
+}
+
+.nb-add-card,
+.nb-fehlt-karte {
+  aspect-ratio: 3 / 4;
+  min-height: 0;
+  border-radius: 2px 8px 8px 2px;
+  border-width: 1.5px
+}
+
+/* Das erste Heft: ein Heft, das es noch nicht gibt – nur sein Umriss, der
+   Rücken angedeutet, in der Mitte ein „+“. Der graue Block davor kam vom
+   Hintergrund, den <button> von Haus aus hat. */
+.nb-add-card {
+  position: relative;
+  gap: 16px;
+  padding: 0 8% 0 calc(8% + 9px);
+  background: color-mix(in oklab, var(--g1) 5%, transparent);
+  border: 1.5px dashed color-mix(in oklab, var(--g1) 55%, var(--sb2));
+  color: var(--hi);
+  font: inherit;
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1), background .2s, border-color .2s
+}
+
+.nb-add-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  border-radius: 1px 0 0 1px;
+  background: color-mix(in oklab, var(--g1) 22%, transparent)
+}
+
+.nb-add-card::before {
+  content: '+';
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--f1);
+  color: var(--g1);
+  font-family: var(--f-ui);
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
+  transition: background .2s, color .2s, transform .4s cubic-bezier(.2, .7, .2, 1)
+}
+
+.nb-add-card:hover,
+.nb-add-card:focus-visible {
+  transform: translateY(-4px);
+  background: color-mix(in oklab, var(--g1) 10%, transparent);
+  border-style: solid;
+  border-color: var(--g1);
+  color: var(--hi);
+  outline: none
+}
+
+.nb-add-card:hover::before,
+.nb-add-card:focus-visible::before {
+  background: var(--g1);
+  color: var(--paper);
+  transform: scale(1.06)
+}
+
+.nb-add-card span {
+  font-family: var(--f-d);
+  font-style: normal;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance
+}
+
+.nb-fehlt-name {
+  font-family: var(--f-d);
+  font-size: 22px;
+  font-weight: 400
+}
+
+/* Steht seit Inkwells 2 über dem Regal (index.html) */
+.home-footer {
+  border-top: 0;
+  padding-top: 0;
+  margin: -14px 0 28px;
+  flex-wrap: wrap
+}
+
+.sm-action {
+  font-family: var(--f-ui);
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--hi);
+  min-height: 42px;
+  padding: 0 16px
+}
+
+.sm-action:hover {
+  background: var(--sh2)
+}
+
+/* ══ TITELLEISTE ═════════════════════════════════════════════════════════
+   Der Name des Hefts in ruhiger Serifenschrift statt gesperrter
+   Großbuchstaben; das Zeichen links in Sand wie im Entwurf. */
+.tbar-c {
+  font-family: var(--f-d);
+  font-size: 18px;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hi)
+}
+
+/* Der Name steht links hinter dem Navigationsknopf (index.html), nicht
+   mehr in der Mitte. Er nimmt nur so viel Platz, wie er braucht; ein sehr
+   langer Name endet mit „…“, statt die Knöpfe rechts wegzuschieben. Die
+   Gruppe ist no-drag, der Name selbst bleibt aber Griff fürs Fenster. */
+.tbar-heft-l .tbar-c {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  text-align: left;
+  max-width: min(440px, 34vw);
+  margin-left: 10px;
+  -webkit-app-region: drag
+}
+
+.app-logo {
+  color: var(--g5)
+}
+
+.home-btn {
+  font-family: var(--f-ui)
+}
+
+/* Der Anfangsbuchstabe im Profilknopf. index.html färbt ihn inline mit
+   --gold auf --accent – seit beide dieselbe Farbe sind, wäre er unsichtbar.
+   Gegen den Inline-Stil hilft nur !important. */
+#profile-icon-avatar {
+  color: var(--sh) !important;
+  font-family: var(--f-ui);
+  font-weight: 500 !important
+}
+
+/* ══ WERKZEUGLEISTE ══════════════════════════════════════════════════════
+   Jost statt Crimson; das gewählte Werkzeug liegt auf einer zarten Fläche
+   in der Akzentfarbe statt in einem Rahmen. Die Breiten misst ui/toolbar.js
+   selbst nach, die Enge-Stufen greifen also weiter. */
+.tb-mode,
+.tb-opt {
+  font-family: var(--f-ui);
+  border-radius: 8px
+}
+
+.tb-mode {
+  font-size: 13px
+}
+
+.tb-mode.active,
+.tb-opt.active {
+  background: color-mix(in srgb, var(--gold) 14%, var(--sp));
+  border-color: transparent;
+  color: var(--gold)
+}
+
+.tb-opt.export {
+  font-family: var(--f-ui);
+  font-size: 12px
+}
+
+.tb-zoom-val {
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums
+}
+
+/* ══ DAS DOCK ════════════════════════════════════════════════════════════
+   Die Leiste liegt nicht mehr als Streifen über dem Blatt, sondern
+   schwebt unten in der Mitte darauf – wie ein Federmäppchen neben dem
+   Heft. Oben bleibt so die ganze Höhe dem Blatt. Inhalt und Enge-Stufen
+   sind dieselben (ui/toolbar.js misst die Breite selbst nach); die Menüs
+   gehen nach oben auf (stelleMenueAnKnopf). */
+#toolbar.toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--sc) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 40px -24px rgba(20, 25, 35, .6), 0 0 0 1px var(--sb);
+  z-index: 40;
+  transition: opacity .3s
+}
+
+/* ══ DIE SEITENLEISTE ALS SCHUBLADE ══════════════════════════════════════
+   Offen sieht sie aus wie eine schwebende Karte neben dem Blatt, wie im
+   Entwurf. Sie bleibt dabei aber im Fluss der Zeile und nimmt ihren Platz
+   ein wie bisher: als echte Überlagerung (position: absolute) verlor das
+   Seitenfenster mit den Unterlagen beim Wiederöffnen seine Rollstelle
+   (Rundgang, „Dieselbe Datei kommt ohne Neuladen zurueck“). Auf- und
+   zugemacht wird sie unverändert (app.js, setSidePanel). */
+.side-panel {
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sc);
+  transition: margin .2s ease, box-shadow .2s ease
+}
+
+.side-panel.open {
+  margin: 12px 0 12px 12px;
+  border-right: 0;
+  box-shadow: 0 18px 40px -24px rgba(20, 25, 35, .6), 0 0 0 1px var(--sb)
+}
+.side-head {
+  border-bottom-color: transparent
+}
+
+/* In der Schublade: Abschnitte in Cormorant, Seiten in Jost, nichts kursiv
+   und keine gesperrten Großbuchstaben mehr */
+.side-label {
+  font-family: var(--f-d);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hi)
+}
+
+.side-add-sec,
+.side-mgr-btn {
+  font-family: var(--f-ui)
+}
+
+.sec-name {
+  font-family: var(--f-d);
+  font-size: 18px;
+  font-style: normal
+}
+
+.nav-item,
+.nav-item[data-level="h1"],
+.cur-pg-title,
+.nav-empty {
+  font-family: var(--f-ui);
+  font-style: normal
+}
+
+.nav-item[data-level="h1"] {
+  font-size: 14px
+}
+
+.sec-pg-count,
+.nav-pg-badge,
+.cur-pg-label {
+  font-family: var(--f-ui);
+  font-variant-numeric: tabular-nums
+}
+
+/* Unten so viel Luft, dass das letzte Blatt nicht unter dem Dock endet */
+.pg-scroll {
+  padding-bottom: 120px
+}
+
+/* >>> Gemeldet: „um den abgerundeten Körper noch ein rechteckiger Rahmen“ <<<
+   Navigation und Unterlagen sind Karten mit Abstand ringsum. In diesem
+   Abstand lag aber der Grund der Seite, und der ist heller als --desk um
+   das Blatt – so stand jede Karte in einem eigenen Rechteck. Jetzt trägt
+   der ganze Bereich unter der Titelleiste dieselbe Fläche wie das Blatt. */
+body.im-heft .journal-layout {
+  background: var(--desk)
+}
+
+/* Zugeklappt sind Kommentare und Chat null breit, ihr Rand links aber
+   blieb stehen – als Strich über die ganze Höhe neben den Unterlagen.
+   Ganz weg, nicht nur durchsichtig: durch einen durchsichtigen Rand
+   schiene der Grund der Leiste. */
+.comment-panel:not(.open),
+.chat-panel:not(.open) {
+  border-left-width: 0
+}
+
+/* ══ DIALOGE ═════════════════════════════════════════════════════════════
+   Titel ruhig in Cormorant, nicht kursiv; Feldnamen als leise Wörter statt
+   gesperrter Großbuchstaben. Die Schriften selbst kommen schon aus
+   --f-ui / --f-d (die Stildateien der App benutzen nur noch diese). */
+.modal h3,
+.sec-mgr-head h3,
+.quitting-title,
+.hilfe-h {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: 0
+}
+
+.modal-label,
+.pt-target label,
+.settings-label,
+.sc-group-title,
+.share-section-label,
+.sync-section-label,
+.conflict-side-title,
+.link-field > span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--md)
+}
+
+.sec-mgr-hint,
+.mgr-side-name,
+.mgr-pg-sec,
+.mgr-sec-empty,
+.ctx-item-new,
+.hb-unter {
+  font-style: normal
+}
+
+.modal-btns button,
+.modal input:not([type=color]) {
+  border-radius: 8px
+}
+
+/* „Ordner wählen“, „Einrichten …“: standen auf dem gedämpften Akzent und
+   sahen damit abgeschaltet aus. Jetzt ein ruhiger Umrissknopf. */
+.settings-btn {
+  background: transparent;
+  color: var(--hi);
+  box-shadow: inset 0 0 0 1px var(--sb2);
+  border-radius: 8px
+}
+
+.settings-btn:hover {
+  background: var(--sh2);
+  box-shadow: inset 0 0 0 1px var(--sb2);
+  transform: none
+}
+
+
+
+/* ══ KOMMENTARE, CHAT, SEITENKOPF ════════════════════════════════════════
+   Ihre Regeln stehen in pages.css (abgeglichen mit der Website), deshalb
+   hier nur die Schrift der Bedienteile. Der Heftinhalt selbst (.j-text,
+   Formeln, Code) behält seine Schriften. */
+.j-page-date,
+.comment-tab-count,
+.count-row-val,
+.chat-face,
+.chat-time,
+.chat-compose textarea,
+.letzte-leer span {
+  font-family: var(--f-ui);
+  font-variant-numeric: tabular-nums
+}
+
+/* ══ DER NEUE AUFBAU IM HEFT ═════════════════════════════════════════════
+   Oben (Titelleiste): zurück zu den Heften, „Seiten“, der Name, rechts
+   Unterlagen, Export und „Teilen“. Unten: links Vor/Zurück, in der Mitte
+   das Dock mit den Werkzeugen, rechts der Zoom. Die Knöpfe sind dieselben
+   wie früher in der einen Leiste – nur ihr Platz ist neu (index.html). */
+body:not(.im-heft) .tbar-heft {
+  display: none
+}
+
+.tbar-heft {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  -webkit-app-region: no-drag
+}
+
+.tbar-heft-l {
+  margin-left: 4px
+}
+
+.tbar-heft-r {
+  margin-right: 6px
+}
+
+.tbar-heft .tb-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--md)
+}
+
+.tbar-heft .tb-opt:hover {
+  color: var(--hi)
+}
+
+/* Teilen ist die eine Handlung, die man oben sucht – deshalb gefüllt */
+#btn-doc-share {
+  background: var(--gold);
+  color: var(--sh);
+  font-weight: 500;
+  padding: 0 14px;
+  margin-left: 6px
+}
+
+#btn-doc-share:hover {
+  background: var(--gb);
+  color: var(--sh)
+}
+
+/* Vor/Zurück und Zoom: kleine schwebende Gruppen in den unteren Ecken */
+.ed-schwebe {
+  position: absolute;
+  bottom: 34px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sc) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 40px -24px rgba(20, 25, 35, .6), 0 0 0 1px var(--sb);
+  transition: opacity .3s
+}
+
+.ed-schritte {
+  left: 16px
+}
+
+.ed-zoom {
+  right: 28px
+}
+
+.ed-schwebe .tb-grp {
+  display: flex;
+  align-items: center;
+  gap: 2px
+}
+
+.ed-schwebe .tb-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px
+}
+
+/* Das Dock lässt links und rechts Platz für die beiden Gruppen; reicht es
+   nicht, greifen seine Enge-Stufen (ui/toolbar.js) */
+#toolbar.toolbar {
+  max-width: calc(100% - 300px)
+}
+
+/* Schmale Fenster und Tablets hochkant: Vor/Zurück und Zoom rücken über
+   das Dock, damit das Dock die ganze Breite bekommt. Sonst klappte schon
+   bei 800 px das ganze Textformat hinter einen Knopf, und der Listenknopf
+   war für den Finger nicht mehr direkt zu erreichen (test:touch). */
+@media (max-width: 1100px) {
+  #toolbar.toolbar {
+    max-width: calc(100% - 24px)
+  }
+
+  .ed-schwebe {
+    bottom: 98px
+  }
+}
+
+/* Die Titelleiste streckt ihre Knöpfe auf volle Höhe – die des Hefts
+   sollen als kleine Knöpfe in der Mitte sitzen */
+.tbar-heft .tb-opt,
+#btn-doc-share {
+  height: 28px;
+  max-height: 28px;
+  align-self: center;
+  border-radius: 8px
+}
+
+/* ══ ÜBERSICHT: KOPFZEILE ════════════════════════════════════════════════
+   Überschrift links, Suche rechts in einer Zeile; darunter links das
+   zuletzt geöffnete Heft, rechts Reiter und Aktionen über dem Regal. */
+.home-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: clamp(24px, 5vh, 48px)
+}
+
+.home-kopf .home-heading {
+  margin: 0
+}
+
+.home-shelf-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 22px
+}
+
+.home-shelf-kopf .home-tabs,
+.home-shelf-kopf .home-footer {
+  margin: 0
+}
+
+.home-shelf-kopf .home-footer {
+  gap: 8px
+}
+
+
+
+/* ══ EINSTELLUNGEN ═══════════════════════════════════════════════════════
+   Zwei Spalten wie in den Einstellungen eines Betriebssystems: links die
+   Bereiche, rechts jede Einstellung als Zeile – was sie tut links, das
+   Bedienelement rechts. Es sind dieselben Elemente wie vorher (Kennungen
+   und Handgriffe unverändert, ui/settings…); nur die Anordnung ist neu.
+   Die Bereiche rollen in sich, Kopf und „Fertig“ bleiben stehen. */
+.settings-modal {
+  width: min(860px, 94vw);
+  max-width: 94vw;
+  height: min(660px, calc(100vh - 72px));
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  overflow: hidden
+}
+
+.settings-modal .modal-head {
+  grid-column: 1 / -1
+}
+
+.settings-tabs {
+  grid-column: 1;
+  grid-row: 2 / span 3;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 12px;
+  border-bottom: 0;
+  border-right: 1px solid var(--sb);
+  background: var(--sp)
+}
+
+.settings-tab {
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  min-height: 40px
+}
+
+.settings-tab:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.settings-tab.active {
+  background: color-mix(in srgb, var(--gold) 14%, var(--sp));
+  color: var(--gold)
+}
+
+.settings-modal .settings-body {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  padding: 6px 28px 12px;
+  gap: 0
+}
+
+/* Jede Einstellung eine Zeile: Name und Erklärung links, Bedienung rechts */
+.settings-modal .settings-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 28px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--sb)
+}
+
+.settings-modal .settings-group:last-child {
+  border-bottom: 0
+}
+
+.settings-modal .settings-label {
+  grid-column: 1;
+  font-size: 15px;
+  color: var(--hi)
+}
+
+.settings-modal .settings-hint {
+  grid-column: 1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--md)
+}
+
+.settings-modal .settings-group > .settings-row,
+.settings-modal .settings-group > select {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end
+}
+
+.settings-modal .settings-select {
+  flex: none;
+  min-width: 220px;
+  border-radius: 8px;
+  padding: 9px 12px
+}
+
+/* Der Speicherort braucht die Breite für den Pfad: dort steht die
+   Bedienung unter dem Namen über die ganze Zeile */
+.settings-modal .settings-group:has(#save-location-display) > .settings-row {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-self: stretch
+}
+
+#save-location-display {
+  flex: 1;
+  min-width: 0;
+  border-radius: 8px
+}
+
+/* Die Chat-Meldung stand in einem grauen Kasten (Inline-Stil); als Zeile
+   braucht sie keinen eigenen Grund */
+.settings-modal .settings-group > .settings-row[style] {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-self: stretch;
+  background: transparent !important;
+  padding: 0 !important
+}
+
+.settings-modal .modal-btns {
+  grid-column: 2;
+  grid-row: 3;
+  margin: 0;
+  padding: 14px 28px;
+  border-top: 1px solid var(--sb)
+}
+
+.settings-modal .settings-version {
+  grid-column: 2;
+  grid-row: 4;
+  font-size: 12px;
+  letter-spacing: 0
+}
+
+@media (max-width: 720px) {
+  .settings-modal {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto
+  }
+
+  .settings-tabs {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--sb)
+  }
+
+  .settings-modal .settings-body {
+    grid-column: 1;
+    grid-row: 3
+  }
+
+  .settings-modal .modal-btns,
+  .settings-modal .settings-version {
+    grid-column: 1
+  }
+
+  .settings-modal .modal-btns {
+    grid-row: 4
+  }
+
+  .settings-modal .settings-version {
+    grid-row: 5
+  }
+}
+/* ══ KEINE SICHTBARE TITELLEISTE ═════════════════════════════════════════
+   Die Leiste bleibt als Griff zum Ziehen des Fensters und für die
+   Fensterknöpfe (die App hat keinen Windows-Rahmen), aber sie hat keinen
+   eigenen Grund und keine Linie mehr: sie geht in die Fläche darunter über.
+   In der Übersicht ist das der Grund, im Heft der Tisch unter den Blättern.
+   Der Name „Inkwells“ in der Mitte entfällt in der Übersicht – dort steht
+   die Überschrift schon groß. */
+.titlebar {
+  background: var(--sh);
+  border-bottom: 0
+}
+
+body.im-heft .titlebar {
+  background: var(--desk)
+}
+
+/* Die Bereiche der Einstellungen tragen ein Zeichen vor dem Namen */
+.settings-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+.settings-tab svg {
+  flex: none;
+  opacity: .8
+}
+
+/* Die Titelleiste ist 44 statt 36 px hoch. Auf Geräten mit Touch sind die
+   Knöpfe mindestens 36 px hoch (css/responsive.css) – bei 36 px Leiste
+   füllten sie sie bis an den Rand. Die Ansichten rechnen dieselbe Höhe ab,
+   sonst fehlte unten so viel vom Blatt (layout.css, modals.css). */
+:root {
+  --tbar-hoehe: 44px
+}
+
+.titlebar {
+  height: var(--tbar-hoehe)
+}
+
+.view {
+  height: calc(var(--app-h, 100vh) - var(--tbar-hoehe))
+}
+
+body.hat-konflikt .view {
+  height: calc(var(--app-h, 100vh) - var(--tbar-hoehe) - var(--konflikt-hoehe))
+}
+
+/* ══ ÜBERSICHT WIE IM NEUENTWURF ═════════════════════════════════════════
+   Oben links Zeichen und Name, oben rechts nur die Lupe (sie geht beim
+   Anklicken zum Feld auf). Die große Überschrift „Meine Hefte“ bleibt für
+   Vorleseprogramme da, ist aber nicht zu sehen – der Reiter darunter sagt
+   dasselbe. Unten links in der Ecke Einstellungen, Papierkorb, Hilfe, Konto. */
+.home-wrap {
+  padding-top: 8px;
+  padding-bottom: 96px
+}
+
+.home-kopf {
+  min-height: 72px;
+  margin-bottom: clamp(16px, 4vh, 40px)
+}
+
+.home-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap
+}
+
+.home-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-d);
+  font-size: 27px;
+  font-weight: 500;
+  color: var(--hi)
+}
+
+.home-logo svg {
+  color: var(--g5)
+}
+
+body:not(.im-heft) #app-logo {
+  visibility: hidden
+}
+
+/* Die Lupe: ein runder Knopf, der das Suchfenster öffnet (ui/befehle.js) */
+.home-footer .home-search {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--md);
+  cursor: pointer
+}
+
+/* „Meine Hefte“ als Überschrift des Regals, die Aktionen als leise Wörter */
+.home-tab {
+  font-size: 32px
+}
+
+.home-tab.active {
+  border-bottom-color: transparent
+}
+
+.home-tabs:has(#tab-shared:not([style*="none"])) .home-tab.active {
+  border-bottom-color: currentColor
+}
+
+.home-shelf-kopf .sm-action {
+  border: 0;
+  background: transparent;
+  color: var(--hi);
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px
+}
+
+.home-shelf-kopf .sm-action:hover {
+  background: var(--sh2)
+}
+
+#btn-new-nb .ic {
+  color: var(--gold)
+}
+
+/* Die Ecke unten links */
+.home-ecke {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sc) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 40px -24px rgba(20, 25, 35, .6), 0 0 0 1px var(--sb)
+}
+
+body.im-heft .home-ecke {
+  display: none
+}
+
+.home-ecke > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  min-width: 42px;
+  justify-content: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--md);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  font-weight: 500;
+  position: relative
+}
+
+.home-ecke > button:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+/* In der Titelleiste (im Heft) steht nur das Zeichen der Einstellungen */
+.titlebar .ecke-name {
+  display: none
+}
+/* Das Dock: nur Zeichen, große Ziele wie im Entwurf */
+#toolbar .tb-mode,
+#toolbar .tb-opt {
+  min-width: 46px;
+  height: 46px;
+  justify-content: center;
+  border-radius: 12px
+}
+
+.ic {
+  display: block;
+  flex: none
+}
+
+/* Die Knöpfe der Titelleiste haben eine feste Breite für ein Zeichen –
+   in der Ecke tragen sie auch ein Wort */
+.home-ecke > button {
+  width: auto;
+  margin: 0
+}
+
+/* In der Übersicht steht oben rechts nur noch die Fenstersteuerung; der
+   Trennstrich davor hätte nichts mehr zu trennen */
+body:not(.im-heft) .window-controls-divider {
+  display: none
+}
+
+/* ── Im Heft: das ✕ so weit vom Rand wie von oben ──
+   Die Fensterknöpfe stehen im Heft in der Mitte der Leiste, das ✕ also
+   36 px unter der Oberkante – aber nur 21 px vom rechten Rand (gemessen
+   bei 1424 px Breite). „Links und oben nicht der gleiche Abstand.“ Mit
+   21 px Innenabstand steht es 36/36, gespiegelt zum Zurück-Pfeil links
+   (38/36). Der Trennstrich bekommt etwas mehr Luft, damit er nicht enger
+   sitzt als die Knöpfe untereinander.
+
+   Die Knöpfe selbst sind im Heft etwas größer als die 30 × 26 aus
+   titlebar.css („ein bisschen größer, aber nicht viel“). Der Innenabstand
+   rechts ist dafür um die halbe Mehrbreite kleiner (21 → 18 px), damit
+   die Mitte des ✕ bei 36 px vom Rand bleibt.
+
+   Seit dem 15. 11. 2026 sehen die Fensterknöpfe in der Übersicht genauso
+   aus („dieses Design auch in der Übersicht“). Vorher standen sie dort
+   bündig in der Ecke, eckig und 46 × 32 groß wie bei Windows; die frühere
+   Regel samt Begründung steht im Git-Verlauf dieser Datei. */
+.titlebar .tbar-r {
+  padding-right: 18px
+}
+
+.wbtn {
+  width: 36px;
+  height: 32px;
+  font-size: 15px;
+  border-radius: 6px
+}
+
+.wbtn svg {
+  width: 12px;
+  height: 12px
+}
+
+body.im-heft .window-controls-divider {
+  margin: 0 8px 0 10px
+}
+
+/* ══ EINE ZEILE OBEN, KEINE TITELLEISTE ══════════════════════════════════
+   In der Übersicht stehen Zeichen und Name links, die Lupe rechts neben den
+   Fensterknöpfen – in derselben obersten Zeile, wie im Neuentwurf. Eine
+   eigene Kopfzeile darunter gibt es nicht mehr. Die Zeile bleibt der Griff
+   zum Ziehen des Fensters; was darin geklickt wird, ist davon ausgenommen. */
+:root {
+  --tbar-hoehe: 60px
+}
+
+.titlebar .home-logo {
+  margin-left: clamp(12px, 5vw, 88px);
+  -webkit-app-region: no-drag
+}
+
+body.im-heft .titlebar .home-logo,
+body.im-heft .home-footer .home-search {
+  display: none
+}
+
+/* Das Konto braucht im Heft niemand – gewünscht: „ziemlich nutzlos“.
+   Erreichbar bleibt es über Einstellungen → Speichern und die Befehle
+   (ui/befehle.js klickt den Knopf auch verborgen). */
+body.im-heft #btn-profile {
+  display: none !important
+}
+
+.home-footer .home-search {
+  -webkit-app-region: no-drag;
+  margin: 0 8px 0 0;
+  position: relative;
+  display: flex;
+  align-items: center
+}
+
+/* das kleine App-Zeichen links ist in der Übersicht doppelt */
+body:not(.im-heft) #app-logo {
+  display: none !important
+}
+
+.home-wrap {
+  padding-top: 12px
+}
+/* ══ DER SPEICHERZUSTAND: EIN PUNKT UND EIN WORT ══════════════════════════
+   Statt farbiger Kreispfeile ein ruhiger Knopf: ein kleiner Punkt in einer
+   gedämpften Gartenfarbe und der Zustand als Wort (ui/syncPanel.js setzt
+   es). Grün-Salbei gesichert, Staubblau unterwegs, Sand nicht gespeichert.
+   Was wartet und warum, zeigt wie bisher der kleine Pfeil daneben. */
+.tbar-sync.ist-gesichert { --zustand: var(--g1) }
+.tbar-sync.ist-offen,
+.tbar-sync.laeuft { --zustand: var(--g2) }
+.tbar-sync.nicht-gespeichert { --zustand: var(--g5) }
+
+.tbar-sync .sync-tun svg,
+.tbar-sync .sync-zeichen-platte {
+  display: none !important
+}
+
+.tbar-sync .sync-tun {
+  width: auto;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  gap: 8px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  -webkit-app-region: no-drag
+}
+
+.tbar-sync .sync-tun::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--zustand);
+  flex: none
+}
+
+.tbar-sync.laeuft .sync-tun::before {
+  animation: sync-atmet 1.4s ease-in-out infinite
+}
+
+@keyframes sync-atmet {
+  50% { opacity: .35 }
+}
+
+.sync-wort {
+  font-family: var(--f-ui);
+  font-size: var(--fs-s);
+  color: var(--md);
+  white-space: nowrap
+}
+
+.tbar-sync .sync-tun:hover .sync-wort {
+  color: var(--hi)
+}
+
+.tbar-sync .sync-mehr {
+  color: var(--md);
+  height: 32px
+}
+
+/* ══ SCHRIFTGRÖSSEN: EINE LEITER FÜR DIE GANZE APP ═══════════════════════
+   Vorher stand fast jede Größe einzeln da (9, 10, 11, 12, 13 … 46 px), und
+   nebeneinander sah das zufällig aus. Jetzt gibt es diese Stufen und nur
+   diese. Der Heftinhalt (.j-text, Formeln, Code) ist davon ausgenommen. */
+:root {
+  --fs-xs: 12px;   /* Zähler, Kleinstes */
+  --fs-s: 13px;    /* Nebenangaben: Seitenzahl, Datum, Hinweise */
+  --fs-m: 14px;    /* Bedienung: Knöpfe, Menüs, Listen */
+  --fs-l: 16px;    /* Eingaben, Einträge in Listen */
+  --fs-h3: 22px;   /* Titel in Fenstern, Abschnittsnamen */
+  --fs-h2: 28px;   /* Überschriften in der Übersicht */
+  --fs-h1: 40px    /* der eine große Name: zuletzt geöffnet */
+}
+
+.home-logo { font-size: var(--fs-h3) }
+.home-tab,
+.geteilt-titel { font-size: var(--fs-h2) }
+.home-continue-name { font-size: var(--fs-h1) }
+.nb-card-name { font-size: 20px }
+.home-continue-label,
+.home-continue-when,
+.nb-card-meta,
+.nb-card-share,
+.shared-hint { font-size: var(--fs-s) }
+.sm-action,
+.tb-mode,
+.tb-opt,
+.tbar-heft .tb-opt,
+.home-btn,
+.settings-tab,
+.settings-btn,
+.settings-select,
+.modal-btns button,
+.home-ecke > button { font-size: var(--fs-m) }
+.modal input:not([type=color]),
+.settings-modal .settings-label,
+.nav-item,
+.nav-item[data-level="h1"] { font-size: var(--fs-l) }
+.settings-modal .settings-hint,
+.modal-label,
+.tb-zoom-val,
+.sec-pg-count,
+.nav-pg-badge,
+.cur-pg-label { font-size: var(--fs-s) }
+.home-tab-count,
+.trash-count { font-size: var(--fs-xs) }
+.modal h3,
+.sec-mgr-head h3,
+.hilfe-h,
+.side-label { font-size: var(--fs-h3) }
+.sec-name { font-size: 18px }
+.tbar-c { font-size: 19px }
+
+/* Geteilte Dokumente stehen unter den eigenen, mit eigener Überschrift */
+#tab-shared {
+  display: none !important
+}
+
+.geteilt-titel {
+  font-family: var(--f-d);
+  font-weight: 400;
+  color: var(--hi);
+  margin: 40px 0 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px
+}
+
+.geteilt-titel .home-tab-count {
+  align-self: center
+}
+
+/* Seitenkopf: Seitenzahl und Datum in derselben Schrift und Größe */
+.j-page-num {
+  font-family: var(--f-ui);
+  letter-spacing: 0
+}
+
+/* Das „⋯“ auf dem Einband: ein leiser Kreis statt eines weißen Kästchens.
+   Mit dem Finger steht es weiter immer da (css/responsive.css). */
+.nb-card-edit-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(30, 37, 48, .6)
+}
+
+.nb-card-edit-btn:hover {
+  background: rgba(251, 251, 248, .65);
+  color: #1e2530
+}
+
+/* Zurück zu den Heften: ohne Rahmen, wie die anderen Knöpfe der Zeile */
+.home-btn {
+  border-color: transparent;
+  background: transparent
+}
+
+.home-btn:hover {
+  background: var(--sh2)
+}
+/* ══ AUFKLAPPENDE MENÜS ══════════════════════════════════════════════════
+   „+“ im Dock und das Menü am Einband: runde Ecken, etwas Luft und Zeilen,
+   die der Finger trifft – wie die Menüs im Neuentwurf. */
+.insert-pop,
+.ctx-menu {
+  border-radius: 14px;
+  padding: 6px;
+  border: 0;
+  background: color-mix(in srgb, var(--sc) 94%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 40px -20px rgba(20, 25, 35, .55), 0 0 0 1px var(--sb)
+}
+
+.insert-item,
+.ctx-item {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-family: var(--f-ui);
+  font-size: var(--fs-m);
+  gap: 12px
+}
+
+/* Die Vorschau einer Formel aus Handschrift (ui/schoeneFormel.js) */
+.schoen-formel {
+  position: fixed; z-index: 1500; width: min(420px, calc(100vw - 32px));   /* DIE EBENEN, css/modals.css */
+  padding: 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px;
+  background: color-mix(in srgb, var(--sc) 96%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 40px -20px rgba(20, 25, 35, .55), 0 0 0 1px var(--sb);
+  font-family: var(--f-ui); color: var(--ptx, inherit)
+}
+.schoen-formel-vorschau { min-height: 48px; padding: 10px; border-radius: 9px; background: var(--sh2); font-size: 22px; overflow-x: auto; text-align: center }
+.schoen-formel-vorschau.fehler { outline: 2px dashed #c04040 }
+.schoen-formel-feld { font-family: ui-monospace, Consolas, monospace; font-size: 14px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--sb2); background: transparent; color: inherit }
+.schoen-formel-hinweis { font-size: 13px; opacity: .8 }
+.schoen-formel-hinweis.stufe-niedrig { color: #c04040; opacity: 1 }
+.schoen-formel-knoepfe { display: flex; justify-content: flex-end; gap: 8px }
+.schoen-formel-knoepfe button { min-height: 38px; padding: 0 16px; border-radius: 9px; border: 0; cursor: pointer; font: inherit; background: var(--sh2); color: inherit }
+.schoen-formel-knoepfe .schoen-formel-ok { background: var(--gold, #c8a96e); color: #1a1510 }
+
+/* Das Menü der Lesarten (ui/schoeneSchrift.js): die Lesarten selbst in der
+   Schrift, in der das Wort auf dem Blatt steht – so sieht man, was man wählt */
+.ctx-menu.schoen-menue { display: block; min-width: 180px }
+.schoen-menue .ctx-item { display: flex; align-items: center; width: 100%; text-align: left; background: none; border: 0; color: inherit; cursor: pointer }
+.schoen-menue .schoen-lesart { font-family: 'Caveat', 'Segoe Print', cursive; font-size: 24px }
+.schoen-menue .schoen-leer { padding: 10px 14px; font-family: var(--f-ui); font-size: var(--fs-s, 14px); opacity: .65 }
+.schoen-menue .schoen-trenner { height: 1px; margin: 4px 8px; background: var(--sb) }
+
+.insert-item:hover,
+.ctx-item:hover {
+  background: var(--sh2)
+}
+
+/* ══ SCHRIFT UND ABSTÄNDE WIE IM NEUENTWURF ══════════════════════════════
+   Der Entwurf setzt Jost mit 18 px als Grundschrift, Nebentext mit 15 px,
+   Überschriften in Cormorant mit normalem Gewicht (nur das Zeichen „Inkwells“
+   und der Heftname oben sind halbfett). Die Leiter von vorher war insgesamt
+   eine Stufe zu klein. Die Abstände folgen ebenfalls dem Entwurf: ein
+   gemeinsamer linker Rand für Zeichen und Inhalt (--rand), eine 72 px hohe
+   obere Zeile, viel Luft zwischen „Zuletzt geöffnet“ und dem Regal. */
+:root {
+  --fs-xs: 13px;
+  --fs-s: 15px;
+  --fs-m: 16px;
+  --fs-l: 18px;
+  --fs-h3: 26px;
+  --fs-h2: 32px;
+  --fs-h1: clamp(38px, 3.6vw, 52px);
+  --rand: clamp(24px, 7vw, 112px);
+  --tbar-hoehe: 72px
+}
+
+body {
+  font-size: var(--fs-l);
+  line-height: 1.55
+}
+
+/* Überschriften: Cormorant, normales Gewicht, leicht enger gesetzt */
+.home-tab,
+.geteilt-titel,
+.home-continue-name,
+.nb-card-name,
+.modal h3,
+.sec-mgr-head h3,
+.hilfe-h,
+.side-label,
+.sec-name {
+  font-weight: 400;
+  letter-spacing: -.01em;
+  line-height: 1.08
+}
+
+.home-logo {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  margin-left: var(--rand)
+}
+
+.tbar-c {
+  font-size: 22px;
+  font-weight: 500
+}
+
+.home-continue-name { font-size: var(--fs-h1) }
+.nb-card-name { font-size: 20px }
+.home-tab,
+.geteilt-titel { font-size: var(--fs-h2) }
+
+/* Bedienung in Jost: Knöpfe halbfett wie die Textknöpfe des Entwurfs */
+.sm-action,
+.home-ecke > button,
+.tbar-heft .tb-opt,
+.home-btn,
+#btn-doc-share {
+  font-size: var(--fs-m);
+  font-weight: 500
+}
+
+.home-continue-label,
+.home-continue-when,
+.nb-card-meta,
+.sync-wort,
+.settings-modal .settings-hint {
+  font-size: var(--fs-s);
+  font-weight: 400
+}
+
+/* ── Abstände in der Übersicht ── */
+.home-wrap {
+  padding: 8px var(--rand) 104px
+}
+
+.home-main {
+  grid-template-columns: minmax(240px, 330px) minmax(0, 1fr);
+  gap: clamp(40px, 8vw, 128px);
+  margin-top: clamp(12px, 4vh, 44px)
+}
+
+.home-continue {
+  gap: 14px;
+  padding-top: 0
+}
+
+.home-shelf-kopf {
+  margin-bottom: 14px
+}
+
+.nb-grid {
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 30px 28px
+}
+
+.geteilt-titel {
+  margin: 56px 0 14px
+}
+
+/* Die Ecke unten links steht am selben linken Rand wie alles andere */
+.home-ecke {
+  left: calc(var(--rand) - 16px);
+  bottom: 22px
+}
+
+/* ── Abstände im Heft: die obere Zeile mit Luft an den Rändern ── */
+.titlebar .tbar-l {
+  padding-left: 16px;
+  gap: 4px
+}
+
+.tbar-heft .tb-opt,
+.home-btn {
+  height: 44px;
+  max-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px
+}
+
+#btn-doc-share {
+  height: 44px;
+  max-height: 44px;
+  padding: 0 18px;
+  margin-left: 8px
+}
+
+.tbar-sync .sync-tun {
+  height: 40px;
+  border-radius: 20px;
+  padding: 0 14px 0 12px
+}
+
+/* Das Dock und die Gruppen in den Ecken: etwas mehr Luft, wie im Entwurf */
+#toolbar.toolbar {
+  bottom: 28px;
+  padding: 6px
+}
+
+#toolbar .tb-mode,
+#toolbar .tb-opt {
+  min-width: 52px;
+  height: 52px
+}
+
+.ed-schwebe {
+  bottom: 30px
+}
+
+.ed-schwebe .tb-opt {
+  min-width: 48px;
+  height: 48px
+}
+
+/* Das Zeichen steht genau über dem Inhalt: die Zeile hat links schon 16 px */
+.titlebar .home-logo {
+  margin-left: calc(var(--rand) - 16px)
+}
+
+/* Schmale Fenster und Tablets hochkant (muss NACH den Abständen oben
+   stehen, sonst gewinnen die): Vor/Zurück und Zoom über dem Dock, das Dock
+   mit etwas kleineren Knöpfen – so bleibt im Hochformat das Textformat
+   offen und der Listenknopf direkt erreichbar (test:touch). */
+@media (max-width: 1100px) {
+  .ed-schwebe {
+    bottom: 104px
+  }
+
+  #toolbar .tb-mode,
+  #toolbar .tb-opt {
+    min-width: 46px;
+    height: 46px
+  }
+}
+
+/* Im Dock bleibt die Schrift kompakt (Druck, Pixel, Objekt …), sonst wird
+   es im Hochformat zweizeilig */
+#toolbar .tb-opt,
+#toolbar .tb-mode {
+  font-size: var(--fs-m);
+}
+
+@media (max-width: 1100px) {
+  #toolbar .tb-opt,
+  #toolbar .tb-mode {
+    font-size: 14px
+  }
+
+  /* Vor/Zurück und Zoom oben in den Ecken unter der Kopfzeile: dort stoßen
+     sie nie mit dem Dock zusammen, auch wenn es zwei Zeilen braucht */
+  .ed-schwebe {
+    bottom: auto;
+    top: 12px
+  }
+}
+
+/* ══ MELDUNGEN ═══════════════════════════════════════════════════════════
+   Unten rechts lagen sie im Heft auf dem Zoom und in schmalen Fenstern auf
+   dem Dock – ein Stift-Tipp auf das Werkzeug traf dann die Meldung
+   (test:touch). Im Heft stehen sie deshalb über Dock und Zoom. Aussehen wie
+   im Entwurf: ruhige Karte ohne farbigen Balken, nur Fehler bekommen Farbe. */
+body.im-heft .toasts {
+  bottom: 112px
+}
+
+.toast {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-family: var(--f-ui);
+  font-size: var(--fs-s);
+  background: color-mix(in srgb, var(--sc) 94%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 40px -20px rgba(20, 25, 35, .55), 0 0 0 1px var(--sb)
+}
+
+.toast.err {
+  box-shadow: 0 18px 40px -20px rgba(20, 25, 35, .55), inset 3px 0 0 var(--red), 0 0 0 1px var(--sb)
+}
+
+/* ══ ORDNUNG: WAS AUF EINER LINIE STEHEN SOLL, STEHT AUF EINER ════════════
+   Nachgemessen in der laufenden App (1440 × 900), nicht nach Augenmaß. */
+
+/* ── Zwei Spalten: links wo man ist, rechts was man tut ──
+   Hier stand ein Raster aus drei Spalten, damit der Heftname genau in der
+   Mitte des Fensters stand. Seit dem 15. 11. 2026 steht er links hinter dem
+   Navigationsknopf (index.html); die Mitte ist frei, und die rechte Seite
+   rückt an den Rand. Wird das Fenster schmal, kürzt sich der Name (.tbar-c
+   oben), die Knöpfe überlagern sich nie. */
+.titlebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center
+}
+
+.titlebar .tbar-l {
+  min-width: 0;
+  max-width: 100%
+}
+
+.titlebar .tbar-l {
+  justify-self: start
+}
+
+.titlebar .tbar-r {
+  justify-self: end;
+  /* Ohne das standen Hilfe, Konto und die Fensterknöpfe 8 px höher als
+     „Teilen“ und der Speicherzustand: die Leiste ist 44 px hoch, die
+     kleinen Knöpfe nur 26–28 px, und Flex legt sie ohne Angabe oben an. */
+  align-items: center
+}
+
+/* ── Übersicht: „Zuletzt geöffnet“ und „Meine Hefte“ in einer Zeile ──
+   Die Zeile rechts (Überschrift, Neues Heft, Dokument öffnen, Lupe) ist
+   46 px hoch; das Wort links war 23 px hoch. So begann das große Heft
+   23 px über dem Regal. Jetzt ist die Zeile links genauso hoch, und beide
+   Einbände fangen auf derselben Höhe an. */
+.home-continue-label {
+  min-height: 46px;
+  display: flex;
+  align-items: center
+}
+
+/* ── Die Köpfe der Fenster: Titel und Inhalt an derselben Kante ──
+   .modal hat 26/28 px Innenabstand, .modal-head brachte noch einmal 24 px
+   mit. Der Titel stand dadurch bei 53 px, der Inhalt darunter bei 45 px,
+   und die Trennlinie hörte 28 px vor dem Rand auf. Jetzt reicht der Kopf
+   bis an den Rand des Fensters (wie in den Einstellungen) und der Titel
+   steht über dem Inhalt. Die Einstellungen haben keinen Innenabstand und
+   sind deshalb ausgenommen. */
+.modal:not(.settings-modal) > .modal-head {
+  margin: -26px -28px 12px;
+  padding: 22px 44px 18px
+}
+
+/* ── Die Knöpfe an der Kommentarkarte ──
+   .sm-action ist im Neuentwurf mindestens 42 px hoch – für „Neues Heft“
+   richtig, an der Karte aber standen 10,5 px Schrift in einem 42 px hohen
+   Kasten. Jetzt in der Größe der übrigen Nebenangaben. */
+.comment-card-btns {
+  gap: 6px;
+  margin-top: 10px
+}
+
+.comment-card-btns .sm-action {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: var(--fs-xs);
+  border-radius: 8px
+}
+
+@media (any-pointer: coarse) {
+  .comment-card-btns .sm-action {
+    min-height: 36px
+  }
+}
+
+/* ══ EINE SUCHE FÜR ALLES (ui/befehle.js) ════════════════════════════════
+   Wie im Neuentwurf: oben in der Mitte, ein großes Feld in der Schrift der
+   Überschriften, darunter die Treffer. Kein Rahmen um das Feld – das
+   Fenster ist das Feld. */
+.befehl-lage {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 13vh 16px 16px;
+  background: color-mix(in srgb, var(--sh) 40%, rgba(10, 12, 16, .45));
+  animation: befehl-ein .18s ease-out
+}
+
+.befehl-dlg {
+  width: min(560px, 100%);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sc);
+  box-shadow: 0 24px 64px -20px rgba(0, 0, 0, .55), 0 0 0 1px var(--sb2);
+  animation: befehl-hoch .22s cubic-bezier(.2, .7, .2, 1)
+}
+
+.befehl-feld {
+  display: block;
+  width: 100%;
+  height: 68px;
+  padding: 0 24px;
+  border: 0;
+  border-bottom: 1px solid var(--sb);
+  background: none;
+  color: var(--hi);
+  font: 400 28px var(--f-d);
+  outline: none
+}
+
+.befehl-feld::placeholder {
+  color: var(--lo)
+}
+
+.befehl-liste {
+  max-height: 44vh;
+  overflow-y: auto;
+  padding: 8px
+}
+
+.befehl-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--hi);
+  font: 400 var(--fs-m) var(--f-ui);
+  text-align: left;
+  cursor: pointer
+}
+
+.befehl-zeile.an {
+  background: var(--sh2)
+}
+
+.befehl-titel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.befehl-zeile small {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--md);
+  font-size: var(--fs-s)
+}
+
+/* Die Farbe des Hefts, wie der Rücken im Regal */
+.befehl-punkt {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--sb2)
+}
+
+.befehl-leer {
+  padding: 14px 16px;
+  color: var(--md);
+  font-size: var(--fs-m)
+}
+
+/* Im Heft: worüber gesucht wird. Ein Knopf ist gewählt; ihn noch einmal
+   anzutippen sucht über alle Hefte. */
+.befehl-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px 2px
+}
+
+.befehl-chip {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--sb2);
+  border-radius: 15px;
+  background: none;
+  color: var(--md);
+  font: 400 var(--fs-s) var(--f-ui);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s
+}
+
+.befehl-chip:hover {
+  background: var(--sh2)
+}
+
+.befehl-chip.an {
+  border-color: transparent;
+  background: var(--f3);
+  color: var(--a3)
+}
+
+/* Eine Einstellung, zu der die Suche geführt hat, leuchtet kurz auf */
+.befehl-ziel {
+  border-radius: 10px;
+  animation: befehl-ziel 1.4s ease-out
+}
+
+@keyframes befehl-ziel {
+  0%, 30% { background: var(--f3) }
+}
+
+@keyframes befehl-ein {
+  from { opacity: 0 }
+}
+
+@keyframes befehl-hoch {
+  from { opacity: 0; transform: translateY(10px) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .befehl-lage,
+  .befehl-dlg,
+  .befehl-ziel {
+    animation: none
+  }
+}
+
+/* ══ DER SPEICHERZUSTAND MIT LEICHTER FARBE ═══════════════════════════════
+   Neben dem Punkt trägt jetzt die ganze Pille den Zustand – als Hauch der
+   Gartenfarbe: Salbei gesichert, Staubblau unterwegs, Sand nicht
+   gespeichert. Nur so viel, dass man es aus dem Augenwinkel sieht, ohne
+   dass die Leiste bunt wird. Die Fläche liegt am Träger und nicht am Knopf,
+   damit Wort und Pfeil (angemeldet) eine Pille bleiben; die Knöpfe selbst
+   haben in der Titelleiste keinen Grund (background: none !important). */
+.tbar-sync {
+  height: 40px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--zustand, transparent) 16%, transparent);
+  transition: background-color .3s
+}
+
+.tbar-sync:hover {
+  background: color-mix(in srgb, var(--zustand, transparent) 26%, transparent)
+}
+
+/* Mit Pfeil: etwas Luft rechts, sonst klebt der Pfeil am Rand der Pille */
+.tbar-sync:not(.ohne-pfeil) {
+  padding-right: 8px
+}
+
+.tbar-sync.ohne-pfeil .sync-tun {
+  border-radius: 20px
+}
+
+/* ══ NUR ZEICHEN: ZURÜCK ZUR ÜBERSICHT UND EINSTELLUNGEN ══════════════════
+   Der Pfeil oben links sagt allein, wohin es geht, und das Zahnrad ist das
+   Zeichen, das man für Einstellungen überall sucht. Das Wort steht weiter
+   als title daneben (Maus darüber) und wird nur nicht gezeigt. Beide sind
+   jetzt so groß wie die anderen reinen Zeichen-Knöpfe in ihrer Reihe:
+   44 px oben in der Leiste, 42 px in der Ecke wie Hilfe und Konto. */
+#btn-home > span,
+.home-ecke #btn-settings .ecke-name {
+  display: none
+}
+
+#btn-home {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  justify-content: center
+}
+
+.home-ecke #btn-settings {
+  width: 42px;
+  padding: 0
+}
+
+/* Der Papierkorb trägt in der Ecke nur noch sein Zeichen, wie die anderen
+   Knöpfe dort. Der Zähler daneben bleibt – er sagt, dass etwas darin liegt. */
+.home-ecke #btn-trash > span:not(.trash-count) {
+  display: none
+}
+
+.home-ecke #btn-trash {
+  min-width: 42px;
+  padding: 0
+}
+
+/* Die Hilfe wohnt jetzt in den Einstellungen (Über Inkwells) und in der
+   Suche. Der Knopf bleibt im Dokument, weil beide ihn drücken (index.html). */
+#btn-hilfe {
+  display: none !important
+}
+
+/* Die Lupe, aus der die Suche gerade aufgegangen ist: solange das Fenster
+   offen ist, ist sie gleichsam das Fenster und steht nicht noch einmal da. */
+.befehl-quelle {
+  opacity: 0;
+  transition: opacity .12s
+}
+
+/* Ohne Wort daneben sitzt der Zähler als Abzeichen an der Ecke, wie die
+   Zahl am Postfach – sonst machte er den Knopf breiter als die anderen. */
+.home-ecke #btn-trash .trash-count {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  margin: 0;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  font-size: 9px;
+  line-height: 1
+}
+
+/* ══ DIE HILFE ALS BEREICH DER EINSTELLUNGEN (ui/hilfe.js) ══════════════
+   Die Einstellungen haben links schon ihre Bereiche. Eine zweite Spalte
+   mit Themen daneben wären zwei Navigationen nebeneinander – deshalb
+   stehen die Themen oben als Reihe kleiner Knöpfe, und nur der Text
+   darunter rollt. */
+.settings-modal .settings-hilfe {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0
+}
+
+.settings-hilfe .hilfe-themen {
+  width: auto;
+  flex: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 18px 28px 16px;
+  border-right: 0;
+  border-bottom: 1px solid var(--sb);
+  overflow: visible
+}
+
+.settings-hilfe .hilfe-thema {
+  padding: 0 12px;
+  min-height: 32px;
+  border-radius: 16px;
+  font-size: var(--fs-s);
+  color: var(--md);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--sb2)
+}
+
+.settings-hilfe .hilfe-thema:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.settings-hilfe .hilfe-thema.aktiv {
+  background: var(--gold);
+  color: var(--sh);
+  box-shadow: none
+}
+
+.settings-hilfe .hilfe-inhalt {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 28px 24px
+}
+
+/* ══ HEFTE UMSORTIEREN (ui/homeGrid.js, „HEFTE UMSORTIEREN“) ══════════════
+   Die gezogene Karte schwebt etwas größer und leicht schräg über allem,
+   mit tieferem Schatten – sie ist aufgehoben. An ihrer künftigen Stelle
+   steht eine leere, gestrichelte Lücke in Kartenform, und die übrigen
+   Karten gleiten (per Skript), statt zu springen. */
+.nb-grid {
+  /* Bezug für offsetLeft/Top: daran wird das Ziel gemessen */
+  position: relative
+}
+
+.nb-drag-clone {
+  position: fixed;
+  z-index: 9999;
+  margin: 0;
+  pointer-events: none;
+  opacity: 1;
+  transform: none;
+  will-change: translate;
+  box-shadow: 0 0 0 1px var(--sb);
+  transition: scale .2s cubic-bezier(.2, .7, .2, 1), rotate .2s cubic-bezier(.2, .7, .2, 1), box-shadow .2s
+}
+
+.nb-drag-clone.gehoben {
+  scale: 1.06;
+  rotate: -2deg;
+  box-shadow: 0 0 0 1px var(--sb), 0 34px 48px -22px rgba(10, 14, 20, .6)
+}
+
+/* Die Lücke: dieselbe Form wie eine Karte, nur leer */
+.nb-card.nb-platz {
+  background: color-mix(in srgb, var(--hi) 5%, transparent);
+  box-shadow: none;
+  outline: 2px dashed var(--sb2);
+  outline-offset: -2px
+}
+
+.nb-card.nb-platz > * {
+  visibility: hidden
+}
+
+/* Während des Ziehens heben sich die anderen Karten nicht beim Überfahren –
+   sie sollen nur Platz machen */
+.nb-ordnet .nb-card,
+.nb-ordnet .nb-card:hover {
+  transform: none;
+  transition: none
+}
+
+body.zieht-heft,
+body.zieht-heft * {
+  cursor: grabbing !important
+}
+
+/* ══ DIE ZWEI HÄLFTEN DES SPEICHERKNOPFS ══════════════════════════════════
+   Angemeldet besteht die Pille aus zwei Knöpfen: links das Wort (speichert
+   und lädt hoch), rechts der Pfeil (öffnet das Fenster). Beim Überfahren
+   färbte .titlebar-settings-btn:hover beide grau – links passte das, rechts
+   war der Pfeil nur 16 px breit, mit kleinen Ecken und 8 px vor dem Rand:
+   ein Rechteck mitten in der Pille. Jetzt teilen sich die beiden Hälften
+   die Pille ohne Lücke, jede trägt ihre äußere Rundung, und das Überfahren
+   färbt genau die eine Hälfte – im Ton des Zustands, nicht grau. */
+.tbar-sync:not(.ohne-pfeil) {
+  padding-right: 0
+}
+
+.tbar-sync:hover {
+  background: color-mix(in srgb, var(--zustand, transparent) 16%, transparent)
+}
+
+.tbar-sync:not(.ohne-pfeil) .sync-tun {
+  border-radius: 20px 0 0 20px;
+  padding-right: 8px
+}
+
+.tbar-sync .sync-mehr {
+  width: 30px;
+  height: 40px;
+  padding: 0 4px 0 0;
+  border-radius: 0 20px 20px 0
+}
+
+.tbar-sync .titlebar-settings-btn:hover {
+  background: color-mix(in srgb, var(--zustand, var(--hi)) 16%, transparent) !important
+}
+
+/* ══ „WIRD GESICHERT …“ BEIM SCHLIESSEN, IN BEIDEN THEMEN LESBAR ══════════
+   Der Grund war fest fast schwarz (rgba(10,10,14,.82)), die Schrift aber
+   --hi – im hellen Thema dunkelgrau. Dunkel auf dunkel war nicht zu lesen;
+   im dunklen Thema ging es nur, weil --hi dort hell ist. Jetzt steht der
+   Text auf einer Karte in der Farbe der Fenster (--sc), und dahinter dunkelt
+   dieselbe Fläche ab wie bei der Suche – beides folgt dem Thema. */
+.quitting {
+  background: color-mix(in srgb, var(--sh) 40%, rgba(10, 12, 16, .45));
+  backdrop-filter: blur(4px)
+}
+
+.quitting-box {
+  min-width: 300px;
+  padding: 32px 40px 30px;
+  border-radius: 14px;
+  background: var(--sc);
+  box-shadow: 0 24px 64px -20px rgba(0, 0, 0, .5), 0 0 0 1px var(--sb2)
+}
+
+.quitting-title {
+  color: var(--hi)
+}
+
+.quitting-hint {
+  font-size: var(--fs-s);
+  color: var(--md)
+}
+
+/* ══ KURZE ÜBERGÄNGE ÜBERALL, WO ETWAS ERSCHEINT ══════════════════════════
+   Fenster, Aufklapper und die Bereiche der Einstellungen springen nicht
+   mehr hart herein, sondern erscheinen in 140–160 ms. Kurz genug,
+   dass man nie darauf wartet; lang genug, dass das Auge folgt und nichts
+   „ruckt“.
+
+   >>> Warum nur beim Erscheinen <<<
+   Ein Element mit display:none bekommt seine Animation beim Anzeigen von
+   selbst – dafür braucht kein Skript etwas zu wissen. Ein Ausblenden
+   müsste dagegen an jeder Stelle warten, bevor sie display:none setzt,
+   und viele Stellen fragen gleich danach wieder style.display ab.
+
+   >>> Warum scale/translate statt transform <<<
+   Die einzelnen Eigenschaften setzen sich zu einem transform, das ein Menü
+   oder Fenster vielleicht schon trägt, hinzu, statt es zu überschreiben.
+   Und wie opacity rechnet sie die Grafikkarte, ohne neu zu zeichnen.
+
+   Wer in Windows „Animationen anzeigen“ ausgeschaltet hat, bekommt nichts
+   davon (prefers-reduced-motion). */
+@media (prefers-reduced-motion: no-preference) {
+  /* >>> Die Fenster: wie unter Windows 11 <<<
+     Das Fenster kommt von leicht größer (104 %) auf seine Größe und
+     blendet dabei auf; der Grund dahinter blendet in derselben Zeit ab.
+     Zwei frühere Fassungen sind verworfen: erst flackerte die Unschärfe
+     des Grundes beim Einblenden (Chromium zeichnet backdrop-filter dabei
+     nicht mit), dann wirkte das Wachsen der Unschärfe selbst zäh und
+     hässlich. Deshalb hat der Grund jetzt keine Unschärfe mehr (unten,
+     „.overlay“) – nur Abdunklung, und die lässt sich weich einblenden.
+
+     Die Glas-Menüs (.ctx-menu, .insert-pop) und die Glasflächen der
+     Ansichten (Dock, Ecke) behalten ihre Unschärfe; sie werden deshalb nie
+     über opacity eingeblendet. Die Ansichten wechseln über den Zoom in
+     ui/heftZoom.js. */
+  .overlay {
+    animation: weich-auf .18s ease-out
+  }
+
+  .overlay > .modal {
+    animation: fenster-auf .22s cubic-bezier(.1, .9, .2, 1)
+  }
+
+  /* Aufklapper: sie wachsen in 0,16 s aus der Stelle, an der sie hängen.
+     Die Menüs über dem Dock kommen von unten, die Rechtsklick-Menüs aus
+     der Ecke am Zeiger. (Die erste Fassung glitt nur 4 px in 0,12 s – das
+     sah man nicht.)
+
+     Die Glas-Menüs (.ctx-menu, .insert-pop mit backdrop-filter) wachsen
+     nur und blenden NICHT ein: mit opacity flackerte ihre Unschärfe (siehe
+     oben). Wachsen allein verschiebt die Fläche bloß, die Unschärfe stimmt
+     vom ersten Bild an. */
+  .style-pop,
+  .tool-pop,
+  .txt-color-dropdown,
+  .list-style-pop,
+  .comment-add-pop {
+    animation: menue-auf .16s cubic-bezier(.2, .8, .2, 1);
+    transform-origin: bottom center
+  }
+
+  .insert-pop {
+    animation: glas-auf .16s cubic-bezier(.2, .8, .2, 1);
+    transform-origin: bottom center
+  }
+
+  .ctx-menu {
+    animation: glas-auf .14s cubic-bezier(.2, .8, .2, 1);
+    transform-origin: top left
+  }
+
+  /* Bereiche der Einstellungen und Themen der Hilfe beim Umschalten */
+  .settings-modal .settings-body,
+  .hilfe-inhalt > * {
+    animation: weich-auf .16s ease-out
+  }
+
+  /* Wer drückt, sieht sofort, dass der Druck ankam – auch wenn das, was er
+     auslöst, einen Augenblick braucht */
+  .sm-action,
+  .settings-btn,
+  .ok-btn,
+  .modal-btns button,
+  .home-ecke > button,
+  .titlebar-settings-btn,
+  .tbar-heft .tb-opt,
+  .home-btn,
+  .befehl-zeile,
+  .hilfe-thema,
+  .settings-tab {
+    transition: background-color .12s, color .12s, box-shadow .12s, scale .08s
+  }
+
+  .sm-action:active,
+  .settings-btn:active,
+  .ok-btn:active,
+  .modal-btns button:active,
+  .home-ecke > button:active,
+  .titlebar-settings-btn:active,
+  .tbar-heft .tb-opt:active,
+  .home-btn:active,
+  .hilfe-thema:active {
+    scale: .96
+  }
+}
+
+@keyframes weich-auf {
+  from { opacity: 0 }
+}
+
+@keyframes fenster-auf {
+  from { opacity: 0; scale: 1.04 }
+}
+
+@keyframes menue-auf {
+  from { opacity: 0; scale: .94; translate: 0 6px }
+}
+
+@keyframes glas-auf {
+  from { scale: .94; translate: 0 4px }
+}
+
+
+/* Der Grund hinter den Fenstern ohne Unschärfe, dafür etwas dunkler – so
+   lässt er sich weich einblenden (siehe „Die Fenster: wie unter Windows 11“). */
+.overlay {
+  backdrop-filter: none;
+  background: color-mix(in srgb, var(--sh) 30%, rgba(8, 10, 14, .58))
+}
+
+/* ══ AUSWAHLLISTEN (Sprache, Darstellung, Rollen …) ══════════════════════
+   Bisher die nackten Listen von Windows: eckig, in Systemschrift, ohne
+   Übergang. Chromium (seit 135, die App hat 156) lässt <select> mit
+   appearance: base-select selbst gestalten. Jetzt hat die Liste runde
+   Ecken, die Farben und Schrift der App, und sie klappt in 0,16 s nach
+   unten auf. Der Pfeil dreht sich dabei um.
+   Bedient wird sie wie zuvor (Tastatur, Rad, Tippen) – es bleibt ein
+   echtes <select>, und select.value liest sich wie immer. */
+select,
+::picker(select) {
+  appearance: base-select
+}
+
+select {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  font-family: var(--f-ui);
+  color: var(--hi);
+  cursor: pointer;
+  transition: border-color .12s, background-color .12s
+}
+
+select:hover {
+  border-color: var(--gd)
+}
+
+select::picker-icon {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-right: 1.5px solid var(--md);
+  border-bottom: 1.5px solid var(--md);
+  rotate: 45deg;
+  translate: 0 -2px;
+  transition: rotate .16s cubic-bezier(.2, .8, .2, 1), translate .16s cubic-bezier(.2, .8, .2, 1)
+}
+
+select:open::picker-icon {
+  rotate: 225deg;
+  translate: 0 2px
+}
+
+::picker(select) {
+  margin-top: 6px;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sc);
+  color: var(--hi);
+  box-shadow: 0 18px 40px -16px rgba(10, 14, 20, .5), 0 0 0 1px var(--sb2);
+  font-family: var(--f-ui);
+  transform-origin: top center;
+  /* Aufklappen nach unten: von oben her wachsen und einblenden */
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  transition: opacity .16s ease-out, scale .16s cubic-bezier(.2, .8, .2, 1),
+    translate .16s cubic-bezier(.2, .8, .2, 1),
+    display .16s allow-discrete, overlay .16s allow-discrete
+}
+
+::picker(select):not(:popover-open) {
+  opacity: 0;
+  scale: 1 .9;
+  translate: 0 -6px
+}
+
+@starting-style {
+  ::picker(select):popover-open {
+    opacity: 0;
+    scale: 1 .9;
+    translate: 0 -6px
+  }
+}
+
+select option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hi);
+  font-size: var(--fs-m);
+  cursor: pointer
+}
+
+select option:hover,
+select option:focus-visible {
+  background: var(--sh2);
+  outline: none
+}
+
+select option:checked {
+  font-weight: 500
+}
+
+select option::checkmark {
+  content: "✓";
+  color: var(--gold);
+  font-size: 13px
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::picker(select),
+  select::picker-icon {
+    transition: none
+  }
+}
+
+/* Die Rollen im Teilen-Fenster hatten mit appearance: none einen eigenen
+   Pfeil als Hintergrundbild (modals.css). Jetzt dieselbe Liste wie überall –
+   ihr Pfeil kommt aus ::picker-icon, das Bild fällt weg. */
+.share-person select,
+.share-role-select,
+.pt-target select {
+  appearance: base-select;
+  background-image: none;
+  padding-right: 11px
+}
+
+/* Während das Heft aus der Karte aufgeht (ui/heftZoom.js), steht die
+   Übersicht darunter still – um den wachsenden Ausschnitt herum sieht man
+   sie noch.
+   openNotebook setzt sie auf display:none; das !important hält sie, und
+   fixed nimmt sie aus dem Fluss, damit das Heft an seinem Platz aufgebaut
+   wird. Was im Heft ausgeblendet ist (Ecke, Lupe), bleibt so lange auch. */
+body.zoom-oeffnet #view-home {
+  display: flex !important;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--tbar-hoehe);
+  z-index: 300;
+  background: var(--sh)
+}
+
+body.zoom-oeffnet .home-ecke {
+  display: flex !important
+}
+
+body.zoom-oeffnet .home-footer .home-search {
+  display: flex !important
+}
+
+/* Das Heft liegt beim Aufgehen über der festgehaltenen Übersicht */
+body.zoom-oeffnet #view-journal {
+  position: relative;
+  z-index: 310
+}
+
+/* Die Karte gibt nach, sobald sie angeklickt ist – das Öffnen braucht
+   einen Augenblick */
+.nb-card.wird-geoeffnet,
+.home-continue-cover.wird-geoeffnet {
+  scale: .97;
+  transition: scale .1s ease-out
+}
+
+/* Die Fläche in der Farbe der Karte, die beim Aufgehen über dem
+   wachsenden Heft liegt und schnell ausblendet (ui/heftZoom.js) */
+.heft-zoom-karte {
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+  pointer-events: none;
+  will-change: transform, opacity
+}
+
+/* ── Während des Zooms keine anderen Übergänge ──
+   >>> Gemeldet: „das Öffnen ist noch ein bisschen ruckelig“ <<<
+   Das Vergrößern selbst rechnet die Grafikkarte (transform). Beim Öffnen
+   wechseln aber zugleich die Fensterknöpfe ihre Größe und Rundung, die
+   Knöpfe im Dock ihre Breite und ihren Innenabstand – alle mit
+   transition. Im Chromium-Trace waren das rund 120 Übergänge während der
+   240 ms, jeder ein neues Layout und ein Neuzeichnen der großen
+   Heftebene in jedem Bild; etwa die Hälfte der Bilder kam nur halb an
+   (PRESENTED_PARTIAL). Während .zoom-oeffnet/.zoom-schliesst springen
+   diese Werte deshalb gleich auf ihr Ziel – man sieht sie unter dem
+   wachsenden Heft ohnehin nicht. Die Zoom-Bewegung selbst ist eine
+   Animation (element.animate) und davon nicht betroffen. */
+body.zoom-oeffnet *,
+body.zoom-oeffnet *::before,
+body.zoom-oeffnet *::after,
+body.zoom-schliesst *,
+body.zoom-schliesst *::before,
+body.zoom-schliesst *::after {
+  transition: none !important
+}
+
+/* Beim Zurück der Umriss HINTER dem schrumpfenden Heft (ui/heftZoom.js):
+   über der Übersicht, unter dem Heft (.zoom-schliesst #view-journal, 310).
+   Er läuft über left/top/width/height – right und bottom dürfen dann
+   nicht mitbestimmen. */
+.heft-zoom-umriss {
+  position: fixed;
+  z-index: 305;
+  pointer-events: none
+}
+
+.heft-zoom-karte,
+.heft-zoom-umriss {
+  box-sizing: border-box
+}
+
+/* Die Zeichen in der Ecke unten links haben eine Farbe. Einstellungen,
+   Postfach und Konto sind Knöpfe der Titelleiste (sie wandern im Heft
+   dorthin zurück) und brachten deren feste Strichfarbe mit (--gd, beim
+   Überfahren gold); der Papierkorb folgte der Schriftfarbe der Ecke. Hier
+   folgen alle der Schriftfarbe – ruhig --md, beim Überfahren --hi. */
+.home-ecke > button svg,
+.home-ecke > button:hover svg {
+  stroke: currentColor
+}
+
+/* ══ DIE GARTENFARBEN IN DEN EINZELHEITEN ═════════════════════════════════
+   Bisher trug fast jeder hervorgehobene Knopf dasselbe Staubblau (--gold).
+   Wie auf der Website hat jetzt jede der fünf Farben eine Bedeutung, und
+   die Einzelheiten tragen sie – nie die ganze Fläche, immer nur ein Hauch:
+
+     Salbei  (g1)  Seiten, Speichern, Gelungenes
+     Blau    (g2)  Stift, Allgemeines
+     Flieder (g3)  Teilen, Auswahl, Kommentare, Hilfe
+     Rosé    (g4)  Radierer, Papierkorb, Warnung
+     Sand    (g5)  Marker, Unterlagen, Hinweise
+
+   --aN ist die Farbe als lesbare Schrift (zur Schriftfarbe des Themas hin
+   gemischt, also im hellen Thema dunkler, im dunklen heller), --fN die
+   zarte Fläche dahinter (zum Grund des Themas hin gemischt). Beides folgt
+   dem Thema von selbst, weil --hi und --sh es tun. */
+:root {
+  --a1: color-mix(in oklab, var(--g1) 40%, var(--hi));
+  --a2: color-mix(in oklab, var(--g2) 40%, var(--hi));
+  --a3: color-mix(in oklab, var(--g3) 40%, var(--hi));
+  --a4: color-mix(in oklab, var(--g4) 40%, var(--hi));
+  --a5: color-mix(in oklab, var(--g5) 40%, var(--hi));
+  --f1: color-mix(in srgb, var(--g1) 22%, var(--sh));
+  --f2: color-mix(in srgb, var(--g2) 22%, var(--sh));
+  --f3: color-mix(in srgb, var(--g3) 22%, var(--sh));
+  --f4: color-mix(in srgb, var(--g4) 22%, var(--sh));
+  --f5: color-mix(in srgb, var(--g5) 22%, var(--sh))
+}
+
+/* ── Werkzeuge im Dock: jedes in seiner Farbe, wenn es gewählt ist ── */
+#toolbar .tb-mode.active[data-mode="cursor"] { background: var(--f3); color: var(--a3) }
+#toolbar .tb-mode.active[data-mode="pen1"],
+#toolbar .tb-mode.active[data-mode="pen2"]   { background: var(--f2); color: var(--a2) }
+#toolbar .tb-mode.active[data-mode="hl"]     { background: var(--f5); color: var(--a5) }
+#toolbar .tb-mode.active[data-mode="eraser"] { background: var(--f4); color: var(--a4) }
+
+/* ── Teilen und Export: beide immer in ihrer Farbe ──────────────────
+   Teilen in Flieder, Export in Blau – gewünscht: „konstant eingefärbt,
+   genau wie der Share-Knopf“. Teilen trägt nur noch das Zeichen, ohne
+   das Wort, und ist damit so breit wie der Export daneben. */
+#btn-doc-share {
+  background: var(--f3);
+  color: var(--a3);
+  padding: 0 14px
+}
+
+/* Die Farbe des Zeichens ausdrücklich: die ältere Regel oben setzt beim
+   Überfahren --sh, und das ist im hellen Thema Weiß. Beide Knöpfe sollen
+   sich gleich verhalten – das Zeichen bleibt in seiner dunklen Farbe. */
+#btn-doc-share:hover {
+  background: color-mix(in srgb, var(--g3) 34%, var(--sh));
+  color: var(--a3)
+}
+
+#btn-doc-export {
+  background: var(--f2);
+  color: var(--a2)
+}
+
+#btn-doc-export:hover {
+  background: color-mix(in srgb, var(--g2) 34%, var(--sh));
+  color: var(--a2)
+}
+
+/* ── Oben im Heft: beim Überfahren ein Hauch der Farbe ── */
+/* Zurück zur Übersicht in Sand: die einzige der fünf, die oben sonst nicht
+   vorkommt (Navigation Salbei, Export Blau, Teilen Flieder; Rosé heißt
+   Warnung). Ohne Rahmen – titlebar.css zieht beim Überfahren noch einen,
+   gewünscht war „nur eingefärbt“. */
+#btn-home:hover         { background: var(--f5); color: var(--a5); border-color: transparent }
+
+/* „Seiten“ wie Export und Teilen: nur das Zeichen – aber in der Farbe
+   des HEFTS, nicht in einer festen Gartenfarbe. Der Name steht direkt
+   daneben (index.html), Knopf und Name gehören so sichtbar zusammen.
+   --heft-farbe setzt core/dialogs.js (setTitleBar); ohne sie Salbei wie
+   bisher. Gemischt wie --fN/--aN, nur etwas kräftiger (24 statt 22 %),
+   weil helle Heftfarben wie Sand sonst auf dem Tisch-Grund verschwinden.
+   Offen ist die Navigation, solange er kräftiger steht. */
+#btn-panel-toggle {
+  background: color-mix(in srgb, var(--heft-farbe, var(--g1)) 24%, var(--sh));
+  color: color-mix(in oklab, var(--heft-farbe, var(--g1)) 40%, var(--hi))
+}
+
+#btn-panel-toggle:hover,
+#btn-panel-toggle.active {
+  background: color-mix(in srgb, var(--heft-farbe, var(--g1)) 42%, var(--sh));
+  color: color-mix(in oklab, var(--heft-farbe, var(--g1)) 40%, var(--hi))
+}
+#btn-griff:hover        { background: var(--f5); color: var(--a5) }
+#btn-griff.active       { background: var(--f5); color: var(--a5) }
+
+/* ── Übersicht: Neues Heft, Dokument öffnen, Lupe ── */
+.home-footer #btn-new-nb:hover   { background: var(--f1); color: var(--a1) }
+.home-footer #btn-open-doc:hover { background: var(--f2); color: var(--a2) }
+.home-footer .home-search:hover  { background: var(--f3); color: var(--a3) }
+
+/* ── Die Ecke unten links: ruhig alle gleich, beim Überfahren je eine Farbe ── */
+/* !important nur, weil .titlebar-settings-btn:hover (titlebar.css) seine
+   graue Fläche so setzt – Einstellungen, Postfach und Konto sind solche Knöpfe */
+.home-ecke > #btn-settings:hover { background: var(--f2) !important; color: var(--a2) }
+.home-ecke > #btn-trash:hover    { background: var(--f4); color: var(--a4) }
+.home-ecke > #btn-postfach:hover { background: var(--f5) !important; color: var(--a5) }
+.home-ecke > #btn-profile:hover  { background: var(--f3) !important; color: var(--a3) }
+
+/* ── Einstellungen: jeder Bereich mit seinem Zeichen in Farbe ── */
+#settings-tab-general svg     { color: var(--a2) }
+#settings-tab-speichern svg   { color: var(--a1) }
+#settings-tab-schreiben svg   { color: var(--a2) }
+#settings-tab-mitteilungen svg { color: var(--a5) }
+#settings-tab-shortcuts svg   { color: var(--a5) }
+#settings-tab-hilfe svg       { color: var(--a3) }
+
+.settings-tab svg {
+  opacity: 1
+}
+
+.settings-tab.active {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+/* ── Hilfe: das gewählte Thema in Flieder ── */
+.settings-hilfe .hilfe-thema.aktiv {
+  background: var(--f3);
+  color: var(--a3);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g3) 40%, transparent)
+}
+
+.hilfe-merk {
+  border-left-color: var(--g5);
+  background: var(--f5)
+}
+
+/* ── Suche: die gewählte Zeile in Blau, „Befehl“ und „Seite“ leise farbig ── */
+.befehl-zeile.an {
+  background: var(--f2)
+}
+
+/* ── Meldungen: gelungen Salbei, Fehler Rosé ── */
+.toast {
+  box-shadow: 0 18px 40px -20px rgba(20, 25, 35, .55), inset 3px 0 0 var(--g1), 0 0 0 1px var(--sb)
+}
+
+.toast.err {
+  box-shadow: 0 18px 40px -20px rgba(20, 25, 35, .55), inset 3px 0 0 var(--g4), 0 0 0 1px var(--sb)
+}
+
+/* ── Zähler an Postfach und Papierkorb: Rosé statt Signalrot ── */
+.titlebar-badge,
+.home-ecke .trash-count {
+  background: var(--g4);
+  color: #1e2530
+}
+
+/* ── Zeichen der Titelleiste und das Namenszeichen ──
+   Postfach, Konto und Einstellungen zeichneten ihre Striche fest in --gd,
+   die anderen Knöpfe der Leiste in der Schriftfarbe. Jetzt alle in der
+   Schriftfarbe. Das Namenszeichen (angemeldet: der Anfangsbuchstabe) war
+   eine blaue Scheibe mit Schrift in --gold; jetzt ein Ring in derselben
+   Farbe wie die Zeichen daneben (die Werte stehen inline, ui/auth.js). */
+.titlebar-settings-btn {
+  color: var(--md)
+}
+
+.titlebar-settings-btn svg,
+.titlebar-settings-btn:hover svg {
+  stroke: currentColor
+}
+
+.titlebar-settings-btn:hover {
+  color: var(--hi)
+}
+
+#profile-icon-avatar {
+  background: transparent !important;
+  color: currentColor !important;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-family: var(--f-ui);
+  font-size: 12px !important;
+  font-weight: 500 !important
+}
+
+/* Die Schalter neben einem Werkzeug (Druck, Pixel/Objekt, Fett …) tragen
+   die Farbe ihres Werkzeugs statt des allgemeinen Blaus; der Finger-Knopf
+   gehört zu keinem und bleibt neutral */
+#pen-opts .tb-opt.active    { background: var(--f2); color: var(--a2) }
+#eraser-opts .tb-opt.active { background: var(--f4); color: var(--a4) }
+#text-opts .tb-opt.active   { background: var(--f3); color: var(--a3) }
+#toolbar .tb-touchdraw.active {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+/* Eine Seite, die gleich gebaut wird (app.js, baueSeiten): leeres Papier
+   in ihrer Größe, damit Rollbalken und Lage schon stimmen */
+.j-page-platz {
+  flex: none;
+  background: var(--paper);
+  box-shadow: var(--shad);
+  border-radius: 2px
+}
+
+/* Das Lineal im „+“-Menü ist markiert, solange es auf dem Blatt liegt */
+.insert-item.btn-ruler.active {
+  background: var(--f2);
+  color: var(--a2)
+}
+
+/* Der Listen-Knopf ist einer: er öffnet die Auswahl (ui/toolbar.js). Der
+   Pfeil daneben fällt weg, und der Knopf bekommt seine Rundung ganz. */
+#fmt-list-more {
+  display: none !important
+}
+
+#fmt-list-wrap #fmt-list {
+  border-radius: 12px
+}
+
+/* Beim Zurück zur Übersicht bleibt das Heft stehen, bis es in seine Karte
+   geschrumpft ist (ui/heftZoom.js). showHome setzt es auf display:none;
+   das !important hält es, fixed legt es über die schon fertige Übersicht. */
+body.zoom-schliesst #view-journal {
+  display: flex !important;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--tbar-hoehe);
+  z-index: 310;
+  pointer-events: none
+}
+
+/* ══ JEDE SCHRIFT LESBAR, HELL WIE DUNKEL ════════════════════════════════
+   >>> Gewünscht: „jeden Text in hell und dunkel prüfen, alles muss gut zu
+   sehen sein“ <<<
+   Am 12. 11. 2026 wurde jeder sichtbare Text der App gemessen – Übersicht,
+   Heft, jedes Fenster, jeder Bereich der Einstellungen, jeder Aufklapper –
+   gegen den Grund, auf dem er wirklich steht. Verlangt ist, was WCAG für
+   Schrift verlangt: 4,5 : 1, große Schrift 3 : 1. Was darunter lag, steht
+   hier (dazu --lo, --md in css/base.css und --aN weiter oben).
+   Ausgenommen: Abgeschaltetes und das Feld der Lupe, solange es zu ist
+   (dort ist die Schrift absichtlich durchsichtig). */
+
+/* Das ✕ der Fenster und die Fensterknöpfe trugen --gd, die Farbe für Ränder */
+.modal-close-x,
+.wbtn {
+  color: var(--md)
+}
+
+.hs-kopf {
+  color: var(--gold)
+}
+
+/* ══ DER UMFANG UNTEN IN DER NAVIGATION (ui/wordCount.js) ═══════════════
+   Ersetzt die Zeile „0 characters · 0 words“ unter dem Blatt. Ganz unten in
+   der Leiste, durch eine feine Linie vom Baum getrennt: oben die Wörter im
+   Heft groß in Cormorant wie die Überschriften der Leiste, darunter klein
+   die der Seite, auf der man ist. Ist Text markiert, steht darüber ein
+   Streifen in Flieder – Flieder ist die Farbe der Auswahl (siehe „Die
+   Gartenfarben in den Einzelheiten“). Ein Klick öffnet die Aufstellung. */
+.nav-umfang {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 230px;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border: 0;
+  border-top: 1px solid var(--sb);
+  background: transparent;
+  color: var(--md);
+  font-family: var(--f-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s
+}
+
+.nav-umfang:hover {
+  background: var(--sh2)
+}
+
+.nav-umfang:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px
+}
+
+.nav-umfang:empty {
+  display: none
+}
+
+.nav-umfang-markiert {
+  align-self: stretch;
+  margin: 0 -4px 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--f3);
+  color: var(--a3);
+  font-size: var(--fs-s);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums
+}
+
+.nav-umfang-haupt {
+  display: flex;
+  align-items: baseline;
+  gap: 6px
+}
+
+.nav-umfang-zahl {
+  font-family: var(--f-d);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--hi);
+  font-variant-numeric: tabular-nums
+}
+
+.nav-umfang-wort,
+.nav-umfang-seite {
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums
+}
+
+.nav-umfang-seite {
+  color: var(--lo)
+}
+
+/* Seitenzahl, Datum und „⋯“ stehen auf dem Papier, und das bleibt in beiden
+   Themen hell – deshalb eine feste Farbe statt eines Tokens */
+.j-page-num,
+.j-page-date,
+.pg-menu-btn {
+  color: #767166
+}
+
+/* Platzhalter: ohne Regel nahm Chromium sein eigenes Grau (#757575), das
+   im dunklen Thema auf den Feldern kaum zu sehen war. :where, damit jede
+   eigene Regel (etwa die durchsichtige der zugeklappten Lupe) gewinnt. */
+:where(input, textarea)::placeholder {
+  color: var(--lo);
+  opacity: 1
+}
+
+.tb-caret,
+.style-pop-tag {
+  opacity: 1
+}
+
+.insert-head {
+  color: var(--md)
+}
+
+/* Das Chatfeld steht auf --sh2, eine Stufe heller als die Fenster */
+.chat-compose textarea::placeholder {
+  color: var(--md)
+}
+
+/* Auf dem farbigen Einband: Seitenzahl und „⋯“ kräftiger */
+.nb-card-meta,
+.nb-card-share,
+.home-continue-meta {
+  color: rgba(30, 37, 48, .86)
+}
+
+.nb-card-edit-btn {
+  color: rgba(30, 37, 48, .82)
+}
+
+.sc-error {
+  color: var(--red)
+}
+
+/* Im dunklen Thema lag das Dock aus Glas über dem hellen Papier und wurde
+   grau – die Schrift darauf verlor die Hälfte ihres Kontrasts. Fast
+   deckend, die Unschärfe bleibt am Rand zu ahnen. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #toolbar.toolbar,
+  :root:not([data-theme="light"]) .ed-schwebe,
+  :root:not([data-theme="light"]) .home-ecke {
+    background: color-mix(in srgb, var(--sc) 96%, transparent)
+  }
+}
+
+:root[data-theme="dark"] #toolbar.toolbar,
+:root[data-theme="dark"] .ed-schwebe,
+:root[data-theme="dark"] .home-ecke {
+  background: color-mix(in srgb, var(--sc) 96%, transparent)
+}
+
+/* ══ NAVIGATION, VOR/ZURÜCK, ZOOM, EINBAND (12. 11. 2026) ═══════════════ */
+
+/* >>> Gemeldet: „bei Pages sieht die Leiste aus wie ein rechteckiges div“ <<<
+   Die Karte hatte links Abstand und rechts keinen: ihre rechten Ecken
+   stiessen an die Blattspalte, und die Rundung war dort nicht zu sehen.
+   Jetzt rundum frei. „Navigation“ wurde neben den drei Knöpfen
+   abgeschnitten: die Überschrift wird eine Spur kleiner, die Knöpfe rücken
+   zusammen. Breiter darf die Leiste nicht werden – bei 250 px zeichnete
+   der Finger in test:touch nicht mehr. */
+.side-panel.open {
+  margin: 12px 12px 12px 12px
+}
+
+.side-head {
+  padding: 12px 8px 8px 14px;
+  gap: 2px
+}
+
+.side-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+/* >>> Gewünscht: „Vor/Zurück und der Zoom etwas kleiner, nicht zu klein“ <<<
+   Von 48 auf 40 px – für den Finger reicht das noch (Apple und Google
+   nennen 44 bzw. 48 dp als Fläche, die Gruppe hat ringsum 3 px Rand). */
+.ed-schwebe {
+  padding: 3px;
+  border-radius: 12px
+}
+
+.ed-schwebe .tb-opt {
+  min-width: 40px;
+  height: 40px
+}
+
+.ed-schwebe .tb-opt svg {
+  width: 18px;
+  height: 18px
+}
+
+.ed-zoom .tb-zoom-val {
+  min-width: 52px;
+  font-size: 13px
+}
+
+/* >>> Enge Spalte <<<
+   Steht eine Unterlage oder die Navigation daneben, ist das Blatt schmaler,
+   das Fenster aber nicht – die @media-Regeln oben griffen nicht.
+   ui/spaltenbreite.js setzt .eng, sobald die Spalte unter 820 px fällt;
+   dann rücken Dock, Vor/Zurück und Zoom zusammen. */
+.editor-col.eng .ed-schritte {
+  left: 10px
+}
+
+.editor-col.eng .ed-zoom {
+  right: 14px
+}
+
+.editor-col.eng .ed-schwebe .tb-opt {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px
+}
+
+.editor-col.eng .ed-schwebe .tb-opt svg {
+  width: 16px;
+  height: 16px
+}
+
+.editor-col.eng .ed-zoom .tb-zoom-val {
+  min-width: 44px;
+  font-size: 12px
+}
+
+.editor-col.eng #toolbar .tb-mode,
+.editor-col.eng #toolbar .tb-opt {
+  min-width: 42px;
+  height: 42px
+}
+
+.editor-col.eng #toolbar.toolbar {
+  padding: 4px 6px;
+  border-radius: 14px
+}
+
+/* >>> Gemeldet: „die drei Punkte überlappen mit der Grösse des Hefts“, danach
+   „oben sehen sie nicht schön aus, ein langer Name läuft darüber“ <<<
+   Unten rechts lag das „⋯“ auf der Seitenzahl und ragte über die Kante;
+   neben dem Namen lief ein langer Name darunter durch, und dem Namen
+   dauerhaft Rand zu nehmen brach schon „Geschichte“ mitten im Wort um.
+   Jetzt sitzt es im leeren oberen Rand des Einbands, ÜBER der ersten
+   Zeile: der Name behält seine ganze Breite, und mit dem Finger (wo es
+   immer zu sehen ist) liegt es auf nichts. Klein und ohne Fläche, erst
+   beim Überfahren bekommt es eine. */
+.nb-card .nb-card-edit-btn {
+  top: 5px;
+  bottom: auto;
+  right: 6px;
+  width: 28px;
+  height: 20px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: rgba(30, 37, 48, .75);
+  font-size: 15px;
+  letter-spacing: 1px
+}
+
+.nb-card .nb-card-edit-btn:hover {
+  background: rgba(251, 251, 248, .7);
+  color: #1e2530
+}
+
+/* Für den Finger: unsichtbar grösser zu treffen, ohne grösser auszusehen */
+.nb-card .nb-card-edit-btn::before {
+  content: '';
+  position: absolute;
+  inset: -8px -6px -10px -10px
+}
+
+/* Die Fensterknöpfe der Übersicht standen hier bündig in der Ecke. Sie
+   sehen jetzt aus wie im Heft – siehe „das ✕ so weit vom Rand wie von
+   oben“ weiter oben. */
+
+/* In der Ecke unten links ein wenig Abstand vor der Pille, damit sie nicht
+   am Konto klebt; ihre Höhe (40 px) passt zu den Knöpfen dort (42 px) */
+.home-ecke .tbar-sync {
+  margin: 0 0 0 4px
+}
+
+/* ── Das Logo oben so weit vom Rand wie links ─────────────────────────
+   >>> Gewünscht: „links und oben ca. gleich viel Abstand“ <<<
+   Links steht es auf --rand (bündig über „Meine Hefte“), oben waren es
+   nur die 21 px, die die Mitte der Leiste übrig lässt. Es rückt um den
+   Unterschied hinunter, und die Übersicht beginnt um genau so viel später.
+
+   >>> Warum nicht einfach die Leiste höher <<<
+   Ihre Höhe (--tbar-hoehe) rechnet auch das Heft und der Zoom beim Öffnen
+   und Schliessen (ui/heftZoom.js, .zoom-oeffnet/.zoom-schliesst). Eine
+   Leiste, die nur in der Übersicht höher ist, wechselte mitten im Zoom ihre
+   Höhe. Der Abstand hängt deshalb an #view-home selbst: der ist nur in der
+   Übersicht und während des Zooms zu sehen, und dort jedes Mal gleich.
+   30 px ist die Höhe des Zeichens. */
+:root {
+  --logo-luft: max(0px, calc(var(--rand) - (var(--tbar-hoehe) - 30px) / 2))
+}
+
+.titlebar .home-logo {
+  position: relative;
+  top: var(--logo-luft)
+}
+
+/* >>> Gewünscht: „die feste Leiste oben, unter der das Gescrollte
+   verschwindet, ist viel zu hoch“ <<<
+   Der ganze Abstand stand als Rand ÜBER dem rollenden Bereich: in breiten
+   Fenstern verschwand der Inhalt gut 50 px unter dem Logo im Leeren. Jetzt
+   beginnt der rollende Bereich 15 px unter dem Logo (das sitzt 40 px höher
+   als --logo-luft, siehe unten), der Rest des Abstands ist Innenabstand der
+   Übersicht – sie steht ungescrollt genau da, wo sie war. */
+/* >>> Gewünscht (17. 11. 2026): „der Inkwells-Name ein bisschen weiter
+   oben und die Leiste dort nicht so hoch – das schaut beim Scrollen blöd
+   aus“ <<<
+   Das Logo sass 40 px unter der Mitte der Leiste, und der rollende Bereich
+   begann erst 15 px unter ihm: oben blieb ein fester Streifen von 111 px.
+   Jetzt steht das Logo in der Mitte der Leiste, auf einer Höhe mit den
+   Fensterknöpfen, und der rollende Bereich beginnt direkt unter der Leiste
+   (72 px). Ungerollt steht die Übersicht weiter da, wo sie war – der ganze
+   Abstand ist jetzt Innenabstand (.home-wrap oben). */
+:root {
+  --rollkante: 0px
+}
+
+#view-home {
+  margin-top: var(--rollkante);
+  height: calc(var(--app-h, 100vh) - var(--tbar-hoehe) - var(--rollkante))
+}
+
+body.hat-konflikt #view-home {
+  height: calc(var(--app-h, 100vh) - var(--tbar-hoehe) - var(--konflikt-hoehe) - var(--rollkante))
+}
+
+/* 16 px weniger: „die Übersicht noch ganz leicht nach oben“ (17. 11. 2026),
+   nachdem das Logo in die Leiste gerückt war und darunter viel Luft blieb */
+#view-home > .home-wrap {
+  padding-top: max(0px, calc(var(--logo-luft) - var(--rollkante) - 16px)) !important
+}
+
+/* ── Das zuletzt geöffnete Heft etwas kleiner, die Ecke etwas höher ──
+   >>> Gewünscht: „das zuletzt geöffnete Heft ein ganz kleines bisschen
+   kleiner und die Leiste darunter ein bisschen weiter oben“ <<<
+   330 px breit war es fast so hoch wie das Fenster frei lässt; 300 px
+   nehmen ihm nichts von seinem Vorrang vor dem Regal. Die Ecke unten links
+   stand mit 22 px dicht am Fensterrand. */
+.home-ecke {
+  bottom: 40px
+}
+
+/* ── Alles ein Stück höher, und Scrollen nur, wenn es nötig ist ──
+   >>> Gewünscht: „alles etwas nach oben, und wenn nicht nötig, dass es
+   nicht zu scrollen geht“ <<<
+   Über dem Inhalt lagen 8 px Innenabstand und bis zu 44 px Rand – unter
+   dem Logo, das selbst schon Luft hat. Beides entfällt.
+
+   Gescrollt wurde, weil das grosse Heft eine feste Grösse hatte: auf einem
+   Schirm mit 125 % Skalierung (rund 790 px Höhe) war die Seite ein paar
+   Pixel zu lang, obwohl nichts fehlte. Jetzt ist es höchstens so hoch, wie
+   das Fenster unter Leiste, Logo, „Zuletzt geöffnet“ (46 + 14 px), Datum
+   (14 + 24 px) und dem Platz für die Ecke unten (110 px) übrig lässt; die
+   Breite folgt aus 3 : 4. Mit vielen Heften im Regal wird weiter gescrollt –
+   dann ist es ja nötig. Die 110 px unten: die Ecke steht 40 px über dem
+   Rand und ist 50 px hoch, dazu 20 px Luft, damit das Datum beim Scrollen
+   nicht unter ihr verschwindet.
+
+   >>> Der Platz für die Ecke gehört nur unter die linke Spalte <<<
+   Stand er unter der ganzen Seite, rechnete er auch unter das Regal – und
+   das Regal steht rechts, die Ecke kommt ihm nie nahe. Mit zwei Reihen
+   Heften liess sich dann um leeren Grund scrollen, obwohl alles zu sehen
+   war. Jetzt trägt ihn die linke Spalte (24 px Seite + 86 px Spalte =
+   110 px); nur einspaltig (schmal, siehe oben) steht die Ecke unter allem
+   und der Platz wieder unter der ganzen Seite. */
+.home-wrap {
+  padding-top: 0;
+  padding-bottom: 24px
+}
+
+.home-continue {
+  padding-bottom: 86px
+}
+
+@media (max-width: 760px) {
+  .home-wrap {
+    padding-bottom: 110px
+  }
+
+  .home-continue {
+    padding-bottom: 0
+  }
+}
+
+.home-main {
+  margin-top: 0;
+  --heft-hoehe-max: calc(var(--app-h, 100vh) - var(--tbar-hoehe) - var(--logo-luft) - 212px);
+  grid-template-columns: minmax(160px, min(300px, calc(var(--heft-hoehe-max) * 3 / 4))) minmax(0, 1fr)
+}
+
+/* ── „Geteilte Dokumente“ ohne Dokumente: nicht höher als nötig ──
+   Nachgemessen bei 1440 × 852 mit zwei Reihen Heften und dem Hinweis
+   „Noch hat niemand etwas geteilt“: die Seite passte um 1 px. Leer trug
+   das Raster trotzdem seinen Abstand nach unten (32 px), der Hinweis als
+   Letztes noch einmal 24 px, und über der Überschrift standen 56 px.
+   Zusammen gut 70 px Reserve, bevor etwas scrollt. */
+.geteilt-titel {
+  margin-top: 40px
+}
+
+#shared-grid:empty {
+  margin-bottom: 0
+}
+
+#shared-panel .shared-hint {
+  margin-bottom: 0
+}
+
+/* ── Das Logo ein Stück näher an die Ecke ──
+   >>> Gewünscht: „das Logo mit Schrift noch ein bisschen nach oben und
+   links“ <<<
+   Je 40 px (erst 20, dann „noch einmal so viel“) – oben und links weiter
+   gleich viel Abstand, aber nicht mehr
+   bündig über dem Inhalt, sondern etwas davor. Seit dem 17. 11. 2026 steht
+   es oben ganz in der Mitte der Leiste (siehe --rollkante). Nur das Logo rückt; die
+   Übersicht darunter (--logo-luft an #view-home) bleibt, wo sie ist. In
+   schmalen Fenstern bleiben mindestens 12 px zum Rand. 16 px sind der
+   Innenabstand der Leiste links (.titlebar .tbar-l). */
+/* >>> Gewünscht (17. 11. 2026): „die Schrift noch leicht nach unten, dann
+   nach links, so dass links und oben gleich viel Platz ist“ <<<
+   8 px unter der Mitte der Leiste; das 30 px hohe Zeichen steht dann
+   (Leiste − 30) / 2 + 8 = 29 px unter dem Fensterrand – und genauso weit
+   vom linken. 16 px davon gibt schon der Innenabstand von .tbar-l. Die
+   Unterkante (64 px) bleibt in der Leiste, über dem rollenden Bereich. */
+.titlebar .home-logo {
+  --logo-ecke: calc((var(--tbar-hoehe) - 30px) / 2 + 8px);
+  top: 8px;
+  margin-left: calc(var(--logo-ecke) - 16px)
+}
+
+/* ══ DER SEITENKOPF (Entwurf E, 13. 11. 2026) ════════════════════════════
+   >>> Gewünscht: „die Seiten schöner, das oben ist sehr chaotisch“ <<<
+   Abgerundete Blätter (oben links etwas mehr), oben ein Strich in der
+   Abschnittsfarbe, der in der Ecke zu einem Tropfen anschwillt – der
+   Tropfen ist der Knopf für den Abschnitt (app.js, DER SEITENKOPF). Rechts
+   leise Datum · Seitenzahl und das ⋯.
+
+   >>> Was sich NICHT ändert <<<
+   Die Höhe des Kopfes (56 px, CFG.HDR), die Lage der Linien, Karos und
+   Punkte und der Textanfang. Alte Seiten sehen damit neu aus, aber nichts
+   auf ihnen verrutscht. Nur hier und nicht in css/pages.css: die Datei
+   geht auch an die Website (scripts/sync-share.js), deren Seiten ihren
+   eigenen Kopf behalten.
+
+   Ohne Abschnitt trägt der Kopf die Farbe des Hefts (--nb-farbe). */
+#pages-wrap .j-page {
+  --kopf-farbe: var(--sec-color, var(--nb-farbe, #b8b2a6));
+  border-radius: 28px 18px 18px 18px
+}
+
+#pages-wrap .j-page-hdr {
+  border-bottom: 0;
+  border-top: 3px solid var(--kopf-farbe);
+  border-radius: 28px 18px 0 0;
+  padding: 2px 10px 0 100px;
+  gap: 8px;
+  justify-content: flex-start
+}
+
+#pages-wrap .j-page-hdr.has-sec {
+  border-bottom: 0
+}
+
+/* Die rote Randlinie beginnt erst unter dem Kopf, statt durch ihn zu laufen.
+   >>> Gewünscht: „die senkrechte Linie dort, wo der Text anfängt“ <<<
+   Sie stand bei 64 px, der Text beginnt bei 72 px (.j-text in css/pages.css).
+   Nur die Linie rückt – der Text bleibt, wo er ist. */
+#pages-wrap .j-page.bg-ruled::after {
+  top: 56px;
+  left: 72px
+}
+
+/* Das Muster beginnt erst unter dem Kopf. Es wiederholte sich nach oben
+   bis hinein, und ohne den alten Kopfstrich fiel die Linie dort auf.
+
+   >>> Jede Linie bleibt, wo sie war <<<
+   Die Fläche beginnt 56 px tiefer, also rückt das Muster in ihr um genau
+   56 px nach oben (css/pages.css: 83, 75 und 63 px vom Blattrand). Text
+   und Handschrift sitzen danach auf denselben Linien wie vorher. */
+#pages-wrap .j-page.bg-ruled::before,
+#pages-wrap .j-page.bg-grid::before,
+#pages-wrap .j-page.bg-dots::before,
+#pages-wrap .j-page.bg-noten::before {
+  top: 56px
+}
+
+/* >>> Die Kachel ist genau eine Wiederholung hoch <<<
+   Sonst ist das Muster EIN Bild in Seitenhöhe, um den Versatz verschoben –
+   und den freien Streifen darüber füllt der Browser mit dem unteren Ende
+   einer Kopie. Weil die Seitenhöhe kein Vielfaches von 32 oder 64 ist,
+   stand dort eine Linie falsch (liniert 71 statt 82 px) oder gleich ein
+   ganzes falsches Notensystem (gemeldet mit Bild, 13. 11. 2026). */
+#pages-wrap .j-page.bg-ruled::before { background-position: 0 27px; background-size: 100% 32px }
+#pages-wrap .j-page.bg-grid::before { background-position: 0 19px, 0 0 }
+#pages-wrap .j-page.bg-dots::before { background-position: 0 7px }
+/* Notenpapier beginnt mit dem ersten VOLLSTÄNDIGEN System bei 98 px
+   (css/pages.css) – vorher hingen darüber zwei angeschnittene Linien
+   eines Systems, das im Kopf begann. */
+#pages-wrap .j-page.bg-noten::before { top: 98px; background-position: 0 0; background-size: 100% 64px }
+
+/* Der Tropfen: sitzt in der Ecke und läuft flach in den Strich aus. top:
+   -3px, weil der Strich der Rand des Kopfes ist und das Kind sonst
+   darunter anfinge. */
+#pages-wrap .pg-sec-btn.pg-tropfen {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 86px;
+  height: 34px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kopf-farbe);
+  font-size: 0;
+  cursor: pointer;
+  transition: filter .15s
+}
+
+#pages-wrap .pg-sec-btn.pg-tropfen svg {
+  display: block;
+  width: 86px;
+  height: 34px
+}
+
+#pages-wrap .pg-sec-btn.pg-tropfen:hover {
+  background: transparent;
+  color: var(--kopf-farbe);
+  filter: brightness(.9) saturate(1.15)
+}
+
+/* Datum · Seitenzahl: ruhige Jost statt Schreibmaschinenschrift */
+#pages-wrap .j-page-date,
+#pages-wrap .j-page-num,
+#pages-wrap .j-page-punkt {
+  font-family: var(--f-ui);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: #8c867b
+}
+
+#pages-wrap .j-page-date {
+  margin-left: auto
+}
+
+#pages-wrap .j-page-punkt {
+  color: #c4beb2
+}
+
+#pages-wrap .j-page-num {
+  font-weight: 500;
+  color: #6f6a60
+}
+
+/* Das ⋯ steht im Blatt, nicht mehr im Rand */
+#pages-wrap .j-page-actions {
+  margin-right: 0;
+  margin-left: 2px
+}
+
+#pages-wrap .pg-menu-btn {
+  width: 32px;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 8px;
+  color: #b0a898;
+  font-size: 17px
+}
+
+#pages-wrap .pg-menu-btn:hover {
+  background: rgba(0, 0, 0, .06);
+  color: #4a3d2e
+}
+
+/* Mit dem Finger: das ⋯ wird nicht kleiner als eine Fingerkuppe
+   (dieselbe Überlegung wie in css/responsive.css) */
+@media (any-pointer: coarse) {
+  #pages-wrap .pg-menu-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 21px
+  }
+}
+
+/* ══ GETEILTE HEFTE: DAS RECHT ALS RUHIGES SCHILD ════════════════════════
+   >>> Gemeldet: „das gelb eingerahmte ‚Nur lesen‘/‚Bearbeiten‘ ist hässlich,
+   z. B. auf einem grünen Heft, und ein bisschen klein“ <<<
+   Es war ein Rahmen in Gold und 8 px Großbuchstaben – auf jedem farbigen
+   Einband ein Fremdkörper. Jetzt ein Schild aus demselben hellen Papier wie
+   das ⋯ beim Überfahren, dunkle Schrift wie der Name, ein Zeichen davor
+   (Stift oder Auge). So passt es auf jede Heftfarbe. */
+.nb-card-role,
+.nb-card-role.can-edit {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 4px 11px 4px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(251, 251, 248, .74);
+  box-shadow: 0 1px 2px rgba(20, 25, 35, .12);
+  font-family: var(--f-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: .01em;
+  text-transform: none;
+  line-height: 1.2;
+  color: #1e2530
+}
+
+.nb-card-role .ic {
+  flex: none;
+  opacity: .8
+}
+
+/* ══ DIE SEITENZAHL STEHT UNTEN, AUCH NACH DEM ÜBERFAHREN ════════════════
+   >>> Gemeldet: „die Seitenzahl steht mal ganz unten, mal eine Zeile höher“ <<<
+   Die Dateigröße wird beim Überfahren hinter die Seitenzahl geschrieben
+   (ui/homeGrid.js) und danach nur durchsichtig gemacht. Sie nahm also
+   weiter Platz ein – und wo sie nicht mehr in die Zeile passte, brach sie
+   um und schob die Seitenzahl eine Zeile hinauf, bis zum Neuzeichnen der
+   Übersicht. Ohne Überfahren fällt sie jetzt ganz weg. */
+.nb-card:not(:hover) .nb-card-groesse {
+  display: none
+}
+
+/* ══ DIE LEISTE ÜBER EINEM GETEILTEN HEFT (13. 11. 2026) ═════════════════
+   >>> Gewünscht: „die gelbe Leiste oben soll nur kommen, wenn …; rechts die
+   Kugeln mit den Namen schöner im Design von Inkwells 2 und alle
+   nebeneinander, draufklicken bringt auf die Seite des anderen“ <<<
+   Wann sie steht, entscheidet core/dialogs.js (stelleGeteiltLeiste). Hier
+   nur das Aussehen: statt eines goldgelben Streifens über die ganze Breite
+   eine ruhige Karte wie die Navigation, mit Abstand und runden Ecken. Das
+   Recht als Schild mit Zeichen (Stift oder Auge), die Personen als
+   Kreis mit Vornamen in ihrer eigenen Farbe (ui/collab.js). */
+.shared-bar {
+  margin: 12px 16px 0;
+  padding: 7px 8px 7px 10px;
+  gap: 12px;
+  flex-wrap: nowrap;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sc);
+  box-shadow: var(--shad);
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  color: var(--md)
+}
+
+.shared-bar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 5px 12px 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sh2);
+  color: var(--hi);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none
+}
+
+/* Auge für „Nur lesen“, Stift für „Bearbeiten“ (Klasse aus core/dialogs.js) */
+.shared-bar-badge::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: currentColor;
+  opacity: .75;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg>") center / contain no-repeat
+}
+
+.shared-bar-badge.kann-schreiben::before {
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h4L19 9l-4-4L4 16z'/><path d='m13.5 6.5 4 4'/></svg>")
+}
+
+/* Sprechblase für „Kommentieren“ (core/dialogs.js) */
+.shared-bar-badge.kann-kommentieren::before {
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h16v11H9l-5 4z'/></svg>")
+}
+
+.shared-bar-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.shared-bar-warn {
+  padding: 4px 10px;
+  border: 0;
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  color: var(--red);
+  font-size: 12.5px
+}
+
+/* Die Personen: alle nebeneinander. Werden es zu viele, rollt die Reihe
+   waagerecht in sich, statt die Leiste umzubrechen. */
+.collab-people {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none
+}
+
+.collab-people::-webkit-scrollbar {
+  display: none
+}
+
+.collab-person {
+  --person: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 34px;
+  padding: 0 13px 0 3px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--person) 15%, var(--sc));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--person) 38%, transparent);
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s, box-shadow .15s
+}
+
+.collab-person:hover,
+.collab-person:focus-visible {
+  background: color-mix(in srgb, var(--person) 28%, var(--sc));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--person) 60%, transparent)
+}
+
+.collab-people .collab-person .collab-dot {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  cursor: inherit
+}
+
+.collab-person-name {
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.collab-mehr {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--md);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer
+}
+
+.collab-mehr:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.shared-bar .chat-open-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px
+}
+
+.shared-bar .chat-open-btn svg {
+  width: 18px;
+  height: 18px
+}
+
+.shared-bar .chat-open-btn.aktiv {
+  background: var(--sh2);
+  color: var(--gold)
+}
+
+.chat-open-dot {
+  top: 5px;
+  right: 5px;
+  background: var(--g4);
+  border-color: var(--sc)
+}
+
+/* Die Liste hinter dem ⋯ */
+.collab-card {
+  padding: 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sc);
+  box-shadow: var(--shad), 0 22px 44px -22px rgba(20, 25, 35, .5)
+}
+
+.collab-card-kopf {
+  padding: 4px 8px 10px;
+  font-family: var(--f-d);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hi)
+}
+
+.collab-card-zeile {
+  border-radius: 10px
+}
+
+.collab-face {
+  border: 0;
+  font-weight: 600
+}
+
+.collab-card-text strong {
+  font-size: 14px;
+  font-weight: 500
+}
+
+.collab-card-text small {
+  font-size: 12.5px
+}
+
+/* ══ CHAT UND KOMMENTARE ALS KARTEN (13. 11. 2026) ═══════════════════════
+   >>> Gewünscht: „der Chat soll so aussehen wie Inkwells 2 jetzt – das
+   Fenster und drinnen alles ein bisschen größer und schöner“, und „die
+   Kommentare auch: das Zeichen, das Fenster und alles“ <<<
+   Beide Leisten waren 268 px breite Flächen bis an die Fensterkante, mit
+   gesperrten Großbuchstaben im Kopf und 12-px-Schrift. Jetzt schweben sie
+   wie die Navigation und die Unterlagen: eine Karte mit Abstand, runden
+   Ecken und demselben Schatten, der Titel in Cormorant, der Inhalt in
+   Jost und eine Stufe grösser. Die Regeln in css/pages.css bleiben, wie sie
+   sind – die Datei geht auch an die Website (scripts/sync-share.js). */
+.chat-panel,
+.comment-panel {
+  background: transparent;
+  border-left: 0;
+  transition: margin .2s ease
+}
+
+.chat-panel.open,
+.comment-panel.open {
+  margin: 12px 12px 12px 0
+}
+
+.chat-panel-inner,
+.comment-panel-inner {
+  border-radius: 14px;
+  background: var(--sc)
+}
+
+.chat-panel.open .chat-panel-inner {
+  width: 340px;
+  box-shadow: var(--shad)
+}
+
+.comment-panel.open .comment-panel-inner {
+  width: 320px;
+  box-shadow: var(--shad)
+}
+
+.chat-panel-head,
+.comment-panel-head {
+  padding: 12px 8px 8px 18px;
+  border-bottom-color: transparent;
+  font-family: var(--f-d);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hi)
+}
+
+.chat-panel-head,
+.chat-list,
+.chat-typing,
+.chat-compose {
+  min-width: 340px
+}
+
+.comment-panel-head,
+.comment-panel-list {
+  min-width: 320px
+}
+
+/* ── Der Chat ── */
+.chat-list {
+  padding: 6px 14px 12px;
+  gap: 10px
+}
+
+.chat-leer,
+.chat-gesperrt {
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  line-height: 1.5
+}
+
+.chat-gesperrt {
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 12px
+}
+
+.chat-msg {
+  gap: 8px
+}
+
+.chat-face {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  font-family: var(--f-ui);
+  font-size: 11.5px;
+  font-weight: 600
+}
+
+.chat-face.klein {
+  width: 22px;
+  height: 22px;
+  font-size: 9px;
+  border: 2px solid var(--sc)
+}
+
+.chat-bubble {
+  max-width: 236px;
+  padding: 8px 12px 6px;
+  border: 0;
+  border-radius: 16px 16px 16px 5px;
+  background: var(--sh2)
+}
+
+.chat-msg.selbst .chat-bubble {
+  border-radius: 16px 16px 5px 16px;
+  background: color-mix(in srgb, var(--g2) 28%, var(--sc))
+}
+
+.chat-text {
+  font-family: var(--f-ui);
+  font-size: 14.5px;
+  line-height: 1.45
+}
+
+.chat-time {
+  margin-top: 2px;
+  font-family: var(--f-ui);
+  font-size: 11px;
+  color: var(--md)
+}
+
+.chat-zitat {
+  margin-bottom: 6px;
+  padding: 5px 9px;
+  border-left: 3px solid var(--g2);
+  border-radius: 4px 8px 8px 4px;
+  background: color-mix(in srgb, var(--hi) 6%, transparent)
+}
+
+.chat-zitat:hover {
+  background: color-mix(in srgb, var(--hi) 10%, transparent)
+}
+
+.chat-zitat-wer {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gold)
+}
+
+.chat-zitat-text {
+  font-size: 12.5px
+}
+
+.chat-akt-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--md)
+}
+
+.chat-antwort-bar {
+  min-width: 316px;
+  margin: 0 12px 2px;
+  padding: 8px 8px 8px 10px;
+  border-top: 0;
+  border-radius: 12px;
+  background: var(--sh2)
+}
+
+.chat-antwort-marke {
+  width: 3px;
+  background: var(--g2)
+}
+
+.chat-antwort-wer {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gold)
+}
+
+.chat-antwort-text {
+  font-size: 12.5px
+}
+
+.chat-antwort-weg {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px
+}
+
+.chat-typing {
+  padding: 4px 18px 6px
+}
+
+.chat-dots i {
+  width: 6px;
+  height: 6px
+}
+
+.chat-compose {
+  gap: 8px;
+  padding: 8px 12px 12px;
+  border-top: 0
+}
+
+.chat-compose textarea {
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--sh2);
+  font-family: var(--f-ui);
+  font-size: 14.5px;
+  line-height: 1.4;
+  max-height: 160px
+}
+
+.chat-compose textarea:focus {
+  border-color: var(--gd);
+  background: var(--sc)
+}
+
+.chat-send {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--sc)
+}
+
+.chat-send svg {
+  width: 17px;
+  height: 17px
+}
+
+.chat-send:hover {
+  background: var(--gb);
+  color: var(--sc)
+}
+
+.chat-send:disabled:hover {
+  background: var(--gold);
+  color: var(--sc)
+}
+
+/* ── Die Kommentare: Karte, Leiste, Griff, Knopf an der Auswahl ── */
+.comment-panel-list {
+  padding: 6px 14px 14px;
+  gap: 10px
+}
+
+.comment-panel-leer {
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  opacity: 1
+}
+
+.comment-card {
+  padding: 12px 14px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sc);
+  box-shadow: 0 12px 28px -20px rgba(20, 25, 35, .6), 0 0 0 1px var(--sb);
+  font-family: var(--f-ui);
+  transition: box-shadow .15s
+}
+
+.comment-layer .comment-card {
+  transition: top .16s ease, box-shadow .15s
+}
+
+.comment-panel-list .comment-card {
+  box-shadow: 0 0 0 1px var(--sb)
+}
+
+.comment-card:hover,
+.comment-card.aktiv,
+.comment-panel-list .comment-card:hover,
+.comment-panel-list .comment-card.aktiv {
+  box-shadow: 0 12px 28px -20px rgba(20, 25, 35, .6), 0 0 0 1.5px var(--gd)
+}
+
+.comment-card.resolved {
+  opacity: .58
+}
+
+.comment-card.schwebend {
+  box-shadow: var(--shad), 0 22px 44px -22px rgba(20, 25, 35, .55)
+}
+
+.comment-card-head {
+  gap: 10px;
+  margin-bottom: 8px
+}
+
+/* Der Kreis mit den Initialen (ui/comments.js) – überschreibt den
+   7-px-Punkt aus css/pages.css */
+.comment-face,
+.comment-card-dot.comment-face {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: var(--f-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  user-select: none
+}
+
+.comment-face.klein {
+  width: 22px;
+  height: 22px;
+  font-size: 9px;
+  margin-top: 1px
+}
+
+.comment-card-wer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25
+}
+
+.comment-card-author {
+  font-size: 13.5px;
+  font-weight: 600
+}
+
+.comment-card-time {
+  margin-left: 0;
+  font-size: 11.5px;
+  color: var(--md)
+}
+
+.comment-card-text {
+  font-size: 14px;
+  line-height: 1.5
+}
+
+.comment-card-edited {
+  font-size: 11.5px;
+  color: var(--md)
+}
+
+/* Liegt noch im Briefkasten (ui/kommentarPost.js) */
+.comment-card-wartet {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--md)
+}
+
+/* Die Stelle eines Kommentars, der noch im Briefkasten liegt: unterlegt
+   über die Highlight-Schnittstelle, ohne den Text anzufassen */
+::highlight(kommentar-post) {
+  background-color: rgba(255, 196, 61, .3);
+  text-decoration: underline dotted rgba(214, 158, 46, .9)
+}
+
+.comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sb)
+}
+
+.comment-reply {
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  font-size: 13.5px
+}
+
+.comment-reply-inhalt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  line-height: 1.4
+}
+
+.comment-reply-author {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hi)
+}
+
+.comment-reply-text {
+  font-size: 13.5px
+}
+
+.comment-reply-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--md)
+}
+
+.comment-reply-edit:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.comment-card-btns {
+  gap: 2px;
+  margin: 8px -6px 0;
+  flex-wrap: nowrap
+}
+
+.comment-card-btns .sm-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md);
+  font-family: var(--f-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap
+}
+
+.comment-card-btns .sm-action:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.comment-card-btns .sm-action.nur-zeichen {
+  width: 30px;
+  padding: 0;
+  justify-content: center
+}
+
+/* Bearbeiten und Löschen rücken nach rechts, weg von „Antworten“ */
+.comment-card-btns .sm-action:not(.nur-zeichen) + .nur-zeichen {
+  margin-left: auto
+}
+
+.comment-card-btns .sm-action.danger:hover {
+  border: 0;
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  color: var(--red)
+}
+
+@media (any-pointer: coarse) {
+  .comment-card-btns .sm-action {
+    min-height: 38px
+  }
+
+  .comment-card-btns .sm-action.nur-zeichen {
+    width: 38px
+  }
+}
+
+.comment-tab {
+  /* Wie die Reiter der Unterlagen (css/griffbereit.css): unter der
+     Abdunklung der Fenster (900). Mit 1240 aus pages.css blieb der Griff bei
+     offenem Fenster hell und anklickbar. Eins über den Reitern. */
+  z-index: 51;
+  gap: 5px;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 12px 0 0 12px;
+  background: var(--sc);
+  color: var(--md);
+  box-shadow: var(--shad)
+}
+
+.comment-tab:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.comment-tab-count {
+  font-size: 12px;
+  font-weight: 600
+}
+
+.comment-add-pop {
+  gap: 7px;
+  padding: 8px 14px 8px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sc);
+  box-shadow: var(--shad), 0 14px 30px -16px rgba(20, 25, 35, .55);
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  font-weight: 500
+}
+
+.comment-add-pop:hover {
+  background: var(--sh2)
+}
+
+.comment-add-pop .ic {
+  color: var(--gold)
+}
+
+/* ── Das Schreibfeld für Kommentare und Antworten (ui/comments.js) ── */
+.kommentar-feld {
+  position: fixed;
+  z-index: 1300;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: var(--sc);
+  box-shadow: var(--shad), 0 26px 50px -24px rgba(20, 25, 35, .6);
+  font-family: var(--f-ui);
+  animation: menue-auf .16s cubic-bezier(.2, .8, .2, 1)
+}
+
+.kommentar-feld-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-d);
+  font-size: 21px;
+  color: var(--hi)
+}
+
+.kommentar-feld-kopf .ic {
+  color: var(--gold)
+}
+
+.kommentar-feld-zitat {
+  padding: 6px 10px;
+  border-left: 3px solid var(--g5);
+  border-radius: 4px 8px 8px 4px;
+  background: color-mix(in srgb, var(--g5) 12%, transparent);
+  color: var(--md);
+  font-size: 13px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere
+}
+
+.kommentar-feld textarea {
+  width: 100%;
+  min-height: 78px;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--sb2);
+  border-radius: 12px;
+  background: var(--sp);
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 14.5px;
+  line-height: 1.45;
+  outline: none
+}
+
+.kommentar-feld textarea:focus {
+  border-color: var(--gd);
+  background: var(--sc)
+}
+
+.kommentar-feld-knoepfe {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px
+}
+
+.kommentar-feld-ab,
+.kommentar-feld-ok {
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer
+}
+
+.kommentar-feld-ab {
+  background: transparent;
+  color: var(--md)
+}
+
+.kommentar-feld-ab:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.kommentar-feld-ok {
+  background: var(--gold);
+  color: var(--sc)
+}
+
+.kommentar-feld-ok:hover {
+  background: var(--gb)
+}
+
+.kommentar-feld-ok:disabled {
+  opacity: .4;
+  cursor: default;
+  background: var(--gold)
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kommentar-feld {
+    animation: none
+  }
+}
+
+/* Steht die Leiste über dem Heft, beginnen die Unterlagen-Reiter darunter –
+   sonst lagen sie am Rand über dem Schild „Bearbeiten“ bzw. dem Chat-Knopf.
+   Sie bleiben in der Mitte, nur um die Höhe der Leiste kürzer.
+   >>> Eine Klasse, kein :has <<<
+   Hier stand body:has(#shared-bar[style*="flex"]). Damit prüfte Chromium
+   bei JEDER Änderung eines style-Attributs im ganzen Dokument die Stile
+   neu – und beim Öffnen eines Hefts ändern sich Hunderte. Das Öffnen
+   ruckelte davon (gemeldet: „die Öffnen-Animation ist nicht mehr so
+   smooth“). core/dialogs.js setzt .geteilt-leiste-da. */
+body.geteilt-leiste-da .griff-reiter {
+  top: calc(50% + 34px);
+  height: calc(76vh - 68px)
+}
+
+/* ══ DAS LADE-REGAL BEIM START (ui/homeGrid.js, zeigeLadeRegal) ══════════
+   >>> Gewünscht: „die Einbände atmen, bis geladen ist“ <<<
+   Solange ein Heft gelesen wird, steht sein Einband blass in seiner Farbe
+   da und atmet: die Farbe schwillt leise an und ab. Die Karten sind dabei
+   um eine Spur gegeneinander versetzt (--n), so geht eine sanfte Welle
+   durchs Regal statt eines Gleichtakts. Es läuft endlos – aufgehört wird,
+   wenn das Heft da ist (.nb-geladen), nicht nach einer festen Zeit.
+   Gemischt wird mit dem Grund (--sh), nicht mit dem Papier: so bleibt der
+   Einband auch im dunklen Thema zurückhaltend, bis er wirklich da ist. */
+@keyframes heft-atmet {
+  0%, 100% { background-color: color-mix(in oklab, var(--nb-color, var(--g2)) 18%, var(--sh)) }
+  50% { background-color: color-mix(in oklab, var(--nb-color, var(--g2)) 36%, var(--sh)) }
+}
+
+@keyframes heft-ruecken-atmet {
+  0%, 100% { opacity: .35 }
+  50% { opacity: .6 }
+}
+
+.nb-card.nb-laedt,
+.home-continue-cover.nb-laedt {
+  pointer-events: none;
+  cursor: default
+}
+
+.nb-card.nb-laedt .nb-card-body,
+.home-continue-cover.nb-laedt {
+  animation: heft-atmet 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--n, 0) * -140ms)
+}
+
+.nb-card.nb-laedt .nb-card-spine {
+  animation: heft-ruecken-atmet 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--n, 0) * -140ms)
+}
+
+.home-continue-cover.nb-laedt {
+  box-shadow: inset 10px 0 0 color-mix(in oklab, var(--nb-color, var(--g2)) 45%, var(--sh)), 0 0 0 1px var(--sb)
+}
+
+/* Gelesen: von der blassen Farbe in die volle, Name und Seitenzahl blenden
+   dazu ein. --gelesen-vor setzt die Bewegung nach einem Neuzeichnen dort
+   fort, wo sie stand (ui/homeGrid.js, geradeGelesen). */
+@keyframes heft-erscheint {
+  from { background-color: color-mix(in oklab, var(--nb-color, var(--g2)) 36%, var(--sh)) }
+}
+
+@keyframes heft-text-erscheint {
+  from { opacity: 0; transform: translateY(4px) }
+}
+
+@keyframes heft-ruecken-erscheint {
+  from { opacity: .6 }
+}
+
+.nb-card.nb-geladen .nb-card-body,
+.home-continue-cover.nb-geladen {
+  animation: heft-erscheint .65s ease-out both;
+  animation-delay: var(--gelesen-vor, 0ms)
+}
+
+.nb-card.nb-geladen .nb-card-spine {
+  animation: heft-ruecken-erscheint .65s ease-out both;
+  animation-delay: var(--gelesen-vor, 0ms)
+}
+
+.nb-card.nb-geladen .nb-card-name,
+.nb-card.nb-geladen .nb-card-meta,
+.home-continue-cover.nb-geladen .home-continue-name,
+.home-continue-cover.nb-geladen .home-continue-meta {
+  animation: heft-text-erscheint .65s ease-out both;
+  animation-delay: var(--gelesen-vor, 0ms)
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-card.nb-laedt .nb-card-body,
+  .home-continue-cover.nb-laedt {
+    animation: none;
+    background-color: color-mix(in oklab, var(--nb-color, var(--g2)) 26%, var(--sh))
+  }
+
+  .nb-card.nb-laedt .nb-card-spine {
+    animation: none;
+    opacity: .45
+  }
+
+  .nb-geladen,
+  .nb-geladen * {
+    animation: none !important
+  }
+}
+
+/* ══ DIE LADEFEDER (ui/ladefeder.js) ═════════════════════════════════════
+   Die Feder aus dem Zeichen von Inkwells (hell: schwarz, dunkel: weiss) schreibt auf
+   durchlaufendem Papier; die Linie wechselt fliessend die Gartenfarben.
+   Sie erscheint erst nach einem Augenblick –
+   was schneller geladen ist, soll nicht aufblitzen. */
+@keyframes ladefeder-auf {
+  from { opacity: 0; transform: translateY(4px) }
+  to { opacity: 1; transform: none }
+}
+
+@keyframes ladefeder-schwebe-auf {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.97) }
+  to { opacity: 1; transform: translate(-50%, -50%) }
+}
+
+.ladefeder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: ladefeder-auf .3s ease .25s forwards;
+  pointer-events: none
+}
+
+/* Die Leinwand hat eine feste Größe in CSS-Pixeln (ui/ladefeder.js, B × H);
+   gezeichnet wird scharf in der Auflösung des Bildschirms. Feder, Linie
+   und Farben malt das Skript selbst – auch die weisse Feder im
+   dunklen Thema. */
+.ladefeder canvas {
+  display: block;
+  width: 200px;
+  height: 64px;
+  max-width: 100%
+}
+
+.ladefeder-text {
+  font-family: var(--f-ui);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--md);
+  text-align: center;
+  font-variant-numeric: tabular-nums
+}
+
+/* Frei schwebend in der Mitte, für Arbeiten am ganzen Fenster */
+.ladefeder-schwebe {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 2000;
+  min-width: 260px;
+  padding: 24px 32px 20px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--sc) 94%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow: var(--shad), 0 26px 50px -26px rgba(20, 25, 35, .55);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: ladefeder-schwebe-auf .3s cubic-bezier(.2, .7, .2, 1) .3s forwards
+}
+
+.ladefeder-schwebe .ladefeder {
+  opacity: 1;
+  animation: none
+}
+
+/* In den Unterlagen: mittig in der Fläche, mit Luft nach oben */
+.griff-satz .ladefeder {
+  padding: 56px 12px 24px
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladefeder,
+  .ladefeder-schwebe {
+    animation-duration: .01s
+  }
+}
+
+/* ══ FENSTERKNÖPFE IM HEFT, HELLES THEMA ══════════════════════════════════
+   >>> Gemeldet: „Minimieren und Verkleinern ändern sich im Heft beim
+   Überfahren fast gar nicht“ <<<
+   Sie bekamen --sh2 als Fläche – im hellen Thema fast derselbe Ton wie die
+   Titelleiste im Heft. Jetzt eine leichte Abdunklung aus der Schriftfarbe,
+   und das Zeichen wird kräftiger. Das ✕ behält sein Rot. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .wbtn:not(.x):hover {
+    background: color-mix(in srgb, var(--hi) 11%, transparent);
+    color: var(--hi)
+  }
+}
+
+:root[data-theme="light"] .wbtn:not(.x):hover {
+  background: color-mix(in srgb, var(--hi) 11%, transparent);
+  color: var(--hi)
+}
+
+/* ══ HINWEIS BEIM ZIEHEN DES DOCKS (ui/dock.js) ══════════════════════════
+   Steht unten zu wenig Platz, rastet das Dock dort nicht ein. Damit man
+   versteht warum, steht beim Ziehen in die Nähe des unteren Rands dieser
+   Hinweis da – ruhig wie die übrigen schwebenden Teile, nichts zum Klicken. */
+@keyframes dock-hinweis-auf {
+  from { opacity: 0; transform: translate(-50%, calc(-100% + 6px)) }
+  to { opacity: 1; transform: translate(-50%, -100%) }
+}
+
+.dock-hinweis {
+  position: fixed;
+  z-index: 1500;
+  transform: translate(-50%, -100%);
+  padding: 9px 16px 9px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sc) 94%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shad), 0 0 0 1.5px color-mix(in srgb, var(--red) 45%, transparent);
+  color: var(--hi);
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: dock-hinweis-auf .18s ease-out
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-hinweis {
+    animation: none
+  }
+}
+
+/* ══ RECHTES DOCK UND KOMMENTAR-GRIFF (ui/comments.js, setzeGriffLage) ═══
+   >>> Gemeldet: „die Kommentar-Bubble liegt manchmal auf dem Dock, wenn es
+   rechts steht und aufgeklappt ist“ <<<
+   Aufgeklappt reichte ein rechtes Dock fast über die ganze Höhe der Spalte –
+   für den Griff blieb daneben kein Platz. Solange der Griff da ist, rückt
+   das Dock deshalb tiefer und wird etwas kürzer; oben in der Spalte bleiben
+   gut 90 px für den Griff. Unten endet es weiterhin über dem Zoom. */
+body.kommentar-griff-da #toolbar.dock-rechts {
+  top: calc(50% + 6px);
+  max-height: calc(100% - 180px)
+}
+
+/* ══ MILCHGLAS: DAS BLATT ROLLT UNTER DIE TITELLEISTE ════════════════════
+   >>> Gemeldet: „da der Heftname nicht mehr in der Mitte ist, schaut es
+   komisch aus, dass dort noch die Leiste ist – die Blätter verschwinden
+   darunter“ <<<
+   Die Leiste war ein dunkler Balken, an dessen Unterkante das Blatt hart
+   abbrach. Jetzt ist sie Milchglas: das Blatt rollt bis an den oberen
+   Fensterrand und scheint verschwommen durch. Ganz weg sollte sie nicht –
+   unter Name und Knöpfen direkt Papier war „hässlich“; das Glas hält dort
+   genug Abstand. Ausgewählt aus fünf Entwürfen (Verlauf, Inseln, weiche
+   Inseln, Glas, offene Mitte), 17. 11. 2026.
+
+   Nur die BLATTSPALTE rückt nach oben: die Ansicht wird um die Höhe der
+   Leiste länger und nach oben gezogen, alles andere darin (Navigation,
+   Kommentare, Chat, Unterlagen) wieder um genau so viel nach unten
+   geschoben. Das Blatt beginnt in Ruhe an derselben Stelle wie vorher
+   (padding-top), scroll-padding-top hält scrollIntoView – und die eigene
+   Rollleiste (ui/rollleiste.js liest den Wert) – unter dem Glas hervor.
+
+   Nicht bei einem Konfliktband (es steht zwischen Leiste und Ansicht) und
+   nicht im geteilten Dokument (sein Streifen steht oben in der Spalte):
+   dort bleibt alles wie zuvor, nur die Leiste ist auch dann Glas. */
+body.im-heft .titlebar {
+  background: color-mix(in srgb, var(--desk) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2)
+}
+
+body.im-heft:not(.hat-konflikt):not(.geteilt-leiste-da) #view-journal {
+  margin-top: calc(-1 * var(--tbar-hoehe));
+  height: var(--app-h, 100vh)
+}
+
+body.im-heft:not(.hat-konflikt):not(.geteilt-leiste-da) .journal-layout {
+  padding-top: var(--tbar-hoehe)
+}
+
+body.im-heft:not(.hat-konflikt):not(.geteilt-leiste-da) .editor-col {
+  margin-top: calc(-1 * var(--tbar-hoehe))
+}
+
+body.im-heft:not(.hat-konflikt):not(.geteilt-leiste-da) .pg-scroll {
+  padding-top: calc(28px + var(--tbar-hoehe));
+  scroll-padding-top: var(--tbar-hoehe)
+}
+
+/* ══ AUSGEBLENDETE HEFTE ═════════════════════════════════════════════════
+   Ganz unten in der Übersicht: ein ruhiger Knopf mit Zahl, darunter beim
+   Aufklappen die ausgeblendeten Karten – eigene und geteilte
+   (core/ausgeblendet.js). Die Karten etwas blasser, damit man auf einen
+   Blick sieht, dass sie nicht zur gewohnten Reihe gehören. */
+.ausgeblendet-bereich {
+  margin: 48px 0 24px
+}
+
+.ausgeblendet-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--md);
+  font-family: var(--f-ui);
+  font-size: var(--fs-m);
+  cursor: pointer
+}
+
+.ausgeblendet-knopf:hover {
+  background: var(--sh2);
+  color: var(--hi)
+}
+
+.ausgeblendet-zahl {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--sh2);
+  font-size: var(--fs-s);
+  text-align: center
+}
+
+.ausgeblendet-pfeil {
+  transition: transform .18s ease
+}
+
+.ausgeblendet-knopf[aria-expanded="true"] .ausgeblendet-pfeil {
+  transform: rotate(180deg)
+}
+
+.ausgeblendet-inhalt {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px
+}
+
+.nb-card.nb-card-ausgeblendet {
+  opacity: .72
+}
+
+.nb-card.nb-card-ausgeblendet:hover {
+  opacity: 1
+}

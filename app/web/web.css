@@ -1,0 +1,43 @@
+/* ══════════════════════════════════════════════════════════════════════
+   INKWELLS IM BROWSER (iPad, Mac) – was sich gegenüber dem Fenster von
+   Windows ändert. Kommt als letztes Stylesheet, damit es gewinnt.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Kein eigenes Fenster: Minimieren, Maximieren, Schließen macht der Browser oder das iPad */
+.wbtn, .window-controls-divider { display: none !important; }
+
+/* Doppeltippen vergrößert sonst die ganze Seite (Safari); gezoomt wird im Heft selbst */
+html, body { touch-action: manipulation; overscroll-behavior: none; }
+
+/* Langes Drücken mit Stift oder Finger auf dem Blatt: keine Lupe, kein Menü „Kopieren“, kein Markieren */
+.j-canvas, .j-page, canvas {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Getippter Text bleibt markierbar */
+.j-text, .j-text * { -webkit-user-select: text; user-select: text; }
+
+/* Vom Home-Bildschirm: die Leiste des iPads liegt über der Seite */
+@media (display-mode: standalone) {
+  body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+}
+
+/* Was es in der Web-App (noch) nicht gibt: Konto, Cloud, Teilen und Live-Raum brauchen eine Anmeldung, Iris einen
+   Schlüssel im Tresor von Windows, Unterlagen Dateien auf der Festplatte, Meldungen das Betriebssystem. */
+#btn-profile, #btn-doc-share, #ctx-share, #tab-shared, #shared-panel,
+.settings-group:has(#save-location-display), .settings-group:has(#settings-open-account),
+#settings-tab-iris, #settings-tab-mitteilungen { display: none !important; }
+
+/* „Funktioniert jetzt auch ohne Internet“ (web/start.js) */
+#web-bereit {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9000;
+  display: flex; align-items: center; gap: 16px; max-width: min(560px, calc(100vw - 32px)); padding: 12px 12px 12px 20px;
+  border-radius: 16px; background: #2c3440; color: #fbfbf8; font: 400 16px/1.4 'Jost', system-ui, sans-serif;
+  box-shadow: 0 16px 40px -16px #1e2530a6;
+}
+#web-bereit button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #fbfbf826; color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
+#web-bereit button[hidden] { display: none; }
+#btn-griff, [data-einfuegen="unterlagen"], [data-einfuegen="matheki"], #pgctx-hs-lesen, #pgctx-hs-zeigen, #pgctx-hs-blatt { display: none !important; }
+/* Das Heft als Datei geht nur ganz – die Wahl der Seiten gilt dafür nicht */
+#ov-export:has(input[value="jrnl"]:checked) :is(div:has(> .opt-radio-list input[name="export-scope"]), #export-sec-block) { display: none !important; }

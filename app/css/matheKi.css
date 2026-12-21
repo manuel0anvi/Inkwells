@@ -1,0 +1,633 @@
+/* ══════════════════════════════════════════════════════════════════════
+   MATHE-KI (ui/matheKi.js)
+
+   Drei Teile:
+     · der Glanz – ein kreisender Regenbogen um das Eingekreiste, solange
+       die KI nachdenkt. Er liegt als SVG IN der Seite und rollt mit.
+     · die Fangfläche – über den Seiten, solange das Werkzeug auf eine
+       Schlinge wartet; ihr Rand leuchtet, damit man sieht, dass gerade
+       nicht gezeichnet wird.
+     · die Karte – Glas neben der Rechnung, mit dem Urteil zuerst und dem
+       Rest auf Klick.
+
+   Die Farben des Regenbogens stehen in ui/matheKi.js (FARBEN) und hier
+   in --mk-bogen; sie sollen in beiden Themen gleich sein – sie sind das
+   Zeichen „hier denkt die KI", nicht Teil des Papiers.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --mk-bogen: #3b82f6, #8b5cf6, #ec4899, #f97316, #facc15, #22d3ee, #3b82f6;
+  --mk-glas: color-mix(in srgb, var(--sc) 82%, transparent);
+  --mk-flaeche: color-mix(in srgb, var(--hi) 6%, transparent);
+  --mk-flaeche-an: color-mix(in srgb, var(--hi) 11%, transparent);
+  --mk-gut: #2f8f5b;
+  --mk-gut-bg: rgba(47, 143, 91, .12);
+  --mk-schlecht: #d0453f;
+  --mk-schlecht-bg: rgba(208, 69, 63, .11);
+  --mk-unsicher: #b7791f;
+  --mk-unsicher-bg: rgba(183, 121, 31, .13);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mk-gut: #5fc58e;
+    --mk-gut-bg: rgba(95, 197, 142, .14);
+    --mk-schlecht: #ff7a73;
+    --mk-schlecht-bg: rgba(255, 122, 115, .13);
+    --mk-unsicher: #f0b45a;
+    --mk-unsicher-bg: rgba(240, 180, 90, .14);
+  }
+}
+:root[data-theme="dark"] {
+  --mk-gut: #5fc58e;
+  --mk-gut-bg: rgba(95, 197, 142, .14);
+  --mk-schlecht: #ff7a73;
+  --mk-schlecht-bg: rgba(255, 122, 115, .13);
+  --mk-unsicher: #f0b45a;
+  --mk-unsicher-bg: rgba(240, 180, 90, .14);
+}
+
+@property --mk-winkel {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ── Der Schimmer (ui/matheKi.js, zeigeGlanz) ─────────────────────
+   Zwei Leinwände über den eingekreisten Strichen: unten das Leuchten
+   (weichgezeichnet), oben das Farbband auf der Schrift selbst. */
+.mk-glanz {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+}
+.mk-glanz canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mk-glanz .mk-glanz-schein { filter: blur(5px); opacity: .85; }
+
+.mk-marke {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* ── Markierte Schritte auf der Seite ──────────────────────────────── */
+.mk-marke .mk-marke-flaeche { fill: rgba(208, 69, 63, .1); animation: mk-einblenden .3s ease both; }
+.mk-marke-hover .mk-marke-flaeche { fill: rgba(59, 130, 246, .14); }
+.mk-marke .mk-marke-welle {
+  stroke: #d0453f;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: mk-anstreichen .5s ease-out .15s forwards;
+}
+@keyframes mk-anstreichen { to { stroke-dashoffset: 0; } }
+@keyframes mk-einblenden { from { opacity: 0; } }
+
+/* ── Der Reiter „Iris" in den Einstellungen ─────────────────────────
+   Dieselbe Zeile wie bei den Chat-Meldungen: Schalter links, Name und
+   Erklärung rechts. Der Funke vor dem Namen ist das Zeichen von Iris. */
+.iris-titel { display: flex; align-items: center; gap: 8px; }
+.iris-funke {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(135deg, #4f7cff, #9b5cff 45%, #ff4fa3 75%, #ff8a3d);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 2.5l1.9 5.6 5.6 1.9-5.6 1.9L11 17.5l-1.9-5.6L3.5 10l5.6-1.9z'/%3E%3Cpath d='M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.iris-schalter { background: var(--sidebar-bg); padding: 12px; border-radius: 6px; align-items: flex-start; gap: 12px; }
+/* Die Einstellungen setzen eine Zeile sonst rechts neben die Überschrift (css/neuentwurf.css) – zwei
+   Schalter lägen dort übereinander. Diese hier gehen über die ganze Breite, einer unter dem anderen. */
+.settings-modal .settings-group > .settings-row.iris-schalter {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-self: stretch;
+  margin-top: 8px;
+}
+.iris-schalter-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* Was zu einem Schalter gehört, steht eingerückt darunter – blass, solange er aus ist */
+.settings-modal .settings-group > .iris-unterpunkte { grid-column: 1 / -1; }
+.iris-unterpunkte {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 4px 12px;
+  padding: 4px 0 4px 16px;
+  border-left: 2px solid var(--sb);
+  transition: opacity .15s ease;
+}
+.iris-unterpunkte.aus { opacity: .45; pointer-events: none; }
+/* Dieselbe Falle wie im Fenster (css/modals.css, .hs-modal .hs-haken): „.modal input" zieht jedes
+   Eingabefeld auf volle Breite – das Häkchen schob die Seite seitwärts aus dem Reiter. */
+.iris-unterpunkte .hs-haken input[type="checkbox"] { flex: none; width: 18px; height: 18px; padding: 0; margin: 1px 0 0; accent-color: var(--gold); cursor: pointer; }
+.iris-unterkopf { font-weight: 600; font-size: 13.5px; color: var(--hi); margin-top: 2px; }
+.iris-unterpunkte .settings-hint { margin: 0; }
+.iris-knoepfe { display: flex; margin-top: 4px; }
+.iris-schalter-text .settings-hint { margin: 0; }
+
+/* ── Das Schild beim Warten ─────────────────────────────────────────── */
+.mk-warten {
+  position: fixed;
+  z-index: 1440;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 11px;
+  border-radius: 999px;
+  background: var(--mk-glas);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 8px 28px -10px rgba(20, 24, 40, .45), 0 0 0 1px var(--sb);
+  color: var(--hi);
+  font: 500 13px/1.3 var(--f-ui);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .3s cubic-bezier(.2, .9, .3, 1.2);
+}
+.mk-warten.an { opacity: 1; transform: none; pointer-events: auto; }
+.mk-warten.lang .mk-warten-text { color: var(--mk-unsicher); }
+.mk-warten .mk-funke { animation: mk-funkeln 1.6s ease-in-out infinite; }
+@keyframes mk-funkeln {
+  0%, 100% { transform: scale(1) rotate(0); opacity: .85; }
+  50% { transform: scale(1.15) rotate(12deg); opacity: 1; }
+}
+
+/* ── Die Fangfläche ────────────────────────────────────────────────── */
+.mk-fang {
+  position: fixed;
+  z-index: 1350;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+/* Der leuchtende Rand: dasselbe Zeichen wie der Glanz, nur um die ganze Fläche */
+.mk-fang-rahmen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 14px;
+  padding: 3px;
+  background: conic-gradient(from var(--mk-winkel), var(--mk-bogen));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(6px);
+  opacity: .85;
+  animation: mk-drehen 4s linear infinite, mk-einblenden .3s ease both;
+}
+@keyframes mk-drehen { to { --mk-winkel: 360deg; } }
+
+.mk-fang-linie {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mk-fang-linie path {
+  fill: none;
+  stroke: #8b5cf6;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(139, 92, 246, .7)) drop-shadow(0 0 10px rgba(236, 72, 153, .45));
+}
+
+.mk-fang-hinweis {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 7px 8px 7px 12px;
+  border-radius: 999px;
+  background: var(--mk-glas);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 8px 28px -10px rgba(20, 24, 40, .45), 0 0 0 1px var(--sb);
+  color: var(--hi);
+  font: 500 13px/1.3 var(--f-ui);
+  animation: mk-hereinfallen .35s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+.mk-fang-hinweis.nichts { animation: mk-wackeln .4s ease; }
+@keyframes mk-hereinfallen { from { opacity: 0; transform: translate(-50%, -8px) scale(.97); } }
+@keyframes mk-wackeln {
+  20% { transform: translateX(calc(-50% - 6px)); }
+  40% { transform: translateX(calc(-50% + 5px)); }
+  60% { transform: translateX(calc(-50% - 3px)); }
+  80% { transform: translateX(calc(-50% + 2px)); }
+}
+
+.mk-funke {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  /* Der Funke trägt den Regenbogen, sonst nichts in der Karte – ein Zeichen genügt */
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6 40%, #ec4899 70%, #f97316);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 2.5l1.9 5.6 5.6 1.9-5.6 1.9L11 17.5l-1.9-5.6L3.5 10l5.6-1.9z'/%3E%3Cpath d='M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mk-funke svg { display: none; }
+
+.mk-fang-ab,
+.mk-zu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mk-flaeche);
+  color: var(--md);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.mk-fang-ab:hover,
+.mk-zu:hover { background: var(--mk-flaeche-an); color: var(--hi); }
+.mk-fang-ab svg,
+.mk-zu svg { width: 12px; height: 12px; }
+
+/* Der Eintrag im „+"-Menü trägt den Funken in seiner Farbe */
+.insert-item.insert-matheki .insert-icon { color: #8b5cf6; }
+.ink-sel-btn.ink-sel-mathe { color: #8b5cf6; }
+
+/* ── Die Karte ─────────────────────────────────────────────────────── */
+.mk-karte {
+  position: fixed;
+  z-index: 1450;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(70vh, 640px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--mk-glas);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 24px 60px -24px rgba(20, 24, 40, .55), 0 2px 8px -2px rgba(20, 24, 40, .18), 0 0 0 1px var(--sb);
+  color: var(--hi);
+  font: 400 14px/1.5 var(--f-ui);
+  opacity: 0;
+  transform: translateY(8px) scale(.96);
+  transform-origin: top left;
+  transition: opacity .22s ease, transform .38s cubic-bezier(.2, .9, .3, 1.18);
+}
+.mk-karte.an { opacity: 1; transform: none; }
+.mk-karte.zu { opacity: 0; transform: scale(.97); transition: opacity .16s ease, transform .16s ease; }
+
+/* Ein Hauch Regenbogen am Rand – kräftiger, solange eine Frage läuft */
+.mk-karte::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(from var(--mk-winkel), var(--mk-bogen));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: .35;
+  transition: opacity .3s ease;
+}
+.mk-karte.denkt::before { opacity: 1; animation: mk-drehen 2.4s linear infinite; }
+
+.mk-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 4px 16px;
+}
+.mk-titel { font-weight: 600; letter-spacing: .01em; }
+.mk-modell {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--md);
+  font-size: 11px;
+}
+
+.mk-koerper {
+  overflow-y: auto;
+  padding: 6px 16px 10px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--hi) 25%, transparent) transparent;
+}
+.mk-koerper::-webkit-scrollbar { width: 6px; }
+.mk-koerper::-webkit-scrollbar-button { display: none; height: 0; }
+.mk-koerper::-webkit-scrollbar-track { background: transparent; }
+.mk-koerper::-webkit-scrollbar-thumb { border-radius: 3px; background: color-mix(in srgb, var(--hi) 25%, transparent); }
+
+/* ── Was erkannt wurde ──────────────────────────────────────────────
+   Ruhig und zurückgenommen über dem Urteil: man soll es lesen können,
+   es soll ihm aber nicht die Schau stehlen. */
+.mk-erkannt {
+  margin-bottom: 10px;
+  padding: 9px 11px 10px;
+  border-radius: 13px;
+  border: 1px dashed color-mix(in srgb, var(--hi) 22%, transparent);
+}
+.mk-erkannt.bearbeitet { border-style: solid; border-color: rgba(139, 92, 246, .55); }
+.mk-erkannt-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mk-erkannt-titel {
+  color: var(--md);
+  font: 600 11px/1.3 var(--f-ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.mk-erkannt-marke {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, .14);
+  color: #8b5cf6;
+  font-size: 11px;
+}
+.mk-erkannt-stift {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 9px 3px 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--md);
+  font: 500 12px/1.2 var(--f-ui);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.mk-erkannt-stift:hover { background: var(--mk-flaeche); color: var(--hi); }
+.mk-erkannt-stift svg { width: 13px; height: 13px; }
+.mk-erkannt-zeilen { display: flex; flex-direction: column; gap: 2px; }
+.mk-erkannt-zeile { font-size: 15px; overflow-x: auto; overflow-y: hidden; }
+.mk-erkannt-vorschau { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--sb); }
+.mk-erkannt-vorschau:empty { display: none; }
+.mk-erkannt-feld {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 2px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mk-flaeche);
+  color: var(--hi);
+  font: 400 14px/1.55 'DM Mono', ui-monospace, monospace;
+  resize: vertical;
+  outline: none;
+}
+.mk-erkannt-feld:focus { background: var(--mk-flaeche-an); box-shadow: 0 0 0 2px rgba(139, 92, 246, .35); }
+.mk-erkannt-hinweis { margin-top: 6px; color: var(--md); font-size: 11.5px; line-height: 1.4; }
+
+/* Die Formelfelder (MathLive): ein Feld je Schritt, so ruhig wie die Fläche darum */
+.mk-felder { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.mk-formelfeld {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mk-flaeche);
+  color: var(--hi);
+  font-size: 18px;
+  outline: none;
+  --caret-color: #8b5cf6;
+  --selection-background-color: rgba(139, 92, 246, .22);
+  --contains-highlight-background-color: rgba(139, 92, 246, .1);
+  --smart-fence-color: var(--md);
+  --placeholder-color: var(--md);
+}
+.mk-formelfeld:focus-within { background: var(--mk-flaeche-an); box-shadow: 0 0 0 2px rgba(139, 92, 246, .35); }
+.mk-formelfeld::part(menu-toggle) { display: none; }
+.mk-formelfeld::part(virtual-keyboard-toggle) { color: var(--md); }
+.mk-erkannt-knoepfe { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.mk-stufe.mk-stufe-haupt { background: linear-gradient(135deg, #3b82f6, #8b5cf6 55%, #ec4899); color: #fff; }
+.mk-stufe.mk-stufe-haupt:hover { filter: brightness(1.08); }
+.mk-stufe:disabled { opacity: .5; pointer-events: none; }
+
+.mk-urteil {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--mk-flaeche);
+}
+.mk-urteil-zeichen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 16px;
+  animation: mk-ploppen .45s cubic-bezier(.2, .9, .3, 1.5) .1s both;
+}
+@keyframes mk-ploppen { from { transform: scale(.4); opacity: 0; } }
+.mk-urteil-richtig { background: var(--mk-gut-bg); }
+.mk-urteil-richtig .mk-urteil-zeichen { background: var(--mk-gut); color: #fff; }
+.mk-urteil-fehler { background: var(--mk-schlecht-bg); }
+.mk-urteil-fehler .mk-urteil-zeichen { background: var(--mk-schlecht); color: #fff; }
+.mk-urteil-unklar { background: var(--mk-unsicher-bg); }
+.mk-urteil-unklar .mk-urteil-zeichen { background: var(--mk-unsicher); color: #fff; }
+.mk-urteil-keine_rechnung .mk-urteil-zeichen { background: var(--mk-flaeche-an); color: var(--md); }
+.mk-urteil-text { min-width: 0; padding-top: 3px; }
+.mk-urteil-text strong { font-weight: 600; font-size: 15px; }
+.mk-urteil-unter { color: var(--md); font-size: 13px; margin-top: 2px; }
+.mk-urteil-schritt { margin-top: 6px; font-size: 15px; overflow-x: auto; }
+
+.mk-rechner {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--mk-unsicher-bg);
+  font-size: 12.5px;
+}
+.mk-rechner strong { font-weight: 600; }
+
+.mk-stufen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.mk-stufe {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mk-flaeche);
+  color: var(--hi);
+  font: 500 13px/1.2 var(--f-ui);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .1s ease;
+}
+.mk-stufe:hover { background: var(--mk-flaeche-an); }
+.mk-stufe:active { transform: scale(.97); }
+.mk-stufe.an { background: var(--hi); color: var(--sc); }
+
+.mk-offen:empty { display: none; }
+.mk-abschnitt {
+  margin-top: 12px;
+  animation: mk-aufklappen .3s cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes mk-aufklappen { from { opacity: 0; transform: translateY(-4px); } }
+.mk-abschnitt h4 {
+  margin: 0 0 4px;
+  color: var(--md);
+  font: 600 11px/1.3 var(--f-ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.mk-ganz .mk-abschnitt + .mk-abschnitt { margin-top: 16px; }
+
+/* Formatierter Text der KI: ruhige Absätze, Listen mit Luft, Formeln etwas grösser */
+.mk-text p { margin: 0 0 8px; }
+.mk-text p:last-child { margin-bottom: 0; }
+.mk-text ul,
+.mk-text ol { margin: 0 0 8px; padding-left: 22px; }
+.mk-text li { margin: 3px 0; padding-left: 2px; }
+.mk-text ol li::marker { color: var(--md); font-weight: 600; }
+.mk-text strong { font-weight: 600; }
+.mk-formel { font-size: 1.05em; }
+.mk-formel-block { display: block; margin: 6px 0; overflow-x: auto; overflow-y: hidden; }
+.mk-formel-block .katex-display { margin: 0; }
+
+/* Die eigenen Schritte, einer je Zeile, mit Haken oder Kreuz */
+.mk-schritte { list-style: none; margin: 0; padding: 0; }
+.mk-schritt {
+  display: flex;
+  gap: 10px;
+  padding: 7px 8px;
+  margin: 0 -8px;
+  border-radius: 10px;
+  transition: background .15s ease;
+}
+.mk-schritt:hover { background: var(--mk-flaeche); }
+.mk-schritt-zeichen {
+  flex: 0 0 auto;
+  width: 18px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--mk-gut);
+}
+.mk-schritt.falsch .mk-schritt-zeichen { color: var(--mk-schlecht); }
+.mk-schritt.erster { background: var(--mk-schlecht-bg); }
+.mk-schritt-inhalt { min-width: 0; }
+.mk-schritt-text { overflow-x: auto; overflow-y: hidden; }
+.mk-schritt-kommentar { color: var(--md); font-size: 12.5px; margin-top: 1px; }
+
+/* ── Das Gespräch ──────────────────────────────────────────────────── */
+.mk-gespraech:empty { display: none; }
+.mk-gespraech { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.mk-blase {
+  max-width: 92%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  animation: mk-aufklappen .25s ease both;
+}
+.mk-blase-du {
+  align-self: flex-end;
+  background: var(--hi);
+  color: var(--sc);
+  border-bottom-right-radius: 5px;
+}
+.mk-blase-ki {
+  align-self: flex-start;
+  background: var(--mk-flaeche);
+  border-bottom-left-radius: 5px;
+}
+.mk-blase.fehler { color: var(--mk-schlecht); }
+.mk-blase.denkt { display: inline-flex; gap: 4px; padding: 12px 14px; }
+.mk-punkt {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #ec4899);
+  animation: mk-huepfen 1.1s ease-in-out infinite;
+}
+.mk-punkt:nth-child(2) { animation-delay: .15s; }
+.mk-punkt:nth-child(3) { animation-delay: .3s; }
+@keyframes mk-huepfen {
+  0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+.mk-frage {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--sb);
+}
+.mk-frage-feld {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mk-flaeche);
+  color: var(--hi);
+  font: 400 13.5px/1 var(--f-ui);
+  outline: none;
+  transition: background .15s ease, box-shadow .15s ease;
+}
+.mk-frage-feld::placeholder { color: var(--md); }
+.mk-frage-feld:focus { background: var(--mk-flaeche-an); box-shadow: 0 0 0 2px rgba(139, 92, 246, .35); }
+.mk-frage-senden {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6 55%, #ec4899);
+  color: #fff;
+  cursor: pointer;
+  transition: transform .1s ease, opacity .15s ease;
+}
+.mk-frage-senden:active { transform: scale(.94); }
+.mk-frage-senden svg { width: 15px; height: 15px; }
+.mk-frage-feld:disabled + .mk-frage-senden { opacity: .45; pointer-events: none; }
+
+/* Schmal (Telefon, Tablet hochkant): als Blatt am unteren Rand */
+@media (max-width: 639px) {
+  .mk-karte {
+    left: 12px !important;
+    right: 12px;
+    top: auto !important;
+    bottom: 12px;
+    width: auto;
+    max-height: 58vh;
+    transform-origin: bottom center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-warten .mk-funke,
+  .mk-fang-rahmen,
+  .mk-karte::before,
+  .mk-punkt,
+  .mk-urteil-zeichen,
+  .mk-abschnitt,
+  .mk-blase,
+  .mk-marke * { animation: none !important; }
+  .mk-marke .mk-marke-welle { stroke-dashoffset: 0; }
+  .mk-karte { transition: opacity .15s ease; transform: none; }
+}

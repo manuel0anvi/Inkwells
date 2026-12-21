@@ -1,0 +1,79 @@
+/* ══════════════════════════════════════════════════════════════════════
+   DER SEITENEDITOR (src/editor/seitenEditor.js)
+
+   Die Grundregeln von ProseMirror (prosemirror-view/style/prosemirror.css),
+   aber OHNE dessen `position: relative`: das Textfeld ist absolut auf das
+   Blatt gesetzt (.j-text in pages.css), und das darf so bleiben.
+
+   Gilt neben pages.css; die Darstellung von Überschriften, Listen und
+   Tabellen kommt weiter von dort.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.j-text.ProseMirror {
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0
+}
+
+.ProseMirror pre { white-space: pre-wrap }
+.ProseMirror li { position: relative }
+.ProseMirror-hideselection *::selection { background: transparent }
+.ProseMirror-hideselection { caret-color: transparent }
+.ProseMirror [draggable][contenteditable=false] { user-select: text }
+.ProseMirror-selectednode { outline: 2px solid #c0693a55; border-radius: 2px }
+img.ProseMirror-separator {
+  display: inline !important;
+  border: none !important;
+  margin: 0 !important
+}
+
+/* Der Textkasten selbst (div.j-frei) steht in pages.css – die Website und
+   der PDF-Export brauchen ihn genauso. Hier nur, was allein beim
+   Schreiben gilt: die Marke braucht in einem frischen, leeren Kasten
+   etwas Breite, sonst schneidet Chromium sie ab. */
+.j-text.ProseMirror div.j-frei { min-width: 2px }
+
+/* Eine Tabellenzelle, die jetzt einen Absatz trägt, bleibt eine Zeile hoch */
+.j-text td > p,
+.j-text th > p {
+  margin: 0
+}
+
+/* Die markierten Zellen einer Tabelle (prosemirror-tables) */
+.j-text .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(192, 105, 58, .14);
+  pointer-events: none
+}
+.j-text td, .j-text th { position: relative }
+
+/* ══════════════════════════════════════════════════════════════════════
+   EIN EIGENER TEXTZEIGER
+
+   Gemeldet am 14. 11. 2026: „manchmal bleibt mein Zeiger im Heft weiss und
+   ich sehe ihn nicht mehr“. Der Textzeiger von Windows (der Balken, „I-Beam“)
+   ist ein UMKEHRENDER Zeiger: er nimmt die Gegenfarbe des Untergrunds an.
+   Chromium zeichnet ihn mit Grafikbeschleunigung und bei manchen
+   Bildschirm-Skalierungen nicht umgekehrt, sondern einfach weiss – auf dem
+   hellen Papier unsichtbar, und zwar „manchmal“, je nach Fenster, Zoom und
+   Bildschirm. Ein bekannter Fehler von Chromium auf Windows, nicht von uns.
+
+   Deshalb im Heft ein eigener Balken: dunkel mit hellem Rand, wie der Punkt
+   des Stifts (STIFT_ZEIGER, ui/toolbar.js) – auf hellem und dunklem Papier zu
+   sehen. ui/toolbar.js setzt ihn im Auswahl-Modus auch auf die Leinwand.
+   :where() hält die Regel ohne Gewicht: jeder Griff, der einen eigenen
+   Zeiger hat (Tabellen, Formeln), behält ihn. Die Regeln aus pages.css, die
+   ausdrücklich „text“ setzen, werden hier überschrieben – pages.css selbst
+   geht auch an die Website und bleibt, wie es ist.
+   ══════════════════════════════════════════════════════════════════════ */
+:root {
+  --zeiger-text: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2224%22%20viewBox%3D%220%200%2016%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203.5c1.7%200%202.6.5%203%201.3.4-.8%201.3-1.3%203-1.3M8%204.8v14.4M5%2020.5c1.7%200%202.6-.5%203-1.3.4.8%201.3%201.3%203%201.3%22%20stroke%3D%22rgba(255%2C255%2C255%2C.95)%22%20stroke-width%3D%223.4%22%2F%3E%3Cpath%20d%3D%22M5%203.5c1.7%200%202.6.5%203%201.3.4-.8%201.3-1.3%203-1.3M8%204.8v14.4M5%2020.5c1.7%200%202.6-.5%203-1.3.4.8%201.3%201.3%203%201.3%22%20stroke%3D%22%23161310%22%20stroke-width%3D%221.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 8 12, text;
+}
+:where(.j-text, .j-text *) { cursor: var(--zeiger-text) }
+.j-page .j-text a[href],
+.j-page .j-text .j-folie .j-folie-z,
+.j-code-obj-text.schreibt { cursor: var(--zeiger-text) }
