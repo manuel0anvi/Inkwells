@@ -230,6 +230,14 @@
               <span data-i18n="admin_ziel_website">Nur Fassung von der Website</span></label>
           </div>
 
+          <div class="ziel-zeile ziel-version">
+            <label for="ziel-ab" data-i18n="admin_ziel_ab">Von Version</label>
+            <input type="text" id="ziel-ab" inputmode="decimal" pattern="\d+(\.\d+){0,2}" placeholder="1.0.0">
+            <label for="ziel-bis" data-i18n="admin_ziel_bis">bis Version</label>
+            <input type="text" id="ziel-bis" inputmode="decimal" pattern="\d+(\.\d+){0,2}" placeholder="1.1.7">
+          </div>
+          <p class="admin-hint" data-i18n="admin_ziel_version_hint">Leer lassen heißt: alle Versionen. Beide Nummern zählen mit. Genau unterscheiden kann die App erst ab 2.0.2: Unter 1.x bekommen alle die Nachricht, sobald eine davon gemeint ist, ebenso 2.0.0 und 2.0.1.</p>
+
           <!-- Ein Haken, zwei Bedeutungen: ohne Anmelde-Einschraenkung
                meint er neu Installierte, mit ihr neu Angemeldete. Die
                Beschriftung wechselt mit, siehe neueHakenBeschriften(). -->

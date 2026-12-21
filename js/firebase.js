@@ -673,8 +673,9 @@ async function raeumeNachrichtenAuf() {
   const liste = await ladeNachrichten();
   const jetzt = Date.now();
   const bleibt = liste.filter(n => {
-    if (!n.gueltigBis) return true;
-    const ende = Date.parse(n.gueltigBis);
+    const bis = n.version ? n.ende : n.gueltigBis;
+    if (!bis) return true;
+    const ende = Date.parse(bis);
     return Number.isNaN(ende) || ende >= jetzt;
   });
   const weg = liste.length - bleibt.length;

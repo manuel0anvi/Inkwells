@@ -48,10 +48,7 @@ function showStatus(id, message, kind) {
   node.className = 'admin-status' + (kind ? ' ' + kind : '');
 }
 
-/* ── Reiter ─────────────────────────────────────────────────────────── */
-
-function switchPanel(name) {
-  /* ══ NACHRICHTEN AN DIE APP ══════════════════════════════════════════
+/* ══ NACHRICHTEN AN DIE APP ══════════════════════════════════════════
    Eine Nachricht landet in site_content/nachrichten. Jede Installation
    mit Internet liest das beim Start - auch die ohne Konto, denn die App
    meldet jedes Geraet anonym bei Firebase an.
@@ -62,6 +59,26 @@ function switchPanel(name) {
    war. Fuer Ankuendigungen reicht das - Vertrauliches gehoert hier nicht
    hinein. Dieselbe Warnung steht in src/core/postfach.js.
    ══════════════════════════════════════════════════════════════════ */
+
+const versionsTeile = (v) => [0, 1, 2].map((i) => Number(v.split('.')[i] || 0));
+function vergleicheVersionen(a, b) {
+  const [x, y] = [versionsTeile(a), versionsTeile(b)];
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
+
+/* `version` und `ende` prueft die App ab 2.0.2 (src/inbox.rs). Aeltere kennen nur gueltigBis, lesen es aber
+   verschieden: 1.x mit Date.parse (istGueltig in core/postfach.js), 2.0.0 und 2.0.1 die Ziffern an festen Stellen
+   (parse_iso in src/cloud.rs). Was einer nicht lesen kann, gilt ihm als unbegrenzt – so laesst sich waehlen,
+   wer von ihnen die Nachricht zeigt. */
+function gueltigFuerAlte(ab, bis, ende) {
+  const trifft = (von, zu) => (!ab || vergleicheVersionen(ab, zu) <= 0) && (!bis || vergleicheVersionen(bis, von) >= 0);
+  const eins = trifft('0', '1.999.999');
+  const zwei = trifft('2.0.0', '2.0.1');
+  if (eins && zwei) return ende;
+  if (eins) return '2000-01-01T00:00:00Z nur 1.x';
+  if (zwei) return '1 Jan 2000';
+  return '2000-01-01T00:00:00Z';
+}
 
 const nachrichtFeld = (id) => document.getElementById(id);
 
@@ -81,6 +98,9 @@ function nachrichtAusFormular() {
   const anmeldung = gewaehlt('ziel-anmeldung');
   const anbieter = gewaehlt('ziel-anbieter');
   const fassung = gewaehlt('ziel-fassung');
+
+  const ende = bis ? new Date(bis + 'T23:59:59.000Z').toISOString() : null;
+  const [ab, bisVersion] = [holen('ziel-ab'), holen('ziel-bis')];
 
   return {
     titel: { de: titelDe, en: holen('nachricht-titel-en'), it: holen('nachricht-titel-it') },
@@ -103,14 +123,15 @@ function nachrichtAusFormular() {
     },
     /* Ende des Tages, nicht Mitternacht: sonst waere eine Nachricht am
        eingetragenen Tag selbst schon abgelaufen. */
-    gueltigBis: bis ? new Date(bis + 'T23:59:59.000Z').toISOString() : null
+    gueltigBis: ab || bisVersion ? gueltigFuerAlte(ab, bisVersion, ende) : ende,
+    ...(ab || bisVersion) && { version: { ab, bis: bisVersion }, ende }
   };
 }
 
 function nachrichtFormularLeeren() {
   for (const id of ['nachricht-titel-de', 'nachricht-titel-en', 'nachricht-titel-it',
                     'nachricht-text-de', 'nachricht-text-en', 'nachricht-text-it',
-                    'nachricht-bis']) {
+                    'nachricht-bis', 'ziel-ab', 'ziel-bis']) {
     nachrichtFeld(id).value = '';
   }
   nachrichtFeld('ziel-neue').checked = false;
@@ -174,8 +195,8 @@ async function nachrichtenZeichnen() {
     titel.textContent = (n.titel && n.titel.de) || '(ohne Titel)';
     kopf.appendChild(titel);
 
-    const abgelaufen = n.gueltigBis && !Number.isNaN(Date.parse(n.gueltigBis))
-      && Date.parse(n.gueltigBis) < jetzt;
+    const ende = n.version ? n.ende : n.gueltigBis;
+    const abgelaufen = ende && !Number.isNaN(Date.parse(ende)) && Date.parse(ende) < jetzt;
 
     const marken = document.createElement('span');
     marken.className = 'n-marken';
@@ -209,6 +230,14 @@ async function nachrichtenZeichnen() {
       marken.appendChild(m);
     }
 
+    if (n.version) {
+      const { ab, bis } = n.version;
+      const m = document.createElement('span');
+      m.className = 'marke wen';
+      m.textContent = ab && bis ? `${ab} – ${bis}` : ab ? `≥ ${ab}` : `≤ ${bis}`;
+      marken.appendChild(m);
+    }
+
     if (!marken.querySelector('.wen')) {
       const alle = document.createElement('span');
       alle.className = 'marke wen';
@@ -238,9 +267,9 @@ async function nachrichtenZeichnen() {
       teile.push((t('admin_nachricht_am') || 'Verschickt am {d}')
         .replace('{d}', wann.toLocaleDateString()));
     }
-    teile.push(n.gueltigBis && !Number.isNaN(Date.parse(n.gueltigBis))
+    teile.push(ende && !Number.isNaN(Date.parse(ende))
       ? (t('admin_nachricht_bis_am') || 'zustellen bis {d}')
-        .replace('{d}', new Date(n.gueltigBis).toLocaleDateString())
+        .replace('{d}', new Date(ende).toLocaleDateString())
       : (t('admin_nachricht_unbegrenzt') || 'unbegrenzt'));
     zeile.textContent = teile.join(' · ');
     koerper.appendChild(zeile);
@@ -361,6 +390,12 @@ for (const tab of document.querySelectorAll('.sprach-tab')) {
 }
 
 document.getElementById('nachricht-senden').addEventListener('click', async () => {
+  const [ab, bis] = [nachrichtFeld('ziel-ab'), nachrichtFeld('ziel-bis')];
+  if (!ab.reportValidity() || !bis.reportValidity()) return;
+  if (ab.value && bis.value && vergleicheVersionen(ab.value, bis.value) > 0) {
+    showStatus('nachricht-status', t('admin_ziel_version_falsch'), 'err');
+    return;
+  }
   const nachricht = nachrichtAusFormular();
   if (!nachricht) {
     /* Ohne deutschen Text gibt es keinen Rueckfall - dann saehe ein Teil
@@ -392,8 +427,10 @@ document.getElementById('nachricht-aufraeumen').addEventListener('click', async 
   }
 });
 
+/* ── Reiter ─────────────────────────────────────────────────────────── */
 
-for (const tab of document.querySelectorAll('.admin-tab')) {
+function switchPanel(name) {
+  for (const tab of document.querySelectorAll('.admin-tab')) {
     tab.classList.toggle('active', tab.dataset.panel === name);
   }
   for (const panel of document.querySelectorAll('.admin-panel')) {
