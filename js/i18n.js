@@ -7,7 +7,6 @@ const T = {
     hero_badge: 'Digitales Notizbuch für Windows',
     hero_tagline: 'Text und Handschrift vereint in einem eleganten, digitalen Notizbuch.',
     hero_dl: 'Download für Windows',
-    hero_github: 'GitHub ansehen',
     hero_platform: 'Windows x64',
     hero_free: 'Kostenlos',
     hero_soon: 'Mac und iPad folgen bald.',
@@ -85,7 +84,6 @@ const T = {
     dl_sub: 'Lade Inkwells kostenlos herunter und starte noch heute mit deinen ersten digitalen Notizen.',
     dl_info: 'Windows 10 / 11 · x64 · NSIS Installer',
     dl_btn: 'herunterladen',
-    dl_free: 'Kostenlos & Open Source',
     dl_or: 'oder',
     dl_store_btn: 'Im Microsoft Store laden',
     dl_store_note: 'Ohne Warnmeldung von Windows, Updates kommen von selbst.',
@@ -251,6 +249,8 @@ const T = {
     dash_pdf: 'Exportieren',
     view_all_pages: 'Alle Seiten',
     view_sections: 'Abschnitte',
+    view_navigation: 'Navigation',
+    view_back: 'Zurück zur Übersicht',
     view_pages_of: '{n} von {total} Seiten',
     // Der Knopf öffnet den Freigabe-Dialog – er kopiert nichts.
     dash_share: 'Freigeben',
@@ -497,7 +497,6 @@ const T = {
     hero_badge: 'Digital Notebook for Windows',
     hero_tagline: 'Type and handwrite — united in one elegant digital notebook.',
     hero_dl: 'Download for Windows',
-    hero_github: 'View on GitHub',
     hero_platform: 'Windows x64',
     hero_free: 'Free',
     hero_soon: 'Mac and iPad are coming soon.',
@@ -575,7 +574,6 @@ const T = {
     dl_sub: 'Download Inkwells for free and start your first digital notes today.',
     dl_info: 'Windows 10 / 11 · x64 · NSIS Installer',
     dl_btn: 'Download',
-    dl_free: 'Free & Open Source',
     dl_or: 'or',
     dl_store_btn: 'Get it from Microsoft Store',
     dl_store_note: 'No Windows warning, updates arrive on their own.',
@@ -741,6 +739,8 @@ const T = {
     dash_pdf: 'Export',
     view_all_pages: 'All pages',
     view_sections: 'Sections',
+    view_navigation: 'Navigation',
+    view_back: 'Back to overview',
     view_pages_of: '{n} of {total} pages',
     // This button opens the share dialog — it does not copy anything.
     dash_share: 'Share',
@@ -987,7 +987,6 @@ const T = {
     hero_badge: 'Blocco note digitale per Windows',
     hero_tagline: 'Testo e scrittura a mano uniti in un elegante blocco note digitale.',
     hero_dl: 'Download per Windows',
-    hero_github: 'Vedi su GitHub',
     hero_platform: 'Windows x64',
     hero_free: 'Gratuito',
     hero_soon: 'Mac e iPad arriveranno presto.',
@@ -1065,7 +1064,6 @@ const T = {
     dl_sub: 'Scarica Inkwells gratuitamente e inizia le tue prime note digitali.',
     dl_info: 'Windows 10 / 11 · x64 · NSIS Installer',
     dl_btn: 'Scarica',
-    dl_free: 'Gratuito & Open Source',
     dl_or: 'oppure',
     dl_store_btn: 'Scarica dal Microsoft Store',
     dl_store_note: 'Nessun avviso di Windows, gli aggiornamenti arrivano da soli.',
@@ -1230,6 +1228,8 @@ const T = {
     dash_pdf: 'Esporta',
     view_all_pages: 'Tutte le pagine',
     view_sections: 'Sezioni',
+    view_navigation: 'Navigazione',
+    view_back: 'Torna alla panoramica',
     view_pages_of: '{n} di {total} pagine',
     // Questo pulsante apre la finestra di condivisione, non copia nulla.
     dash_share: 'Condividi',
@@ -1522,6 +1522,10 @@ function setLang(l) {
     if (val) el.innerHTML = val;
   });
 
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.title = t(el.dataset.i18nTitle);
+    el.setAttribute('aria-label', el.title);
+  });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => {
     const key = el.getAttribute('data-i18n-ph');
     const val = t(key);

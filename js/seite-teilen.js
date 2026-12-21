@@ -45,6 +45,7 @@ function renderShared(notebook, meta) {
   const title = notebook.name || meta.title || 'Notizbuch';
   document.getElementById('share-title').textContent = title;
   document.title = `${title} — Inkwells`;
+  document.getElementById('share-view').style.setProperty('--heft', notebook.color || 'var(--g2)');
 
   const pages = getNotebookPages(notebook);
   const pageLabel = pages.length === 1 ? t('page') : t('pages');

@@ -110,20 +110,27 @@
 
 <!-- Web App Viewer -->
 <div id="webapp-viewer" class="viewer-wrap" style="display: none;">
+  <!-- Wie in Inkwells Rust (ui/app.slint, title-bar und Navigation) -->
   <div class="viewer-bar">
-    <!-- Links: zurück und die Abschnitte. Rechts stehen schon Freigeben und
-         Exportieren, unter dem Titel kostete die Reihe eine eigene Zeile. -->
     <div class="viewer-bar-links">
-      <button id="viewer-back" type="button" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht">←</button>
-      <div id="viewer-abschnitte" class="viewer-abschnitte" role="toolbar" hidden></div>
+      <button id="viewer-back" type="button" data-i18n-title="view_back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5 M11 18l-6-6 6-6"/></svg>
+      </button>
+      <button id="heft-kachel" class="heft-kachel" type="button" aria-controls="heft-nav" data-i18n-title="view_navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11v14H7z M4 7v13h11"/></svg>
+      </button>
+      <h3 id="viewer-title">Notebook</h3>
     </div>
-    <h3 id="viewer-title">Notebook</h3>
     <div class="viewer-bar-actions">
-      <span id="viewer-page-num-top">0 Seiten</span>
-      <button id="viewer-share" class="btn-m" data-i18n="dash_share">Freigeben</button>
-      <button id="viewer-pdf" class="btn-m" data-i18n="dash_pdf">Exportieren</button>
+      <button id="viewer-pdf" class="kachel-knopf" type="button" data-i18n-title="dash_pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg></button>
+      <button id="viewer-share" class="kachel-knopf teilen" type="button" data-i18n-title="dash_share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4 M7 9l5-5 5 5 M5 13v7h14v-7"/></svg></button>
+      <span id="viewer-page-num-top"></span>
     </div>
   </div>
+  <aside class="heft-nav" id="heft-nav">
+    <h4 data-i18n="view_navigation">Navigation</h4>
+    <div id="viewer-abschnitte" class="viewer-abschnitte" role="toolbar" hidden></div>
+  </aside>
   <!-- Seiten werden 1:1 wie in der App gerendert (css/notebook.css) -->
   <div id="viewer-pages" class="ink viewer-pages"></div>
 </div>

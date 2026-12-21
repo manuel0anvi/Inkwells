@@ -62,20 +62,27 @@
 
 <div id="share-view" class="share-wrap">
   <div class="share-head">
-    <!-- Abschnitte links, Titel in der Mitte, Knöpfe rechts – wie im Dashboard -->
-    <div id="viewer-abschnitte" class="viewer-abschnitte" role="toolbar" hidden></div>
-    <div class="share-mitte">
-      <h1 id="share-title" class="share-title">Notizbuch</h1>
-      <div id="share-meta" class="share-sub"></div>
+    <div class="viewer-bar-links">
+      <button id="heft-kachel" class="heft-kachel" type="button" aria-controls="heft-nav" data-i18n-title="view_navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11v14H7z M4 7v13h11"/></svg>
+      </button>
+      <div class="share-mitte">
+        <h1 id="share-title" class="share-title">Notizbuch</h1>
+        <div id="share-meta" class="share-sub"></div>
+      </div>
     </div>
     <div class="share-actions">
       <span class="share-badge" id="share-role-badge" data-i18n="share_readonly">Nur lesen</span>
       <!-- Bearbeitet wird ausschließlich in der App: im Browser bleibt ein
            geteiltes Dokument immer schreibgeschützt. -->
       <a id="share-open-app" class="btn-m warn" style="display:none" data-i18n="share_open_app">In Inkwells öffnen</a>
-      <button id="share-pdf" class="btn-m" data-i18n="dash_pdf">Als PDF</button>
+      <button id="share-pdf" class="kachel-knopf" type="button" data-i18n-title="dash_pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg></button>
     </div>
   </div>
+  <aside class="heft-nav" id="heft-nav">
+    <h4 data-i18n="view_navigation">Navigation</h4>
+    <div id="viewer-abschnitte" class="viewer-abschnitte" role="toolbar" hidden></div>
+  </aside>
 
   <!-- Hinweis für Empfänger mit Bearbeitungsrecht -->
   <p id="share-edit-hint" class="share-edit-hint" style="display:none"></p>

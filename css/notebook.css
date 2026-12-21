@@ -65,30 +65,22 @@
 }
 
 .viewer-wrap {
-  padding: 100px 20px 40px;
+  padding: 0 20px 40px;
   min-height: 100vh;
+  background: var(--desk);
   /* Der Hintergrund der klebenden Leiste ist 100vw breit – nicht mehr
      als das Fenster, aber mit Bildlaufleiste ein paar Pixel darüber */
   overflow-x: clip;
 }
-/* Der Titel gehoert in die MITTE der Seite, nicht in die Mitte des
-   Platzes, der zwischen den Knoepfen uebrigbleibt.
+/* Ein offenes Heft hat nur die eigene Titelleiste, wie in der App */
+body:has(#webapp-viewer[style*="block"]) :is(nav, footer) { display: none; }
 
-   Vorher hiess es hier `auto minmax(0,1fr) auto`: links der 32px kleine
-   Zurueck-Knopf, rechts „Freigeben" und „Exportieren" mit zusammen gut
-   250px. Die mittlere Spalte begann also links frueh und endete rechts
-   zeitig – ihre Mitte lag um die halbe Differenz neben der Seitenmitte,
-   und der Titel wanderte mit. Je laenger die Beschriftungen wurden,
-   desto schiefer stand er.
-
-   1fr aussen macht beide Seitenspalten gleich breit. Damit liegt die
-   mittlere Spalte mittig, ganz gleich, was in den Knoepfen steht. */
 .viewer-bar {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  display: flex;
   align-items: center;
-  max-width: 1180px;
-  margin: 0 auto 24px;
+  justify-content: space-between;
+  min-height: 72px;
+  margin: 0 0 20px;
   gap: 12px;
 }
 
@@ -109,7 +101,6 @@
   position: sticky;
   top: calc(var(--nav-hoehe, 64px) - 1px);
   z-index: 90;
-  padding: 10px 0;
 }
 
 .viewer-bar::before,
@@ -122,7 +113,7 @@
   width: 100vw;
   transform: translateX(-50%);
   z-index: -1;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  background: color-mix(in srgb, var(--desk) 88%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -147,125 +138,165 @@ nav,
   nav, .viewer-bar, .share-head { transition: none; }
 }
 
-.viewer-bar #viewer-back {
-  width: 44px;
+.viewer-bar-links,
+.viewer-bar-actions,
+.share-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.viewer-bar-links { min-width: 0; }
+.viewer-bar-actions, .share-actions { flex-shrink: 0; }
+
+.viewer-bar svg, .share-head svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Maße und Farben aus der Titelleiste der App (f1…a5 in ui/basics.slint) */
+#viewer-back, .heft-kachel, .kachel-knopf {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
   height: 44px;
   padding: 0;
+  border: 0;
+  border-radius: 10px;
+  color: var(--hi);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+#viewer-back { width: 44px; background: transparent; }
+#viewer-back:hover { background: #ebe4d6; color: #6b655c; }
+.heft-kachel { background: color-mix(in srgb, var(--heft, var(--g2)) 24%, var(--sh)); }
+.heft-kachel:is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--heft, var(--g2)) 42%, var(--sh)); }
+/* Ohne Abschnitte gibt es nichts aufzuklappen */
+:has(> .heft-nav > [hidden]) .heft-kachel { pointer-events: none; }
+.kachel-knopf { background: #d8dfe2; color: #4c5e70; }
+.kachel-knopf.teilen { background: #dfdce3; color: #5a5872; }
+.kachel-knopf:hover { background: color-mix(in srgb, #d8dfe2 90%, var(--hi)); }
+.kachel-knopf.teilen:hover { background: color-mix(in srgb, #dfdce3 90%, var(--hi)); }
+
+#viewer-title {
+  font: 500 22px/1.2 var(--f-d);
+  margin: 0 0 0 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#viewer-page-num-top {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  border-radius: 10px;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-  justify-self: start;
-  transition: background .25s, color .25s;
-}
-.viewer-bar #viewer-back:hover {
-  background: var(--soft);
-  color: var(--text);
-}
-.viewer-bar #viewer-title {
-  grid-column: 2;
-  font: 500 30px/1.15 var(--f-d);
-  margin: 0;
-  text-align: center;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-.viewer-bar-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-self: end;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.viewer-bar-actions #viewer-page-num-top {
+  min-height: 38px;
+  margin-left: 6px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #d8e1d8;
+  color: #4d6260;
   font-size: 14px;
-  color: var(--muted);
-  white-space: nowrap;
-  margin-right: 6px;
-}
-.viewer-bar-actions .btn-m {
-  padding: 0 14px;
   white-space: nowrap;
 }
+#viewer-page-num-top:empty { display: none; }
 
-/* ══ ABSCHNITTE (js/viewer.js, zeigeAbschnitte) ═══════════════════════
-   Stehen in der Leiste links neben dem Titel, gegenüber von Freigeben und
-   Exportieren. Viele Abschnitte laufen nicht in eine zweite Zeile, sondern
-   lassen sich seitlich schieben – die Leiste bleibt so niedrig wie vorher. */
-.viewer-bar-links {
+/* ══ NAVIGATION (js/viewer.js, zeigeAbschnitte) ═══════════════════════
+   Die Karte links aus Inkwells Rust. Ein Heft ohne Abschnitte hat keine. */
+.heft-nav {
+  --oben: calc(var(--nav-hoehe, 64px) + 86px);
+  position: fixed;
+  left: 12px;
+  top: var(--oben);
+  bottom: 12px;
+  z-index: 95;
+  width: 232px;
   display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
+  flex-direction: column;
+  background: var(--sc);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform .24s var(--ease), opacity .24s, visibility .24s, top .35s var(--ease);
+}
+.heft-nav:not(.auf) {
+  transform: translateX(-260px);
+  opacity: 0;
+  visibility: hidden;
+}
+.heft-nav:has(> [hidden]) { display: none; }
+.leiste-weg .heft-nav { top: 12px; }
+.heft-nav h4 {
+  margin: 0;
+  padding: 16px 16px 12px;
+  font: 400 22px/1.3 var(--f-d);
+  color: var(--hi);
 }
 .viewer-abschnitte {
-  flex: 1 1 auto;
-  display: flex;
-  gap: 2px;
-  min-width: 0;
-  margin-right: 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.viewer-abschnitte::-webkit-scrollbar { display: none; }
-/* Statt einer Bildlaufleiste läuft der Rand weich aus, solange es dort
-   weitergeht (js/viewer.js, ueberlaufZeigen) */
-.viewer-abschnitte.mehr-rechts {
-  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-}
-.viewer-abschnitte.mehr-links {
-  mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
-}
-.viewer-abschnitte.mehr-links.mehr-rechts {
-  mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-}
-.viewer-abschnitte .abschnitt-knopf {
-  flex: none;
-  white-space: nowrap;
-}
-.viewer-abschnitte[hidden] {
-  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .abschnitt-knopf {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 20px 0 24px;
   border: 0;
   background: transparent;
-  color: var(--muted);
-  font: 400 15px var(--f-t);
+  color: var(--hi);
+  font: 400 19px/1.2 var(--f-d);
+  text-align: left;
   cursor: pointer;
-  max-width: 100%;
-  transition: background .25s, color .25s;
 }
-.abschnitt-knopf:hover {
-  background: var(--soft);
-  color: var(--text);
-}
-.abschnitt-knopf.aktiv {
-  background: var(--soft);
-  color: var(--text);
+.abschnitt-knopf:hover { background: var(--sh2); }
+.abschnitt-knopf.aktiv { color: var(--gold); }
+.abschnitt-knopf.aktiv::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--gold);
 }
 .abschnitt-punkt {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
+.abschnitt-punkt.alle { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.abschnitt-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .abschnitt-zahl {
-  font-size: 11px;
-  opacity: 0.6;
+  font: 400 14px var(--f-t);
+  color: var(--md);
+}
+@media (min-width: 1180px) {
+  .viewer-pages { transition: translate .24s var(--ease); }
+  /* Die Seiten stehen mittig im Platz neben der Navigation */
+  :has(> .heft-nav.auf > :not([hidden], h4)) > .viewer-pages { translate: 122px 0; }
+}
+@media (max-width: 1179px) {
+  .heft-nav {
+    bottom: auto;
+    max-height: calc(100dvh - var(--oben) - 12px);
+    padding-bottom: 8px;
+    box-shadow: var(--schwebt, 0 0 0 1px var(--line));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heft-nav, .viewer-pages { transition: none; }
 }
 /* Ausgeblendet, aber nicht beim Drucken: dort entscheidet allein die
    Auswahl im Export, welche Seiten aufs Papier kommen. */
@@ -385,13 +416,41 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
   hyphens: auto;
 }
 
-/* Das Heft ist noch unterwegs (dashboard.js, ladeHeft) – die Zeile
-   darunter atmet, bis Farbe und Seitenzahl feststehen */
-.nb-card-laedt .nb-card-meta {
-  animation: nb-card-laedt 1.2s ease-in-out infinite;
+/* Das Heft ist noch unterwegs (dashboard.js, ladeHeft): ein Lichtschein zieht über den Einband, unten dreht
+   sich ein kleiner Ring. Kommt die Farbe nach, blendet sie ein. */
+.nb-card-laedt .nb-card-body { overflow: hidden; }
+.nb-card-laedt .nb-card-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, #ffffff80 50%, transparent 70%);
+  animation: nb-schein 1.7s ease-in-out infinite;
 }
-@keyframes nb-card-laedt {
-  50% { opacity: .35; }
+@keyframes nb-schein {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.nb-card-laedt .nb-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nb-card-laedt .nb-card-meta::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(30, 37, 48, .2);
+  border-top-color: rgba(30, 37, 48, .75);
+  animation: nb-ring .9s linear infinite;
+}
+@keyframes nb-ring { to { transform: rotate(1turn); } }
+.nb-card.eingefaerbt :is(.nb-card-body, .nb-card-spine) { animation: nb-farbe .6s var(--ease); }
+@keyframes nb-farbe { from { filter: grayscale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .nb-card-laedt .nb-card-body::after { content: none; }
+  .nb-card-laedt .nb-card-meta::before { animation-duration: 3s; }
 }
 
 .nb-card-meta {
@@ -410,9 +469,9 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
 
 /* Skalierungs-Wrapper: die Seite bleibt intern exakt 794×1123px groß
    (wie in der App) und wird nur als Ganzes herunterskaliert. */
+/* Nicht abschneiden: der Schatten der Seite blieb sonst nur in den runden Ecken stehen, als dunkler Rand */
 .j-page-scaler {
   position: relative;
-  overflow: hidden;
   margin: 0 auto;
 }
 
@@ -459,37 +518,14 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
 
 @media (max-width: 1024px) {
   .dash-wrap { padding-top: 120px; }
-  .viewer-wrap { padding: 96px 16px 40px; }
+  .viewer-wrap { padding: 0 16px 40px; }
 }
 
 @media (max-width: 768px) {
   .dash-wrap { padding: 100px 20px 64px; }
   .dash-head { margin-bottom: 28px; gap: 14px; }
 
-  .viewer-wrap { padding: 92px 12px 32px; }
-
-  /* Titel und Knöpfe passen nicht mehr in eine Zeile: Zurück-Knopf und
-     Titel oben, die Aktionen darunter über die volle Breite. */
-  .viewer-bar {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px 12px;
-    margin-bottom: 18px;
-  }
-  .viewer-bar #viewer-title {
-    font-size: 24px;
-    text-align: left;
-  }
-  .viewer-bar-links { display: contents; }
-  .viewer-bar #viewer-back { grid-row: 1; grid-column: 1; }
-  .viewer-bar #viewer-title { grid-row: 1; grid-column: 2; }
-  .viewer-bar-actions {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    justify-self: stretch;
-    justify-content: flex-start;
-  }
-  .viewer-bar .viewer-abschnitte { grid-row: 3; grid-column: 1 / -1; margin-right: 0; }
-  .viewer-bar-actions .btn-m { flex: 1 1 auto; text-align: center; }
+  .viewer-wrap { padding: 0 12px 32px; }
 
   .viewer-pages { gap: 18px; }
 
@@ -504,8 +540,10 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
   .dash-head-actions { width: 100%; }
   .dash-head-actions .btn-m { flex: 1; text-align: center; }
 
-  .viewer-wrap { padding: 88px 8px 28px; }
-  .viewer-bar #viewer-title { font-size: 22px; }
+  .viewer-wrap { padding: 0 8px 28px; }
+  .viewer-bar { min-height: 60px; margin-bottom: 10px; gap: 6px; }
+  .viewer-bar-links, .viewer-bar-actions { gap: 5px; }
+  #viewer-page-num-top { display: none; }
 
   .nb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
   .nb-card-name { font-size: 19px; }
@@ -567,6 +605,7 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
   }
 
   body.printing .viewer-bar,
+  body.printing .heft-nav,
   /* Dasselbe auf der Freigabe-Seite (s/): der Hinweis fuer Bearbeiter */
   body.printing #share-edit-hint {
     display: none !important;
@@ -575,11 +614,6 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
   body.printing nav,
   body.printing footer,
   body.printing #webapp-dashboard,
-  body.printing #viewer-back,
-  body.printing #viewer-share,
-  body.printing #viewer-pdf,
-  body.printing #viewer-page-num-top,
-  body.printing #viewer-title,
   /* Kopfbereich der Freigabe-Seite (s/): Titel, Abzeichen, Export-Knopf */
   body.printing .share-head,
   body.printing #export-overlay {
@@ -603,12 +637,14 @@ body:not(.printing) .j-page-scaler.abschnitt-aus {
     display: block !important;
     padding: 0 !important;
     min-height: 0 !important;
+    background: #fff !important;
   }
 
   body.printing #viewer-pages {
     display: block !important;
     max-width: none !important;
     margin: 0 !important;
+    translate: none !important;
     gap: 0 !important;
   }
 

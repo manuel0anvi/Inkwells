@@ -394,7 +394,7 @@ function leseAlleKoepfe() {
         if (karte) {
           const neu = baueKarte(eintrag);
           // Ausgetauscht, nicht neu: taucht nicht noch einmal auf (css/rund.css)
-          neu.classList.add('getauscht');
+          neu.classList.add('getauscht', 'eingefaerbt');
           karte.replaceWith(neu);
           kartenJeHeft.set(eintrag, neu);
         }
@@ -650,6 +650,7 @@ function heftAngekommen(eintrag, notebook) {
     else {
       const neu = baueKarte(notebook);
       neu.classList.add('getauscht');
+      if (karte.classList.contains('ohne-farbe')) neu.classList.add('eingefaerbt');
       karte.replaceWith(neu);
       kartenJeHeft.set(notebook, neu);
     }
@@ -807,10 +808,12 @@ function baueKarte(nb) {
   const laedt = !nb.__fertig;
   const pageCount = laedt ? (nb.__seiten || 0) : getNotebookPages(nb).length;
   const pageLabel = pageCount !== 1 ? (t('pages') || 'Seiten') : (t('page') || 'Seite');
-  const farbe = nb.color || '#7d9cb8';
+  // Ohne bekannte Farbe grau: ein Blau für alle sah aus wie kaputt
+  const ohneFarbe = laedt && !nb.color;
+  const farbe = ohneFarbe ? '#c3c8c4' : nb.color || '#7d9cb8';
 
   const card = document.createElement('div');
-  card.className = 'nb-card' + (laedt ? ' nb-card-laedt' : '');
+  card.className = 'nb-card' + (laedt ? ' nb-card-laedt' : '') + (ohneFarbe ? ' ohne-farbe' : '');
   card.style.setProperty('--nb-color', farbe);
 
   const spine = document.createElement('div');
@@ -831,10 +834,10 @@ function baueKarte(nb) {
   const meta = document.createElement('div');
   meta.className = 'nb-card-meta';
   // Solange der Inhalt unterwegs ist, gibt es noch keine Seitenzahl
-  const seitenText = (laedt && nb.__seiten == null) ? '…' : pageCount + ' ' + pageLabel;
+  const seitenText = (laedt && nb.__seiten == null) ? '' : pageCount + ' ' + pageLabel;
   // Die Grösse steht in der Dateiliste – sie ist da, bevor das Heft geladen ist
   const groesse = formatHeftGroesse(nb.__datei ? nb.__datei.size : nb.__dateiGroesse);
-  meta.textContent = groesse ? seitenText + ' · ' + groesse : seitenText;
+  meta.textContent = [seitenText, groesse].filter(Boolean).join(' · ');
 
   body.append(name, bgPreview, meta);
   card.append(spine, body);
@@ -1201,9 +1204,7 @@ function renderNotebook(nb, opt = {}) {
 
   const viewerTitle = document.getElementById('viewer-title');
   viewerTitle.textContent = notebook.name || 'Untitled';
-  viewerTitle.style.borderBottom = `2px solid ${notebook.color || 'var(--accent)'}`;
-  viewerTitle.style.paddingBottom = '2px';
-  viewerTitle.style.display = 'inline-block';
+  webappViewer.style.setProperty('--heft', notebook.color || 'var(--g2)');
 
   // Adresszeile mitführen, damit der Teilen-Link zum offenen Heft passt
   // Ein gewählter Abschnitt bleibt in der Adresse stehen (js/viewer.js, zeigeAbschnitte)
@@ -1259,6 +1260,7 @@ function zeigeHeftLaedt(nb) {
   window.scrollTo({ top: 0, behavior: 'instant' });   // ohne Gleiten – sonst baut es unterwegs jede Seite
   const viewerTitle = document.getElementById('viewer-title');
   viewerTitle.textContent = nb.name || 'Untitled';
+  webappViewer.style.setProperty('--heft', nb.color || 'var(--g2)');
   viewerPageCountTop.textContent = '';
   // Die Abschnitte des vorigen Hefts gehören nicht über dieses
   zeigeAbschnitte({ sections: [] }, [], document.getElementById('viewer-abschnitte'));

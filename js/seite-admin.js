@@ -951,7 +951,7 @@ function updatePrivacyBadge() {
 async function loadPrivacyDraft() {
   try {
     const stored = await adminApi.loadPrivacy();
-    if (stored) {
+    if (stored?.content && stored.updated >= PRIVACY_UPDATED) {
       privacyDraft = stored.content;
       privacyUpdated = stored.updated || PRIVACY_UPDATED;
       privacyFromDb = true;

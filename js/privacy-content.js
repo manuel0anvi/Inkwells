@@ -14,7 +14,7 @@
      · die Freigabe-Kopien in Firestore (website/js/share.js)
    ══════════════════════════════════════════════════════════════════════ */
 
-const PRIVACY_UPDATED = '2026-08-19';
+const PRIVACY_UPDATED = '2026-12-21';
 
 const PRIVACY = {
   de: {
@@ -35,7 +35,7 @@ const PRIVACY = {
       {
         h: '1. Wer hinter Inkwells steht',
         p: [
-          'Inkwells ist ein privates, quelloffenes Projekt und wird nicht kommerziell betrieben. Es gibt keine Firma, keine Werbevermarktung und keine Weitergabe von Daten an Dritte zu Werbezwecken.',
+          'Inkwells ist ein privates Projekt und wird nicht kommerziell betrieben. Es gibt keine Firma, keine Werbevermarktung und keine Weitergabe von Daten an Dritte zu Werbezwecken.',
           'Fragen zum Datenschutz, Auskunftswünsche und Löschanfragen schickst du an info@inkwells.eu oder als Fehlerbericht im Community-Bereich der Website. Dort werden sie bearbeitet.'
         ],
         links: [
@@ -80,7 +80,7 @@ const PRIVACY = {
       {
         h: '4. Cloud-Sicherung über Google Drive oder OneDrive',
         p: [
-          'Die Cloud-Sicherung ist freiwillig und standardmäßig aus. Schaltest du sie ein, werden deine Notizbücher als JSON-Dateien in deinem eigenen Google Drive oder OneDrive im Ordner „Inkwells“ abgelegt.',
+          'Die Cloud-Sicherung ist freiwillig und standardmäßig aus. Schaltest du sie ein, werden deine Notizbücher als Dateien in deinem eigenen Google Drive oder OneDrive im Ordner „Inkwells“ abgelegt.',
           'Das bedeutet: Die Daten liegen in deinem Google- oder Microsoft-Konto, unter deiner Kontrolle, und zählen auf deinen jeweiligen Speicherplatz. Sie laufen zu keinem Zeitpunkt über einen Server von uns. Für die Verarbeitung gelten die Datenschutzerklärungen von Google bzw. Microsoft.',
           'Arbeitest du ohne Internet, bleiben die Änderungen zunächst nur auf deinem Gerät. Die App merkt sich, welche Hefte noch hochzuladen sind, und holt das nach, sobald wieder eine Verbindung besteht. Gemerkt wird dabei nur die Kennung des Hefts, kein Inhalt.',
           'Du kannst die Sicherung jederzeit in der App abschalten, den Ordner „Inkwells“ in deinem Cloud-Speicher löschen und Inkwells in deinem Google- oder Microsoft-Konto den Zugriff entziehen. Deine lokalen Notizbücher bleiben dabei unberührt.'
@@ -213,7 +213,7 @@ const PRIVACY = {
       {
         h: '16. Änderungen',
         p: [
-          'Ändert sich die Funktionsweise von Inkwells, wird diese Seite angepasst. Der jeweils aktuelle Stand ist oben angegeben. Die Änderungshistorie ist im öffentlichen Repository nachvollziehbar.'
+          'Ändert sich die Funktionsweise von Inkwells, wird diese Seite angepasst. Der jeweils aktuelle Stand ist oben angegeben.'
         ]
       }
     ]
@@ -237,7 +237,7 @@ const PRIVACY = {
       {
         h: '1. Who is behind Inkwells',
         p: [
-          'Inkwells is a private, open-source project and is not run commercially. There is no company, no ad business and no sharing of data with third parties for advertising.',
+          'Inkwells is a private project and is not run commercially. There is no company, no ad business and no sharing of data with third parties for advertising.',
           'For privacy questions, access requests and deletion requests, write to info@inkwells.eu or file a bug report in the Community section of the website, where they are handled.'
         ],
         links: [
@@ -282,7 +282,7 @@ const PRIVACY = {
       {
         h: '4. Cloud backup via Google Drive or OneDrive',
         p: [
-          'Cloud backup is optional and off by default. If you turn it on, your notebooks are stored as JSON files in your own Google Drive or OneDrive inside the "Inkwells" folder.',
+          'Cloud backup is optional and off by default. If you turn it on, your notebooks are stored as files in your own Google Drive or OneDrive inside the "Inkwells" folder.',
           'That means the data sits in your Google or Microsoft account, under your control, and counts against your storage. It never passes through a server of ours. Processing is governed by Google\'s or Microsoft\'s privacy policy.',
           'If you work without internet, changes stay on your device for the time being. The app remembers which notebooks still need uploading and catches up as soon as there is a connection again. Only the notebook identifier is remembered, never any content.',
           'You can turn the backup off at any time, delete the "Inkwells" folder in your cloud storage and revoke Inkwells\'s access in your Google or Microsoft account. Your local notebooks are untouched by this.'
@@ -415,7 +415,7 @@ const PRIVACY = {
       {
         h: '16. Changes',
         p: [
-          'If the way Inkwells works changes, this page is updated. The current version date is shown above. The history of changes can be followed in the public repository.'
+          'If the way Inkwells works changes, this page is updated. The current version date is shown above.'
         ]
       }
     ]
@@ -439,7 +439,7 @@ const PRIVACY = {
       {
         h: '1. Chi c\'è dietro Inkwells',
         p: [
-          'Inkwells è un progetto privato e open source, non gestito a scopo commerciale. Non c\'è nessuna azienda, nessuna raccolta pubblicitaria e nessuna cessione di dati a terzi per scopi pubblicitari.',
+          'Inkwells è un progetto privato, non gestito a scopo commerciale. Non c\'è nessuna azienda, nessuna raccolta pubblicitaria e nessuna cessione di dati a terzi per scopi pubblicitari.',
           'Per domande sulla privacy, richieste di accesso e richieste di cancellazione scrivi a info@inkwells.eu oppure segnala un bug nella sezione Community del sito, dove vengono gestite.'
         ],
         links: [
@@ -484,7 +484,7 @@ const PRIVACY = {
       {
         h: '4. Backup cloud tramite Google Drive o OneDrive',
         p: [
-          'Il backup cloud è facoltativo e disattivato di default. Se lo attivi, i tuoi quaderni vengono salvati come file JSON nel tuo Google Drive o OneDrive nella cartella "Inkwells".',
+          'Il backup cloud è facoltativo e disattivato di default. Se lo attivi, i tuoi quaderni vengono salvati come file nel tuo Google Drive o OneDrive nella cartella "Inkwells".',
           'Ciò significa che i dati si trovano nel tuo account Google o Microsoft, sotto il tuo controllo, e occupano il tuo spazio di archiviazione. Non passano mai da un nostro server. Il trattamento è regolato dall\'informativa privacy di Google o Microsoft.',
           'Se lavori senza internet, le modifiche restano per il momento solo sul tuo dispositivo. L\'app ricorda quali quaderni devono ancora essere caricati e recupera appena torna la connessione. Viene ricordato solo l\'identificativo del quaderno, mai il contenuto.',
           'Puoi disattivare il backup in qualsiasi momento, eliminare la cartella "Inkwells" nel tuo spazio cloud e revocare l\'accesso di Inkwells nel tuo account Google o Microsoft. I quaderni locali restano intatti.'
@@ -617,7 +617,7 @@ const PRIVACY = {
       {
         h: '16. Modifiche',
         p: [
-          'Se il funzionamento di Inkwells cambia, questa pagina viene aggiornata. La data di riferimento è indicata in alto. La cronologia delle modifiche è consultabile nel repository pubblico.'
+          'Se il funzionamento di Inkwells cambia, questa pagina viene aggiornata. La data di riferimento è indicata in alto.'
         ]
       }
     ]

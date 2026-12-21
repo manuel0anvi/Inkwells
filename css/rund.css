@@ -96,12 +96,6 @@
 .dash-tab-count { border-radius: 999px; }
 .search-hit { border-radius: var(--r-m); }
 
-/* ══ HEFTLEISTE ═════════════════════════════════════════════════════════
-   Flach über die ganze Breite wie in website/; die Abschnitte darin sind
-   ein Umschalter wie die Reiter. */
-.viewer-bar #viewer-back { border-radius: 50%; }
-.abschnitt-knopf { border-radius: 999px; }
-.abschnitt-knopf.aktiv { background: var(--sc); box-shadow: var(--gewaehlt); }
 .share-edit-hint { border-radius: var(--r-m); }
 .share-state { border-radius: var(--r-l); }
 

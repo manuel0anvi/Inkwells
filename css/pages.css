@@ -151,7 +151,7 @@
 .j-page-tropfen {
   position: absolute;
   left: 0;
-  top: -3px;
+  top: -6px;
   width: 86px;
   height: 34px;
   fill: var(--sec-color)

@@ -499,7 +499,7 @@ function buildPageElement(notebook, page, index) {
   // Kopfzeile wie in Inkwells Rust: der Tropfen, dann Datum · Seitenzahl (css/pages.css)
   const hdr = document.createElement('div');
   hdr.className = 'j-page-hdr';
-  hdr.innerHTML = '<svg class="j-page-tropfen" viewBox="0 0 86 34" aria-hidden="true"><path d="M0 28 A28 28 0 0 1 28 0 H86 V3 C58 3 47 16 27 21.5 C14 25.2 0 24 0 34 Z"/></svg>';
+  hdr.innerHTML = '<svg class="j-page-tropfen" viewBox="0 0 86 34" aria-hidden="true"><path d="M0 0 H86 V3 C58 3 47 16 27 21.5 C14 25.2 0 24 0 34 Z"/></svg>';
   const date = document.createElement('span');
   date.textContent = fmtPageDate(page.date);
   const num = document.createElement('span');
@@ -915,18 +915,23 @@ function zeigeAbschnitte(notebook, pages, leiste, beiWechsel) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'abschnitt-knopf';
-    if (farbe) {
-      const punkt = document.createElement('span');
-      punkt.className = 'abschnitt-punkt';
-      punkt.style.background = farbe;
-      b.appendChild(punkt);
-    }
-    b.appendChild(document.createTextNode(text));
+    const punkt = document.createElement('span');
+    punkt.className = 'abschnitt-punkt';
+    if (farbe) punkt.style.background = farbe;
+    else punkt.classList.add('alle');
+    const name = document.createElement('span');
+    name.className = 'abschnitt-name';
+    name.textContent = text;
+    b.append(punkt, name);
     const zahl = document.createElement('span');
     zahl.className = 'abschnitt-zahl';
     zahl.textContent = anzahl;
     b.appendChild(zahl);
-    b.addEventListener('click', () => waehle(wahl, b));
+    b.addEventListener('click', () => {
+      waehle(wahl, b);
+      if (!NAV_BREIT.matches) heftNavZeigen(false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
     leiste.appendChild(b);
     knoepfe.push({ b, zahl, wahl });
     return b;
@@ -966,8 +971,6 @@ function zeigeAbschnitte(notebook, pages, leiste, beiWechsel) {
     if (a === start) startKnopf = b;
   }
   waehle(start, startKnopf);
-  ueberlaufZeigen(leiste);
-  if (startKnopf !== alle) startKnopf.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
   leiste._abschnittStand = {
     schluessel,
@@ -982,36 +985,34 @@ function zeigeAbschnitte(notebook, pages, leiste, beiWechsel) {
       // Die Wahl bleibt; neu angekommene Seiten werden ein- oder ausgeblendet
       const aktiv = knoepfe.find(k => k.b.classList.contains('aktiv')) || knoepfe[0];
       waehle(aktiv.wahl, aktiv.b);
-      ueberlaufZeigen(leiste);
     }
   };
 }
 
-/* Die Abschnitte stehen in der Leiste neben dem Titel und lassen sich
-   seitlich schieben, wenn sie nicht hineinpassen. Eine Bildlaufleiste sah
-   dort aus wie ein Fehler; stattdessen läuft der Rand aus, auf dem noch
-   etwas kommt (css/notebook.css). Mit der Maus schiebt das Rad seitlich –
-   ohne Touchpad käme man sonst nicht an die hinteren Abschnitte. */
-function ueberlaufZeigen(leiste) {
-  const pruefe = () => {
-    const rest = leiste.scrollWidth - leiste.clientWidth - leiste.scrollLeft;
-    leiste.classList.toggle('mehr-links', leiste.scrollLeft > 1);
-    leiste.classList.toggle('mehr-rechts', rest > 1);
-  };
-  pruefe();
-  if (leiste.dataset.ueberlauf) return;
-  leiste.dataset.ueberlauf = '1';
-  leiste.addEventListener('scroll', pruefe, { passive: true });
-  if (typeof ResizeObserver === 'function') new ResizeObserver(pruefe).observe(leiste);
-  else window.addEventListener('resize', pruefe);
-  leiste.addEventListener('wheel', e => {
-    if (!e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const vorher = leiste.scrollLeft;
-    leiste.scrollLeft += e.deltaY;
-    // Am Ende angekommen: das Rad rollt wieder die Seite
-    if (leiste.scrollLeft !== vorher) e.preventDefault();
-  }, { passive: false });
+/* Die Navigation wie in Inkwells Rust: am Rechner offen neben den Seiten, auf schmalen Bildschirmen
+   schwebt sie darüber und geht nach der Wahl wieder zu. Aussehen in css/notebook.css. */
+const NAV_BREIT = matchMedia('(min-width: 1180px)');
+
+function heftNavZeigen(auf) {
+  document.getElementById('heft-nav')?.classList.toggle('auf', auf);
+  document.getElementById('heft-kachel')?.setAttribute('aria-expanded', auf);
+  rescaleAllPages();
 }
+
+(function heftNavEinrichten() {
+  const nav = document.getElementById('heft-nav');
+  const kachel = document.getElementById('heft-kachel');
+  if (!nav || !kachel) return;
+  heftNavZeigen(NAV_BREIT.matches);
+  NAV_BREIT.addEventListener('change', () => heftNavZeigen(NAV_BREIT.matches));
+  kachel.addEventListener('click', () => heftNavZeigen(!nav.classList.contains('auf')));
+  document.addEventListener('pointerdown', e => {
+    if (!NAV_BREIT.matches && !e.target.closest('#heft-nav, #heft-kachel')) heftNavZeigen(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !NAV_BREIT.matches) heftNavZeigen(false);
+  });
+})();
 
 /** Die gewählten (sonst alle) Seiten jetzt bauen – vor dem Drucken. */
 function renderPagesNow(auswahl) {

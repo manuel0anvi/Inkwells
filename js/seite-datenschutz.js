@@ -163,7 +163,8 @@
     try {
       const api = await whenAdminApiReady();
       const stored = await api.loadPrivacy();
-      if (!stored || !stored.content) return;
+      // Eine ältere gespeicherte Fassung überdeckte sonst, was hier inzwischen dazugekommen ist
+      if (!stored || !stored.content || stored.updated < PRIVACY_UPDATED) return;
 
       activeContent = stored.content;
       activeUpdated = stored.updated || PRIVACY_UPDATED;

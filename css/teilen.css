@@ -7,32 +7,34 @@
    ══════════════════════════════════════════════════════════════════════ */
 .share-wrap {
   display: none;
-  padding: 100px 20px 60px;
+  padding: var(--nav-hoehe, 72px) 20px 60px;
   min-height: 100vh;
+  background: var(--desk);
   /* Die klebende Kopfzeile hat einen Hintergrund über die volle Breite
      (css/notebook.css) – ohne das gäbe er eine waagerechte Bildlaufleiste */
   overflow-x: clip;
 }
 .share-head {
-  max-width: 1180px;
-  margin: 0 auto 24px;
-  display: grid;
-  /* Aussen gleich breit, damit der Titel mittig steht (wie .viewer-bar) */
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  margin: 0 0 20px;
+  padding: 12px 0;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
-.share-head .viewer-abschnitte { grid-row: 1; grid-column: 1; }
-.share-mitte { grid-row: 1; grid-column: 2; text-align: center; min-width: 0; }
+.share-mitte { min-width: 0; margin-left: 4px; }
 .share-title {
-  font: 500 32px/1.15 var(--f-d);
+  font: 500 22px/1.2 var(--f-d);
   margin: 0;
   color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .share-sub {
   font-size: 14px;
   color: var(--muted);
-  margin-top: 4px;
+  margin-top: 2px;
 }
 .share-badge {
   display: inline-flex;
@@ -61,7 +63,6 @@
   color: var(--text);
   margin: 0 0 16px;
 }
-.share-actions { grid-row: 1; grid-column: 3; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 /* Hinweis, dass Bearbeiten nur in der App geht. Im Browser bleibt ein
    geteiltes Dokument immer schreibgeschützt – auch mit Bearbeitungsrecht. */
 .share-edit-hint {
@@ -74,19 +75,11 @@
   line-height: 1.7;
   color: var(--text);
 }
-/* Auf schmalen Bildschirmen passen Titel und Aktionen nicht nebeneinander:
-   dann untereinander, mit den Knöpfen über die volle Breite. */
 @media (max-width: 700px) {
-  .share-wrap { padding: 92px 12px 40px; }
-  .share-head { grid-template-columns: minmax(0, 1fr); }
-  .share-mitte { grid-row: 1; grid-column: 1; text-align: left; }
-  .share-title { font-size: 26px; }
-  .share-actions { grid-row: 2; grid-column: 1; justify-content: flex-start; }
-  .share-head .viewer-abschnitte { grid-row: 3; grid-column: 1; }
-  .share-actions .btn-m { flex: 1 1 auto; text-align: center; }
+  .share-wrap { padding: var(--nav-hoehe, 64px) 12px 40px; }
+  .share-badge { display: none; }
   .share-state { margin: 16vh auto 56px; }
 }
 @media (max-width: 480px) {
-  .share-wrap { padding: 88px 8px 32px; }
-  .share-title { font-size: 23px; }
+  .share-wrap { padding: var(--nav-hoehe, 64px) 8px 32px; }
 }

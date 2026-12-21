@@ -19,7 +19,6 @@
   // Behälter, Knopf, Klasse der Wahl
   const GRUPPEN = [
     ['.dash-tabs', '.dash-tab', 'active'],
-    ['.viewer-abschnitte', '.abschnitt-knopf', 'aktiv'],
     ['.forum-filter-bar', '.forum-filter-btn', 'active'],
     ['.admin-tabs', '.admin-tab', 'active'],
     ['.sprach-reiter', '.sprach-tab', 'active'],
