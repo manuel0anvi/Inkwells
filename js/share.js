@@ -253,7 +253,7 @@ const CHUNK_SIZE = 700000;
 const MAX_BATCH = 450;
 
 // Öffentliche Adresse der Freigabe-Seite
-const SHARE_BASE_URL = 'https://inkwells.me/s/';
+const SHARE_BASE_URL = 'https://inkwells.eu/s/';
 
 /* ── Start ──────────────────────────────────────────────────────────
    getApps() prüfen, weil auf der Forenseite js/firebase.js dieselbe
@@ -471,7 +471,7 @@ async function signOutIdentity() {
  *               statt über file:// – siehe startUiServer() in main.js.
  *               main.js gibt zusätzlich das Anmeldefenster frei, sonst
  *               blockt Electron window.open.
- *   · Website : steht inkwells.me dort nicht, kommt
+ *   · Website : steht inkwells.eu dort nicht, kommt
  *               auth/unauthorized-domain zurück.
  *
  * Muss aus einem Klick heraus aufgerufen werden; ein Fenster ohne

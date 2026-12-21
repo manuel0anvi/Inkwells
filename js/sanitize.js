@@ -30,7 +30,7 @@
 
      · In der App im Fenster, das window.api traegt – darueber sind die
        Cloud-Token und die Dateien auf der Platte erreichbar (preload.js).
-     · Auf inkwells.me auf derselben Herkunft, deren localStorage die
+     · Auf inkwells.eu auf derselben Herkunft, deren localStorage die
        Zugriffs- und Erneuerungstoken fuer Drive bzw. OneDrive haelt
        (js/common.js).
 
@@ -203,7 +203,7 @@
 
      >>> Warum relative Adressen durchfallen <<<
      Sie brauchen eine Grundlage, und die ist in der App der oertliche
-     Server und auf der Website inkwells.me. Ein Verweis auf die eigene
+     Server und auf der Website inkwells.eu. Ein Verweis auf die eigene
      Seite ergibt in einem Heft keinen Sinn und waere nur ein Weg, auf
      Dateien der Oberflaeche zu zeigen.
      ══════════════════════════════════════════════════════════════════ */

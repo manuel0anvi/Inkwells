@@ -59,7 +59,7 @@ import {
      · die Firestore-Sicherheitsregeln (siehe website/firestore.rules),
      · optional eine Beschränkung des API-Schlüssels auf die eigenen
        Domains: Google Cloud Console → APIs & Dienste → Anmeldedaten →
-       Browser-Key → HTTP-Referrer auf https://inkwells.me/* begrenzen.
+       Browser-Key → HTTP-Referrer auf https://inkwells.eu/* begrenzen.
    ─────────────────────────────────────────────────────────────────── */
 const firebaseConfig = {
   apiKey: 'AIzaSyDUoA5cET9qRoMEdi3K9hItLY7HkVL23z8',

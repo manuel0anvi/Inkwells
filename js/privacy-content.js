@@ -36,9 +36,10 @@ const PRIVACY = {
         h: '1. Wer hinter Inkwells steht',
         p: [
           'Inkwells ist ein privates, quelloffenes Projekt und wird nicht kommerziell betrieben. Es gibt keine Firma, keine Werbevermarktung und keine Weitergabe von Daten an Dritte zu Werbezwecken.',
-          'Fragen zum Datenschutz, Auskunftswünsche und Löschanfragen richtest du am einfachsten als Fehlerbericht im Community-Bereich der Website. Dort werden sie bearbeitet.'
+          'Fragen zum Datenschutz, Auskunftswünsche und Löschanfragen schickst du an info@inkwells.eu oder als Fehlerbericht im Community-Bereich der Website. Dort werden sie bearbeitet.'
         ],
         links: [
+          { label: 'info@inkwells.eu', href: 'mailto:info@inkwells.eu' },
           { label: 'Community: Fehler melden', href: '../community/' }
         ]
       },
@@ -161,6 +162,7 @@ const PRIVACY = {
           'Bitte schreibe keine persönlichen oder vertraulichen Angaben in öffentliche Beiträge. Soll ein Beitrag gelöscht werden, melde dich über den Community-Bereich.'
         ],
         links: [
+          { label: 'info@inkwells.eu', href: 'mailto:info@inkwells.eu' },
           { label: 'Community', href: '../community/' }
         ]
       },
@@ -236,9 +238,10 @@ const PRIVACY = {
         h: '1. Who is behind Inkwells',
         p: [
           'Inkwells is a private, open-source project and is not run commercially. There is no company, no ad business and no sharing of data with third parties for advertising.',
-          'For privacy questions, access requests and deletion requests, the simplest route is to file a bug report in the Community section of the website, where they are handled.'
+          'For privacy questions, access requests and deletion requests, write to info@inkwells.eu or file a bug report in the Community section of the website, where they are handled.'
         ],
         links: [
+          { label: 'info@inkwells.eu', href: 'mailto:info@inkwells.eu' },
           { label: 'Community: Report a bug', href: '../community/' }
         ]
       },
@@ -361,6 +364,7 @@ const PRIVACY = {
           'Please do not put personal or confidential information into public posts. To have a post removed, get in touch through the Community section.'
         ],
         links: [
+          { label: 'info@inkwells.eu', href: 'mailto:info@inkwells.eu' },
           { label: 'Community', href: '../community/' }
         ]
       },
@@ -436,9 +440,10 @@ const PRIVACY = {
         h: '1. Chi c\'è dietro Inkwells',
         p: [
           'Inkwells è un progetto privato e open source, non gestito a scopo commerciale. Non c\'è nessuna azienda, nessuna raccolta pubblicitaria e nessuna cessione di dati a terzi per scopi pubblicitari.',
-          'Per domande sulla privacy, richieste di accesso e richieste di cancellazione il modo più semplice è segnalare un bug nella sezione Community del sito, dove vengono gestite.'
+          'Per domande sulla privacy, richieste di accesso e richieste di cancellazione scrivi a info@inkwells.eu oppure segnala un bug nella sezione Community del sito, dove vengono gestite.'
         ],
         links: [
+          { label: 'info@inkwells.eu', href: 'mailto:info@inkwells.eu' },
           { label: 'Community: Segnala un bug', href: '../community/' }
         ]
       },
@@ -561,6 +566,7 @@ const PRIVACY = {
           'Non inserire informazioni personali o riservate nei messaggi pubblici. Per far rimuovere un messaggio, scrivi tramite la sezione Community.'
         ],
         links: [
+          { label: 'info@inkwells.eu', href: 'mailto:info@inkwells.eu' },
           { label: 'Community', href: '../community/' }
         ]
       },

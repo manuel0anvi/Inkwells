@@ -299,7 +299,7 @@ window.insertShape = insertShape;
    Anführungszeichen ins SVG, und das SVG geht per innerHTML auf die
    Seite. Eine Form kann aber aus einem geteilten Heft stammen – und dann
    genügte ein fill wie  "><img src=x onerror=…>  und fremder Code liefe.
-   In der App wie auf inkwells.me, wo seit der Web-Ansicht der Formen
+   In der App wie auf inkwells.eu, wo seit der Web-Ansicht der Formen
    dieselbe Datei zeichnet (js/shapes.js, erzeugt von sync-share).
 
    Durch kommt deshalb nur, was wie eine Farbe aussieht – dieselbe Prüfung

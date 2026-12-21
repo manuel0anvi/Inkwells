@@ -519,7 +519,7 @@ async function ensureFreshToken(minRemainingMs = 5 * 60 * 1000) {
 // Eigene Domain der Website (siehe website/CNAME). Wird nur gebraucht, wenn
 // die Seite ohne echte Herkunftsadresse geöffnet wurde – etwa per Doppelklick
 // auf die HTML-Datei. Im Normalbetrieb ergibt sie sich aus der Adresszeile.
-const INKWELLS_SITE_URL = 'https://inkwells.me/';
+const INKWELLS_SITE_URL = 'https://inkwells.eu/';
 
 function inkwellsLoginRedirectUri() {
   if (!window.location.origin || window.location.origin === 'null' || window.location.protocol === 'file:') {

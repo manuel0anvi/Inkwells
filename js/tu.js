@@ -5,7 +5,7 @@
 
    Die Seiten tragen keine onclick-Attribute mehr, sondern data-tu-click="…" mit
    derselben Schreibweise. Die Sicherheitsregel der Website lässt keinen Inline-Code
-   mehr zu: auf inkwells.me liegen die Cloud-Token, und ein eingeschleustes
+   mehr zu: auf inkwells.eu liegen die Cloud-Token, und ein eingeschleustes
    <img onerror> soll dort nicht laufen können.
 
    Bewusst kein eval. Verstanden werden nur Aufrufe globaler Funktionen mit Text,
