@@ -232,11 +232,11 @@
 
           <div class="ziel-zeile ziel-version">
             <label for="ziel-ab" data-i18n="admin_ziel_ab">Von Version</label>
-            <input type="text" id="ziel-ab" inputmode="decimal" pattern="\d+(\.\d+){0,2}" placeholder="1.0.0">
+            <select id="ziel-ab"><option value="" data-i18n="admin_ziel_aelteste">älteste</option></select>
             <label for="ziel-bis" data-i18n="admin_ziel_bis">bis Version</label>
-            <input type="text" id="ziel-bis" inputmode="decimal" pattern="\d+(\.\d+){0,2}" placeholder="1.1.7">
+            <select id="ziel-bis"><option value="" data-i18n="admin_ziel_neueste">neueste</option></select>
           </div>
-          <p class="admin-hint" data-i18n="admin_ziel_version_hint">Leer lassen heißt: alle Versionen. Beide Nummern zählen mit. Genau unterscheiden kann die App erst ab 2.0.2: Unter 1.x bekommen alle die Nachricht, sobald eine davon gemeint ist, ebenso 2.0.0 und 2.0.1.</p>
+          <p class="admin-hint" data-i18n="admin_ziel_version_hint">Ohne Auswahl gilt sie für alle Versionen, auch für künftige. Beide Nummern zählen mit. Genau unterscheiden kann die App erst ab 2.0.2: Unter 1.x bekommen alle die Nachricht, sobald eine davon gemeint ist, ebenso 2.0.0 und 2.0.1.</p>
 
           <!-- Ein Haken, zwei Bedeutungen: ohne Anmelde-Einschraenkung
                meint er neu Installierte, mit ihr neu Angemeldete. Die
@@ -261,26 +261,15 @@
           <p class="admin-hint" data-i18n="admin_nachricht_bis_hint">Leer lassen heißt: die Nachricht bleibt unbegrenzt stehen.</p>
         </div>
 
-        <!-- Drei Sprachen als Reiter. Deutsch ist Pflicht und trägt den
+        <!-- Drei Sprachen als Reiter. Englisch ist Pflicht und trägt den
              Rückfall für alles, was leer bleibt. -->
         <div class="sprach-reiter" id="sprach-reiter">
-          <button type="button" class="sprach-tab active" data-sprache="de">Deutsch</button>
-          <button type="button" class="sprach-tab" data-sprache="en">English</button>
+          <button type="button" class="sprach-tab active" data-sprache="en">English</button>
+          <button type="button" class="sprach-tab" data-sprache="de">Deutsch</button>
           <button type="button" class="sprach-tab" data-sprache="it">Italiano</button>
         </div>
 
-        <div class="sprach-blatt active" data-sprache="de">
-          <div class="admin-field">
-            <label for="nachricht-titel-de" data-i18n="admin_nachricht_titel">Überschrift</label>
-            <input type="text" id="nachricht-titel-de" maxlength="120">
-          </div>
-          <div class="admin-field">
-            <label for="nachricht-text-de" data-i18n="admin_nachricht_text">Text</label>
-            <textarea id="nachricht-text-de" rows="6" maxlength="2000"></textarea>
-          </div>
-        </div>
-
-        <div class="sprach-blatt" data-sprache="en">
+        <div class="sprach-blatt active" data-sprache="en">
           <div class="admin-field">
             <label for="nachricht-titel-en" data-i18n="admin_nachricht_titel">Überschrift</label>
             <input type="text" id="nachricht-titel-en" maxlength="120">
@@ -289,7 +278,18 @@
             <label for="nachricht-text-en" data-i18n="admin_nachricht_text">Text</label>
             <textarea id="nachricht-text-en" rows="6" maxlength="2000"></textarea>
           </div>
-          <p class="admin-hint" data-i18n="admin_nachricht_rueckfall">Leer lassen: dann sieht diese Sprache den deutschen Text.</p>
+        </div>
+
+        <div class="sprach-blatt" data-sprache="de">
+          <div class="admin-field">
+            <label for="nachricht-titel-de" data-i18n="admin_nachricht_titel">Überschrift</label>
+            <input type="text" id="nachricht-titel-de" maxlength="120">
+          </div>
+          <div class="admin-field">
+            <label for="nachricht-text-de" data-i18n="admin_nachricht_text">Text</label>
+            <textarea id="nachricht-text-de" rows="6" maxlength="2000"></textarea>
+          </div>
+          <p class="admin-hint" data-i18n="admin_nachricht_rueckfall">Leer lassen: dann sieht diese Sprache den englischen Text.</p>
         </div>
 
         <div class="sprach-blatt" data-sprache="it">
@@ -301,7 +301,7 @@
             <label for="nachricht-text-it" data-i18n="admin_nachricht_text">Text</label>
             <textarea id="nachricht-text-it" rows="6" maxlength="2000"></textarea>
           </div>
-          <p class="admin-hint" data-i18n="admin_nachricht_rueckfall">Leer lassen: dann sieht diese Sprache den deutschen Text.</p>
+          <p class="admin-hint" data-i18n="admin_nachricht_rueckfall">Leer lassen: dann sieht diese Sprache den englischen Text.</p>
         </div>
 
         <div class="admin-actions">

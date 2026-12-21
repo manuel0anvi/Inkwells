@@ -85,9 +85,13 @@ const nachrichtFeld = (id) => document.getElementById(id);
 function nachrichtAusFormular() {
   const holen = (id) => (nachrichtFeld(id).value || '').trim();
 
-  const titelDe = holen('nachricht-titel-de');
-  const textDe = holen('nachricht-text-de');
-  if (!titelDe || !textDe) return null;
+  /* Leeres bekommt den englischen Text gleich hier: Die App faellt sonst auf Deutsch zurueck (textFuer) */
+  const inSprachen = (feld) => {
+    const en = holen(`nachricht-${feld}-en`);
+    return { en, de: holen(`nachricht-${feld}-de`) || en, it: holen(`nachricht-${feld}-it`) || en };
+  };
+  const [titel, text] = [inSprachen('titel'), inSprachen('text')];
+  if (!titel.en || !text.en) return null;
 
   const art = nachrichtFeld('nachricht-art').value;
   const bis = holen('nachricht-bis');
@@ -103,8 +107,8 @@ function nachrichtAusFormular() {
   const [ab, bisVersion] = [holen('ziel-ab'), holen('ziel-bis')];
 
   return {
-    titel: { de: titelDe, en: holen('nachricht-titel-en'), it: holen('nachricht-titel-it') },
-    text:  { de: textDe,  en: holen('nachricht-text-en'),  it: holen('nachricht-text-it') },
+    titel,
+    text,
     art: art === 'banner' ? 'banner' : 'fenster',
     sofort: art === 'fenster-sofort',
     /* Aus den Einfachauswahlen werden dieselben Felder wie bisher - die
@@ -192,7 +196,7 @@ async function nachrichtenZeichnen() {
 
     const titel = document.createElement('span');
     titel.className = 'n-titel';
-    titel.textContent = (n.titel && n.titel.de) || '(ohne Titel)';
+    titel.textContent = n.titel?.en || n.titel?.de || '(ohne Titel)';
     kopf.appendChild(titel);
 
     const ende = n.version ? n.ende : n.gueltigBis;
@@ -274,9 +278,9 @@ async function nachrichtenZeichnen() {
     zeile.textContent = teile.join(' · ');
     koerper.appendChild(zeile);
 
-    for (const [kuerzel, name] of [['de', 'Deutsch'], ['en', 'English'], ['it', 'Italiano']]) {
-      const txt = (n.text && n.text[kuerzel] || '').trim();
-      if (!txt) continue;
+    for (const [kuerzel, name] of [['en', 'English'], ['de', 'Deutsch'], ['it', 'Italiano']]) {
+      const txt = (n.text?.[kuerzel] || '').trim();
+      if (!txt || (kuerzel !== 'en' && txt === n.text.en)) continue;
       const block = document.createElement('div');
       block.className = 'n-sprache';
       const kopfz = document.createElement('div');
@@ -363,9 +367,28 @@ function nachrichtFormularZeigen(offen) {
   if (offen) document.getElementById('nachricht-titel-de').focus();
 }
 
+/** Die Versionen zur Auswahl sind die Releases auf GitHub; vor 1.1.2 gab es kein Postfach */
+async function versionenLaden() {
+  const auswahlen = ['ziel-ab', 'ziel-bis'].map(nachrichtFeld);
+  if (auswahlen[0].length > 1) return;
+  try {
+    const antwort = await fetch('https://api.github.com/repos/manuel0anvi/Inkwells/releases?per_page=100');
+    if (!antwort.ok) throw new Error(antwort.status);
+    const versionen = (await antwort.json())
+      .map((r) => r.tag_name.replace(/^v/, ''))
+      .filter((v) => /^\d+\.\d+\.\d+$/.test(v) && vergleicheVersionen(v, '1.1.2') >= 0)
+      .sort((a, b) => vergleicheVersionen(b, a));
+    if (auswahlen[0].length > 1) return;
+    for (const auswahl of auswahlen) auswahl.append(...versionen.map((v) => new Option(v, v)));
+  } catch (err) {
+    showStatus('nachricht-status', t('admin_ziel_version_fehler'), 'err');
+  }
+}
+
 document.getElementById('nachricht-neu').addEventListener('click', () => {
   nachrichtFormularLeeren();
-  sprachReiterWaehlen('de');
+  sprachReiterWaehlen('en');
+  versionenLaden();
   nachrichtFormularZeigen(true);
 });
 
@@ -390,19 +413,18 @@ for (const tab of document.querySelectorAll('.sprach-tab')) {
 }
 
 document.getElementById('nachricht-senden').addEventListener('click', async () => {
-  const [ab, bis] = [nachrichtFeld('ziel-ab'), nachrichtFeld('ziel-bis')];
-  if (!ab.reportValidity() || !bis.reportValidity()) return;
-  if (ab.value && bis.value && vergleicheVersionen(ab.value, bis.value) > 0) {
+  const [ab, bis] = ['ziel-ab', 'ziel-bis'].map((id) => nachrichtFeld(id).value);
+  if (ab && bis && vergleicheVersionen(ab, bis) > 0) {
     showStatus('nachricht-status', t('admin_ziel_version_falsch'), 'err');
     return;
   }
   const nachricht = nachrichtAusFormular();
   if (!nachricht) {
-    /* Ohne deutschen Text gibt es keinen Rueckfall - dann saehe ein Teil
+    /* Ohne englischen Text gibt es keinen Rueckfall - dann saehe ein Teil
        der Nutzer eine leere Nachricht. */
-    sprachReiterWaehlen('de');
+    sprachReiterWaehlen('en');
     showStatus('nachricht-status',
-      t('admin_nachricht_fehlt') || 'Überschrift und Text auf Deutsch werden gebraucht.', 'err');
+      t('admin_nachricht_fehlt'), 'err');
     return;
   }
   try {

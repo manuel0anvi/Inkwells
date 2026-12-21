@@ -94,7 +94,7 @@ body[data-admin="yes"] .admin-gate { display: none; }
 .ziel-zeile { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 8px; }
 
 .ziel-version { align-items: center; margin-top: 12px; }
-.ziel-version input { width: 7rem; }
+.ziel-version select { width: auto; }
 
 /* Datumsfeld und der Knopf zum Leeren nebeneinander. */
 .datum-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
