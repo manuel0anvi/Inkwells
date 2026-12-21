@@ -1,13 +1,9 @@
 /* ══════════════════════════════════════════════════════════════════════
-   ⚠  ERZEUGTE DATEI – NICHT HIER BEARBEITEN
+   Die Seiten im Dashboard und in der Leseansicht (s/)
 
-   Wortgleiche Kopie von src/css/pages.css. Die App wird ohne den
-   Ordner website/ ausgeliefert (siehe electron-builder.config.js),
-   deshalb braucht die Website ein eigenes Exemplar.
-
-   Änderungen gehören nach src/css/pages.css. Danach:
-       npm run sync-share
-   Vor dem Veröffentlichen der Website läuft das von selbst.
+   Ursprünglich eine Kopie von src/css/pages.css aus v2; hier wird sie
+   direkt bearbeitet und folgt dem Aussehen von Inkwells Rust (Kopf,
+   Ecken, Rand: ui/app.slint; Papier: paper_pattern in src/tiles.rs).
    ══════════════════════════════════════════════════════════════════════ */
 
 /* Module: Page Content & Drawing */
@@ -16,7 +12,9 @@
   position: relative;
   width: 794px;
   min-height: 1123px;
-  box-shadow: var(--shad);
+  border-radius: 28px 18px 18px 18px;
+  border-top: 3px solid var(--sec-color);
+  box-shadow: 0 0 0 1px #2c344020, var(--shad);
   flex-shrink: 0;
   overflow: hidden;
   /* Ein Papier, das diese Fassung nicht kennt, hatte gar keinen Grund: die
@@ -88,40 +86,41 @@
 .j-page.bg-ruled::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 56px 0 0;
   pointer-events: none;
   z-index: 1;
+  /* erst unter dem Kopf, wie in Inkwells Rust: Linien bei 82 + 32·k */
   background-image: repeating-linear-gradient(to bottom, transparent, transparent 31px, var(--pl) 31px, var(--pl) 32px);
-  background-position: 0 83px
+  background-position: 0 -5px
 }
 
 .j-page.bg-grid::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 56px 0 0;
   pointer-events: none;
   z-index: 1;
   background-image: linear-gradient(to bottom, var(--pg) 1px, transparent 1px), linear-gradient(to right, var(--pg) 1px, transparent 1px);
   background-size: 24px 24px;
-  background-position: 0 75px, 0 0
+  background-position: 0 19px, 1px 0
 }
 
 .j-page.bg-dots::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 56px 0 0;
   pointer-events: none;
   z-index: 1;
   background-image: radial-gradient(circle, var(--pg) 1.2px, transparent 1.2px);
   background-size: 24px 24px;
-  background-position: 0 63px
+  background-position: 0 7px
 }
 
 .j-page.bg-ruled::after {
   content: '';
   position: absolute;
-  left: 64px;
-  top: 0;
+  left: 72px;
+  top: 56px;
   bottom: 0;
   width: 1px;
   background: var(--pm);
@@ -129,67 +128,38 @@
   z-index: 1
 }
 
-/* Der Farbstreifen des Abschnitts. Der Kopf hatte schon einen unteren
-   Rand – er wird eingefaerbt, statt ein neues Element einzufuehren. */
-.j-page-hdr.has-sec {
-  border-bottom-color: var(--sec-color, var(--pl))
-}
-
+/* Der Kopf wie in Inkwells Rust (ui/app.slint): oben links ein Tropfen in der Farbe des Abschnitts (sonst des
+   Hefts), rechts Datum · Seitenzahl in Jost 13 px. Die Seite selbst hat oben einen 3 px breiten Rand in derselben
+   Farbe und runde Ecken, links oben stärker. */
 .j-page-hdr {
   position: absolute;
-  top: 0;
+  top: 3px;
   left: 0;
   right: 0;
-  height: 56px;
-  border-bottom: 2px solid var(--pl);
+  height: 55px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 72px;
+  justify-content: flex-end;
+  gap: 7px;
+  padding-right: 24px;
   z-index: 1300;
   pointer-events: none;
+  font: 13px/1 'Jost', system-ui, sans-serif;
+  color: #8c867b
 }
 
-/* Das Datum bleibt rechts, wo es war – nur eben VOR den Knoepfen statt
-   unter ihnen. Bei sehr schmalen Seiten gibt es nach, nicht die Knoepfe. */
-.j-page-date {
-  margin-left: auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap
+.j-page-tropfen {
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 86px;
+  height: 34px;
+  fill: var(--sec-color)
 }
 
-.j-page-num,
-.j-page-date {
-  font-family: 'DM Mono', 'Consolas', 'Courier New', monospace;
-  font-size: 9px;
-  color: #b0a898;
-  letter-spacing: .5px
-}
-
-/* Seitenzahl und Freigabe-Zeichen als eine Einheit links im Kopf */
-.j-page-left {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0
-}
-
-/* Das Heft ist freigegeben: Mensch = andere schreiben mit, Auge = nur lesen.
-   Zurückhaltend gehalten – es soll auffindbar sein, nicht ablenken. */
-.j-share-mark {
-  display: flex;
-  align-items: center;
-  color: #b0a898;
-  /* Der Kopf selbst lässt Klicks durch; für den Tooltip braucht es sie */
-  pointer-events: auto
-}
-
-.j-share-mark svg {
-  width: 11px;
-  height: 11px;
-  display: block
+.j-page-num {
+  font-weight: 600;
+  color: #5d584f
 }
 
 .j-canvas {

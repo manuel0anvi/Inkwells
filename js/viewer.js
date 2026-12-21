@@ -70,7 +70,8 @@ function parseDate(value) {
 function fmtPageDate(iso) {
   const d = parseDate(iso);
   if (!d) return '';
-  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  // „17. Dez. 2026“ wie im Seitenkopf von Inkwells Rust (date_of in src/navigation.rs)
+  return d.toLocaleDateString(document.documentElement.lang || 'de', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function fmtDate(iso) {
@@ -495,17 +496,16 @@ function buildPageElement(notebook, page, index) {
   div.style.width = targetW + 'px';
   div.style.minHeight = targetH + 'px';
 
-  // Kopfzeile
+  // Kopfzeile wie in Inkwells Rust: der Tropfen, dann Datum · Seitenzahl (css/pages.css)
   const hdr = document.createElement('div');
   hdr.className = 'j-page-hdr';
-  const pageWord = t('page') || 'Seite';
+  hdr.innerHTML = '<svg class="j-page-tropfen" viewBox="0 0 86 34" aria-hidden="true"><path d="M0 28 A28 28 0 0 1 28 0 H86 V3 C58 3 47 16 27 21.5 C14 25.2 0 24 0 34 Z"/></svg>';
+  const date = document.createElement('span');
+  date.textContent = fmtPageDate(page.date);
   const num = document.createElement('span');
   num.className = 'j-page-num';
-  num.textContent = `${pageWord} ${index + 1}`;
-  const date = document.createElement('span');
-  date.className = 'j-page-date';
-  date.textContent = fmtPageDate(page.date);
-  hdr.append(num, date);
+  num.textContent = index + 1;
+  hdr.append(date, '·', num);
   div.appendChild(hdr);
   abschnittsStreifen(div, notebook, page);
 
@@ -841,8 +841,8 @@ function abschnittsFarbe(sec) {
   return ABSCHNITT_FARBEN[hash % ABSCHNITT_FARBEN.length];
 }
 
-/* Der Farbstreifen des Abschnitts unter dem Kopf – wie in der App
-   (src/app.js, has-sec). Die Regel dazu steht in css/pages.css.
+/* Die Farbe von Tropfen und oberem Rand: die des Abschnitts, sonst die des Hefts – wie header_color in
+   Inkwells Rust (src/navigation.rs). Die Regeln dazu stehen in css/pages.css.
 
    >>> Gemeldet: „manchmal werden nicht alle Abschnittsfarben auf jeder
    Seite gerendert“ <<<
@@ -852,12 +852,8 @@ function abschnittsFarbe(sec) {
    Seiten bekamen keinen Streifen, und seitenUebernehmen tauschte später nur
    das Heft darunter aus. Deshalb setzt es den Streifen jetzt nach. */
 function abschnittsStreifen(pageEl, notebook, page) {
-  const hdr = pageEl.querySelector('.j-page-hdr');
-  if (!hdr) return;
   const sec = abschnittDerSeite(notebook, page);
-  if (sec) pageEl.style.setProperty('--sec-color', abschnittsFarbe(sec));
-  else pageEl.style.removeProperty('--sec-color');
-  hdr.classList.toggle('has-sec', !!sec);
+  pageEl.style.setProperty('--sec-color', sec ? abschnittsFarbe(sec) : notebook.color);
 }
 
 /** Der Abschnitt einer Seite – über secId, bei älteren Heften über die Listen. */

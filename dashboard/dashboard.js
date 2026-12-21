@@ -337,22 +337,40 @@ function kartenMerken(fileId, werte) {
   try { localStorage.setItem(KARTEN_MERKER, JSON.stringify(zettel)); } catch (e) { /* voll oder gesperrt – egal */ }
 }
 
+/** Hängt die Stücke eines Datenstroms aneinander. */
+function zusammen(stuecke) {
+  const alles = new Uint8Array(stuecke.reduce((n, s) => n + s.length, 0));
+  let at = 0;
+  for (const s of stuecke) { alles.set(s, at); at += s.length; }
+  return alles;
+}
+
 async function leseKopf(eintrag) {
   const res = await cloudFetch(getActiveProvider().downloadUrl(eintrag.__datei.id), { Range: 'bytes=0-2047' });
   // Hält sich der Anbieter nicht an Range, wird nach dem ersten Stück abgebrochen
-  let text = '';
+  let anfang;
   if (res.body?.getReader) {
     const leser = res.body.getReader();
-    const dekoder = new TextDecoder();
-    while (text.length < 2048) {
+    const stuecke = [];
+    let n = 0;
+    while (n < 2048) {
       const { value, done } = await leser.read();
       if (done) break;
-      text += dekoder.decode(value, { stream: true });
+      stuecke.push(value);
+      n += value.length;
     }
     try { await leser.cancel(); } catch (e) { /* schon zu */ }
+    anfang = zusammen(stuecke);
   } else {
-    text = (await res.text()).slice(0, 2048);
+    anfang = new Uint8Array(await res.arrayBuffer());
   }
+  anfang = anfang.subarray(0, 2048);
+  // Eine .jrnl von Inkwells Rust trägt vorn einen Kopf, der ohne Entpacken lesbar ist (js/jrnl.js)
+  if (Jrnl.istNeu(anfang)) {
+    const k = Jrnl.kopf(anfang) || {};
+    return { farbe: k.color, papier: k.defaultBg };
+  }
+  const text = new TextDecoder().decode(anfang);
   const vorn = text.split('"pages"')[0];
   const farbe = (vorn.match(/"color"\s*:\s*"(#[0-9a-fA-F]{3,8})"/) || [])[1];
   const papier = (vorn.match(/"defaultBg"\s*:\s*"([a-z]+)"/) || [])[1];
@@ -437,15 +455,17 @@ async function speicherTat(modus, tun) {
 const speicherSchluessel = file => ((getInkwellsSession() || {}).email || '?') + '|' + file.id;
 const speicherStand = file => String(file.modifiedTime || '') + '|' + (Number(file.size) || 0);
 
+/** Text (JSON) oder Bytes (.jrnl von Inkwells Rust), wie es aus der Cloud kam. */
 async function heftAusSpeicher(file) {
   try {
     const e = await speicherTat('readonly', st => st.get(speicherSchluessel(file)));
-    return e && e.stand === speicherStand(file) ? e.text : null;
+    return e && e.stand === speicherStand(file) ? (e.bytes || e.text) : null;
   } catch (err) { return null; }
 }
 
-function heftInSpeicher(file, text) {
-  speicherTat('readwrite', st => st.put({ stand: speicherStand(file), text }, speicherSchluessel(file))).catch(() => {});
+function heftInSpeicher(file, inhalt) {
+  const eintrag = typeof inhalt === 'string' ? { stand: speicherStand(file), text: inhalt } : { stand: speicherStand(file), bytes: inhalt };
+  speicherTat('readwrite', st => st.put(eintrag, speicherSchluessel(file))).catch(() => {});
 }
 
 function heftSpeicherLeeren() {
@@ -515,28 +535,58 @@ function seitenZerleger(beiSeite) {
   return { dazu, text: () => s };
 }
 
-async function ladeHeftText(file, beiSeite) {
+/** Das Heft als Objekt, wie JSON.parse es aus einer alten Datei macht. */
+async function heftAusInhalt(inhalt, beiSeite) {
+  if (typeof inhalt === 'string') return JSON.parse(inhalt);
+  const v = await Jrnl.lesen(inhalt);
+  if (beiSeite) {
+    const heft = Array.isArray(v.notebooks) && v.notebooks.length ? v.notebooks[0] : v;
+    const kopf = { ...heft, pages: [] };
+    (heft.pages || []).forEach((seite, nr) => beiSeite(kopf, seite, nr));
+  }
+  return v;
+}
+
+/**
+ * Ein Heft aus der Cloud: JSON (v2, Inkwells 1) kommt Seite für Seite an,
+ * die .jrnl von Inkwells Rust ist ein Siebtel so groß und wird am Stück gelesen.
+ */
+async function ladeHeftDaten(file, beiSeite) {
   const gespeichert = await heftAusSpeicher(file);
-  if (gespeichert) return gespeichert;
+  if (gespeichert) return heftAusInhalt(gespeichert, null);
 
   const res = await cloudFetch(getActiveProvider().downloadUrl(file.id));
-  let text;
+  let inhalt, neu = false;
   if (beiSeite && res.body?.getReader) {
-    const zerleger = seitenZerleger(beiSeite);
     const leser = res.body.getReader();
-    const dekoder = new TextDecoder();
+    let stuecke = [], zerleger = null, dekoder = null;
     for (;;) {
       const { value, done } = await leser.read();
       if (done) break;
-      zerleger.dazu(dekoder.decode(value, { stream: true }));
+      if (zerleger) { zerleger.dazu(dekoder.decode(value, { stream: true })); continue; }
+      stuecke.push(value);
+      if (neu || stuecke.reduce((n, s) => n + s.length, 0) < 4) continue;
+      // Erst nach den ersten vier Bytes ist klar, welche Art Datei kommt
+      const anfang = zusammen(stuecke);
+      if (Jrnl.istNeu(anfang)) { neu = true; stuecke = [anfang]; continue; }
+      zerleger = seitenZerleger(beiSeite);
+      dekoder = new TextDecoder();
+      zerleger.dazu(dekoder.decode(anfang, { stream: true }));
+      stuecke = [];
     }
-    zerleger.dazu(dekoder.decode());
-    text = zerleger.text();
+    if (zerleger) {
+      zerleger.dazu(dekoder.decode());
+      inhalt = zerleger.text();
+    } else {
+      inhalt = neu ? zusammen(stuecke) : new TextDecoder().decode(zusammen(stuecke));
+    }
   } else {
-    text = await res.text();
+    const b = new Uint8Array(await res.arrayBuffer());
+    neu = Jrnl.istNeu(b);
+    inhalt = neu ? b : new TextDecoder().decode(b);
   }
-  heftInSpeicher(file, text);
-  return text;
+  heftInSpeicher(file, inhalt);
+  return heftAusInhalt(inhalt, neu ? beiSeite : null);
 }
 
 /**
@@ -557,7 +607,7 @@ function ladeHeft(eintrag) {
     };
     eintrag.__laden = (async () => {
       const file = eintrag.__datei;
-      const json = JSON.parse(await ladeHeftText(file, beiSeite));
+      const json = await ladeHeftDaten(file, beiSeite);
       eintrag.__angekommen = null;
       const notebook = normalizeNotebookRecord({ ...file, modifiedTime: file.modifiedTime, notebook_json: json });
       if (!notebook) throw new Error('NICHT_LESBAR');

@@ -3,7 +3,7 @@
 
    Im Neuentwurf (10. 11. 2026): Palette „Garten“, Cormorant Garamond für
    Überschriften, Jost für alles Bedienbare. Viel Luft, wenig Linien;
-   Flächen statt Rahmen. Hell ist die Grundfassung, dunkel folgt dem System.
+   Flächen statt Rahmen. Immer hell, auch wenn das System dunkel ist.
    Die Startseite hat ihre eigene Datei (css/rund-start.css), css/rund.css
    legt sich als letztes Stylesheet über die Unterseiten.
 
@@ -59,22 +59,6 @@
   --gold-dim:color-mix(in srgb,var(--gold) 13%,transparent);
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --sh:#20252e;--sp:#242a33;--sc:#2b313c;--desk:#1b2028;--sh2:#363d49;
-  --sb:#eceee91f;--sb2:#eceee938;
-  --gold:#94afc8;--gd:#5f7891;--gb:#b3c7da;
-  --hi:#eceee9;--md:#aab0b8;--lo:#6f7782;--red:#e0968c;
-  --ok:#9cc5a6;--warn:#e2b47a;
-  --shad:0 18px 40px -20px rgba(0,0,0,.7),0 0 0 1px var(--sb);
-  color-scheme:dark}}
-:root[data-theme="dark"]{
-  --sh:#20252e;--sp:#242a33;--sc:#2b313c;--desk:#1b2028;--sh2:#363d49;
-  --sb:#eceee91f;--sb2:#eceee938;
-  --gold:#94afc8;--gd:#5f7891;--gb:#b3c7da;
-  --hi:#eceee9;--md:#aab0b8;--lo:#6f7782;--red:#e0968c;
-  --ok:#9cc5a6;--warn:#e2b47a;
-  --shad:0 18px 40px -20px rgba(0,0,0,.7),0 0 0 1px var(--sb);
-  color-scheme:dark}
 
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--text);font:400 16px/1.6 var(--f-t);-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -168,7 +152,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;min-height:72px;display:flex
 /* ── Rollen-Auswahl ────────────────────────────────────────────────
    Das eingebaute Aussehen eines <select> kommt vom Betriebssystem. Mit
    appearance:none fällt es weg, der Pfeil kommt als Hintergrundbild dazu
-   (in --md, hell und dunkel lesbar). Die aufgeklappte Liste zeichnet der
+   (in --md). Die aufgeklappte Liste zeichnet der
    Browser; sie folgt den Farben an <option>. */
 .share-role-select,
 .share-person select{

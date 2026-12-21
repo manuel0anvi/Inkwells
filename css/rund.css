@@ -21,12 +21,6 @@
   --gewaehlt: 0 1px 2px #1e25301f, 0 0 0 1px var(--line);
   --schwebt: 0 24px 50px -28px #1e25308c, 0 0 0 1px var(--line);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --gewaehlt: 0 1px 2px #00000059, 0 0 0 1px var(--line);
-    --schwebt: 0 24px 50px -28px #000000cc, 0 0 0 1px var(--line);
-  }
-}
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 3px; }
 
 /* ══ KOPFZEILE ══════════════════════════════════════════════════════════
@@ -269,7 +263,6 @@
      · kleine Marken in der Verwaltung in Sand und Flieder
    Blau bleibt nur noch für den Fokusrahmen der Tastatur. */
 :root { --tinte: #2c3440; --auf-tinte: #fbfbf8; }
-@media (prefers-color-scheme: dark) { :root { --tinte: #eceee9; --auf-tinte: #20252e; } }
 
 .btn-p, .btn-m.warn, .forum-new-btn, .reply-submit-btn { background: var(--tinte); color: var(--auf-tinte); }
 .btn-p:hover, .btn-m.warn:hover, .forum-new-btn:hover, .reply-submit-btn:hover { background: color-mix(in srgb, var(--tinte) 84%, var(--c2)); }

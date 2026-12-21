@@ -21,13 +21,16 @@
 <body>
 
 <!-- ══════════════════════════════════════════════════════════════════════
-     DIE STARTSEITE
+     DIE STARTSEITE, NEU GEBAUT (17. 12. 2026)
 
-     Dieselben Bausteine wie die alte Startseite – Anmelden, Sprachen,
-     Store, Installierer, Versionsliste, Adminzugang, alle Fenster mit
-     denselben Kennungen –, nur in der Form der App: Flächen statt Linien,
-     Pillen statt Kästen, schwebende Paletten. Die Skripte sind dieselben
-     (js/seite-start.js); nur js/rund-start.js gehört allein hierher.
+     Die Website von Inkwells Rust, entstanden als Kopie von Inkwells v2\website.
+     Veröffentlicht wird vorerst weiter die Seite aus v2. Ansehen:
+     python -m http.server 8080 --directory website   (Port 8080: nur für
+     ihn ist die Google-Anmeldung eingetragen)
+
+     Anmelden, Sprachen, Store, Installierer, Versionsliste, Adminzugang
+     und alle Fenster behalten ihre Kennungen: js/seite-start.js bedient
+     sie. js/rund-start.js und css/rund-start.css gehören nur hierher.
      ══════════════════════════════════════════════════════════════════════ -->
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -36,16 +39,13 @@
   <symbol id="windows" viewBox="0 0 24 24"><path d="M4 5.5 11 4.5v7H4zM13 4.2 20 3v8.5h-7zM4 12.5h7v7l-7-1zM13 12.5h7V21l-7-1z"/></symbol>
   <symbol id="tablet" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
   <symbol id="laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/></symbol>
-  <symbol id="github" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5m12 5v-3.4a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.4 6a4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.5 5.5 2.8 5.5 2.8a4.3 4.3 0 0 0-.1 3.2 4.7 4.7 0 0 0-1.3 3.3c0 4.6 2.8 5.7 5.5 6a3 3 0 0 0-.8 2.3V22"/></symbol>
 </defs></svg>
 
 <div id="landing-content">
 
-  <!-- ══ Kopfzeile: eine schwebende Pille ══ -->
   <nav class="top" id="top" aria-label="Hauptmenü">
-    <a class="logo" href="#"><span class="logo-blase"><svg aria-hidden="true"><use href="#nib"/></svg></span>Inkwells</a>
+    <a class="logo" href="#"><svg aria-hidden="true"><use href="#nib"/></svg>Inkwells</a>
     <div class="top-r">
-      <!-- Auf dem Handy nur die Sprechblase, wie auf den Unterseiten -->
       <a href="community/" class="pille-link nav-community" title="Community"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span data-i18n="nav_community">Community</span></a>
       <!-- common.js (checkCommonAuth) schreibt hier „Dashboard“ hinein, sobald
            jemand angemeldet ist, und setzt die Anzeige der beiden Symbole. -->
@@ -63,154 +63,150 @@
     </div>
   </nav>
 
-  <!-- ══ Oben ══ -->
-  <header class="hero">
-    <div class="hero-t">
-      <h1><span data-i18n="n_hero_1">Tippen und</span> <span data-i18n="n_hero_2">von Hand schreiben</span> <em data-i18n="n_hero_3">auf demselben Blatt.</em></h1>
-      <p class="lead" data-i18n="n_hero_sub">Inkwells ist ein digitales Notizbuch für Windows. Kostenlos, ohne Konto und ohne Internet.</p>
-      <div class="cta">
-        <!-- Führt wie „Herunterladen“ oben rechts zu den Geräten (#download):
-             dort steht der Store neben dem Installierer und iPad und Mac.
-             Bewusst ohne id="hero-dl" – die fängt js/seite-start.js als
-             Download ab und fragte auf Mac und iPad erst nach dem Gerät. -->
-        <a class="knopf knopf-voll" href="#download"><svg class="i" aria-hidden="true"><use href="#down"/></svg><span data-i18n="nav_dl_btn">Herunterladen</span></a>
-        <a class="knopf knopf-weich" href="https://github.com/manuel0anvi/Inkwells" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#github"/></svg><span data-i18n="n_github">Inkwells auf GitHub</span></a>
+  <!-- Oben ein Foto: jemand schreibt mit dem Stift in Inkwells auf einem Tablet (Foto: Pexels 8038330, Stift und
+       Inkwells eingesetzt mit werkzeug/titelfoto.py). Beim Scrollen fährt die Kamera auf den Bildschirm zu, das echte
+       Fenster löst sich aus dem Foto, dreht sich aufrecht, und der Stift schreibt darin weiter (js/rund-start.js).
+       Das Video entsteht in Inkwells Rust: INKWELLS_WERBUNG, Bildfolge h…, werkzeug/werbung.py. -->
+  <header class="held" id="held">
+    <div class="buehne">
+      <div class="foto-rahmen">
+        <img class="foto" id="foto" src="img/titelfoto.jpg" srcset="img/titelfoto-1400.jpg 1400w, img/titelfoto.jpg 2400w" sizes="max(100vw, 150vh)" width="2400" height="1602" fetchpriority="high" alt="Eine Hand schreibt mit einem schwarzen Stift auf einem Tablet in Inkwells">
+        <div class="held-text">
+          <h1><span data-i18n="n_hero_1">Tippen und</span> <span data-i18n="n_hero_2">von Hand schreiben</span> <span data-i18n="n_hero_3">auf demselben Blatt.</span></h1>
+          <p class="lead" data-i18n="n_hero_sub">Das Notizbuch für Windows. Kostenlos.</p>
+          <!-- Nur auf dem Handy: dort hat die Kopfzeile keinen Platz für „Herunterladen“.
+               Bewusst ohne id="hero-dl" – die fängt js/seite-start.js als Download ab. -->
+          <a class="knopf held-dl" href="#download"><svg class="i" aria-hidden="true"><use href="#down"/></svg><span data-i18n="nav_dl_btn">Herunterladen</span></a>
+        </div>
       </div>
-      <p class="bald" data-i18n="n_bald">Für iPad und Mac kommt Inkwells bald.</p>
+      <figure class="fenster" id="fenster">
+        <video id="schreibt" muted playsinline preload="auto" width="1440" height="1920" poster="img/app/hero-writing-poster.jpg" aria-label="Ein Biologieheft in Inkwells: getippter Text mit Tabelle; der Stift zeichnet eine Zelle und beschriftet sie">
+          <source src="img/app/hero-writing.webm" type="video/webm">
+          <source src="img/app/hero-writing.mp4" type="video/mp4">
+        </video>
+      </figure>
+      <p class="unter-fenster" id="unterFenster" data-i18n="n_unfold">Ein Blatt. Alles andere kommt erst, wenn du es brauchst.</p>
     </div>
-    <figure class="foto hero-bild"><img src="img/nib.jpg" alt="Eine Feder schreibt auf Papier"></figure>
   </header>
 
-  <!-- ══ Die App ══ -->
-  <section class="app-bereich" aria-label="Die App">
-    <figure class="app-bild app-bild-breit"><img src="img/app/hero-app.jpg" width="1600" height="1000" alt="Ein Biologieheft in Inkwells: getippter Text mit Tabelle, darunter eine Zelle, mit dem Stift gezeichnet und beschriftet" loading="lazy"></figure>
-    <p class="unter-fenster" data-i18n="n_unfold"><em>Ein Blatt.</em> Alles andere kommt erst, wenn du es brauchst.</p>
-  </section>
-
-  <!-- ══ Vier Dinge: abwechselnd Text und Bild statt einer Kartenreihe ══ -->
-  <section class="funktionen" id="funktionen" aria-labelledby="funktionen-t">
-    <h2 id="funktionen-t" data-i18n="n_hs_title">Vier Dinge, die Papier nicht kann.</h2>
-
-    <article class="zeile" style="--f:var(--g1)">
-      <div class="zeile-t">
-        <h3 data-i18n="n_p1_t">Mischen, wie es gerade passt</h3>
-        <p data-i18n="n_p1_d">Eine Zeile tippen, die nächste mit dem Stift. Geschrieben wird mit Tastatur, Stift, Maus oder Finger.</p>
+  <main>
+    <!-- Das Bild rechts bleibt stehen, die Texte ziehen links daran vorbei; im Bild steht, wovon der Text in der
+         Mitte des Bildschirms spricht (js/rund-start.js, „Vier Dinge“) -->
+    <section class="funktionen raster" aria-labelledby="funktionen-t">
+      <h2 id="funktionen-t" data-i18n="n_hs_title">Vier Dinge, die Papier nicht kann.</h2>
+      <div class="tafel">
+        <figure class="app-bild">
+          <video class="an" id="film" muted loop playsinline preload="none" width="1280" height="960" poster="img/app/typing-and-writing-poster.jpg" aria-label="Eine Zeile wird getippt, die nächste mit dem Stift darunter geschrieben">
+            <source src="img/app/typing-and-writing.webm" type="video/webm">
+            <source src="img/app/typing-and-writing.mp4" type="video/mp4">
+          </video>
+          <img src="img/app/together.jpg" width="1200" height="900" alt="Zwei Personen arbeiten im selben Heft, mit Schreibmarke, reservierter Zeile und Chat" loading="lazy">
+          <img src="img/app/pdf.jpg" width="1200" height="900" alt="Ein Arbeitsblatt als PDF im Heft, mit dem Stift gelöst" loading="lazy">
+          <img src="img/app/versions.jpg" width="1200" height="900" alt="Die Liste der früheren Stände eines Hefts, jeder mit einem Knopf zum Zurückholen" loading="lazy">
+        </figure>
       </div>
-      <figure class="app-bild"><video id="film" muted loop playsinline preload="none" width="1280" height="960" poster="img/app/typing-and-writing-poster.jpg" aria-label="Eine Zeile wird getippt, die nächste mit dem Stift darunter geschrieben">
-          <source src="img/app/typing-and-writing.webm" type="video/webm">
-          <source src="img/app/typing-and-writing.mp4" type="video/mp4">
-        </video></figure>
-    </article>
-
-    <article class="zeile" style="--f:var(--g3)">
-      <div class="zeile-t">
-        <h3 data-i18n="n_p2_t">Zu zweit im selben Heft</h3>
-        <p data-i18n="n_p2_d">Jeder sieht die Schreibmarke der anderen, und wer an einer Zeile arbeitet, hat sie für sich.</p>
+      <div class="schritte">
+        <article class="schritt an" style="--f:var(--g1)">
+          <h3 data-i18n="n_p1_t">Mischen, wie es gerade passt</h3>
+          <p data-i18n="n_p1_d">Eine Zeile tippen, die nächste mit dem Stift. Geschrieben wird mit Tastatur, Stift, Maus oder Finger.</p>
+        </article>
+        <article class="schritt" style="--f:var(--g3)">
+          <h3 data-i18n="n_p2_t">Zu zweit im selben Heft</h3>
+          <p data-i18n="n_p2_d">Jeder sieht die Schreibmarke der anderen, und wer an einer Zeile arbeitet, hat sie für sich.</p>
+        </article>
+        <article class="schritt" style="--f:var(--g4)">
+          <h3 data-i18n="n_p3_t">Hinein als PDF, hinaus als Word</h3>
+          <p data-i18n="n_p3_d">PDFs, Word-Dateien und Bilder kommen ins Heft. Hinaus geht es wieder als PDF oder .docx.</p>
+        </article>
+        <article class="schritt" style="--f:var(--g2)">
+          <h3 data-i18n="n_p4_t">Den Stand von gestern zurückholen</h3>
+          <p data-i18n="n_p4_d">Gesichert wird in Google Drive oder OneDrive, mit Versionsverlauf und Papierkorb.</p>
+        </article>
       </div>
-      <figure class="app-bild"><img src="img/app/together.jpg" width="1200" height="900" alt="Zwei Personen arbeiten im selben Heft, mit Schreibmarke, reservierter Zeile und Chat" loading="lazy"></figure>
-    </article>
+    </section>
 
-    <article class="zeile" style="--f:var(--g4)">
-      <div class="zeile-t">
-        <h3 data-i18n="n_p3_t">Hinein als PDF, hinaus als Word</h3>
-        <p data-i18n="n_p3_d">PDFs, Word-Dateien und Bilder kommen ins Heft. Hinaus geht es wieder als PDF oder .docx.</p>
-      </div>
-      <figure class="app-bild"><img src="img/app/pdf.jpg" width="1200" height="900" alt="Ein Arbeitsblatt als PDF im Heft, mit dem Stift gelöst" loading="lazy"></figure>
-    </article>
-
-    <article class="zeile" style="--f:var(--g2)">
-      <div class="zeile-t">
-        <h3 data-i18n="n_p4_t">Den Stand von gestern zurückholen</h3>
-        <p data-i18n="n_p4_d">Gesichert wird in Google Drive oder OneDrive, mit Versionsverlauf und Papierkorb.</p>
-      </div>
-      <figure class="app-bild"><img src="img/app/versions.jpg" width="1200" height="900" alt="Die Liste der früheren Stände eines Hefts, jeder mit einem Knopf zum Zurückholen" loading="lazy"></figure>
-    </article>
-  </section>
-
-  <!-- ══ Zum Ausprobieren: stillhalten ergibt eine Gerade ══ -->
-  <section class="probieren" aria-label="Zum Ausprobieren">
-    <div class="pad" id="pad"><svg id="padS" aria-label="Zeichenfläche zum Ausprobieren"></svg><div class="say" id="padSay" data-i18n="n_try_say">Hier zeichnen</div></div>
-    <div class="probieren-t">
-      <h2 data-i18n="n_try_t">Strich ziehen, kurz stillhalten.</h2>
-      <p id="padTxt" data-i18n="n_try_d">Aus dem Strich wird eine Gerade. Wer weiterschreibt, behält seine Handschrift. Probier es auf dem Blatt aus.</p>
-      <button class="knopf knopf-weich knopf-klein" id="padClr" type="button" data-i18n="n_try_clear">Blatt leeren</button>
-    </div>
-  </section>
-
-  <!-- ══ Ein dunkles Fotoband, wie in website/ ══ -->
-  <section class="band" aria-label="Bei dir gespeichert">
-    <figure class="foto band-foto"><img src="img/callig.jpg" alt="" loading="lazy"></figure>
-    <h2><span data-i18n="n_band">Alles außer dem gemeinsamen Arbeiten läuft bei dir auf dem Rechner.</span></h2>
-  </section>
-
-  <!-- ══ Was noch drin ist: große Wörter in den Gartenfarben, abwechselnd
-       links und rechts – wie die Zeilen in website/ ══ -->
-  <section class="reihen" aria-labelledby="noch-t">
-    <h2 id="noch-t" class="reihen-t" data-i18n="r_noch">Und sonst noch drin</h2>
-    <div class="rw" style="--f:var(--a1)"><b data-i18n="n_r1_t">Tabellen</b><span data-i18n="n_r1_d">zum Ausfüllen, mitten im Text</span></div>
-    <div class="rw rechts" style="--f:var(--a2)"><span data-i18n="n_r2_d">in LaTeX geschrieben, sauber gesetzt</span><b data-i18n="n_r2_t">Formeln</b></div>
-    <div class="rw" style="--f:var(--a3)"><b data-i18n="n_r3_t">Code</b><span data-i18n="n_r3_d">in Kästen, die die Sprache selbst erkennen und einfärben</span></div>
-    <div class="rw rechts" style="--f:var(--a4)"><span data-i18n="n_r4_d">an einer Stelle, neben dem Blatt</span><b data-i18n="n_r4_t">Kommentare</b></div>
-    <div class="rw" style="--f:var(--a5)"><b data-i18n="n_r5_t">Lineal und Schlinge</b><span data-i18n="n_r5_d">für saubere Linien und zum Auswählen</span></div>
-  </section>
-
-  <!-- ══ Von uns: Foto am Rand, daneben die Notiz – auf Flieder wie in website/ ══ -->
-  <section class="note" aria-label="Von uns">
-    <figure class="foto note-foto"><img src="img/desk.jpg" alt="Jemand schreibt an einem Holztisch in einen Block" loading="lazy"></figure>
-    <blockquote class="notiz"><span data-i18n="n_note">Inkwells machen zwei Leute. Kein Abo, keine Werbung. Was dir fehlt, sag es uns in der Community.</span><span class="unterschrift">Anvi</span></blockquote>
-  </section>
-
-  <!-- ══ Herunterladen: nach Geräten ══ -->
-  <section class="download" id="download" aria-labelledby="download-t">
-    <h2 id="download-t" data-i18n="dl_title">Bereit zum Schreiben?</h2>
-    <div class="geraete">
-      <div class="geraet geraet-an">
-        <div class="geraet-kopf"><span class="ikon"><svg class="i" aria-hidden="true"><use href="#windows"/></svg></span><h3>Windows</h3><span class="leise" data-i18n="r_win_ver">10 und 11</span></div>
-        <div class="wege">
-          <!-- DER STORE ZUERST. Der Installierer ist nicht signiert, und die
-               Intelligente App-Steuerung von Windows 11 blockiert ihn ganz.
-               Gleich groß daneben steht er trotzdem: dort gibt es neue
-               Fassungen oft früher, und niemand soll ihn suchen müssen. -->
-          <a id="store-dl" class="weg weg-store" href="https://apps.microsoft.com/detail/9PNJSHB4N4JH" target="_blank" rel="noopener">
-            <span class="empfohlen" data-i18n="r_empfohlen">empfohlen</span>
-            <strong>Microsoft Store</strong>
-            <span data-i18n="dl_store_note">Ohne Warnmeldung von Windows, Updates kommen von selbst.</span>
-          </a>
-          <a id="main-dl" class="weg" href="#" download="Inkwells-Setup.exe">
-            <strong><svg class="i" aria-hidden="true"><use href="#down"/></svg><span data-i18n="dl_btn">Inkwells-Setup.exe herunterladen</span></strong>
-            <small><span id="vbadge"></span> <span data-i18n="dl_direct_earlier">Neue Fassungen gibt es hier oft ein paar Tage früher als im Store.</span></small>
-          </a>
+    <!-- Zum Ausprobieren: stillhalten ergibt eine Form, weiterziehen passt sie an (wie in der App) -->
+    <section class="probieren" aria-labelledby="probieren-t">
+      <div class="pad" id="pad">
+        <svg id="padS" aria-label="Zeichenfläche zum Ausprobieren"></svg>
+        <div class="pad-text">
+          <h2 id="probieren-t" data-i18n="n_try_t">Strich ziehen, kurz stillhalten.</h2>
+          <p id="padTxt" data-i18n="n_try_d">Aus dem Strich wird eine Gerade, ein Kreis, ein Rechteck oder ein Stern. Stift unten lassen und weiterziehen: so passt du sie an.</p>
         </div>
-        <p class="hinweis-exe" data-i18n="dl_direct_note">Der Installierer ist nicht signiert – Windows meldet sich deshalb einmal.</p>
+        <div class="say" id="padSay" data-i18n="n_try_say">Hier zeichnen</div>
+        <button class="knopf knopf-rand knopf-klein" id="padClr" type="button" data-i18n="n_try_clear">Blatt leeren</button>
       </div>
-      <div class="geraet">
-        <div class="geraet-kopf"><span class="ikon"><svg class="i" aria-hidden="true"><use href="#tablet"/></svg></span><h3>iPad</h3><span class="bald-wort" data-i18n="r_bald">bald</span></div>
-        <p class="leise" data-i18n="r_ipad_t">Mit dem Apple Pencil, so wie auf Papier.</p>
-      </div>
-      <div class="geraet">
-        <div class="geraet-kopf"><span class="ikon"><svg class="i" aria-hidden="true"><use href="#laptop"/></svg></span><h3>Mac</h3><span class="bald-wort" data-i18n="r_bald">bald</span></div>
-        <p class="leise" data-i18n="r_mac_t">Dieselben Hefte, auf dem Mac weitergeschrieben.</p>
+    </section>
+
+    <!-- Die großen Wörter gleiten von ihrer Seite herein, wenn sie ins Bild kommen (js/rund-start.js); jede Farbe
+         gehört einem Inhalt, wie in v2 -->
+    <section class="noch raster" aria-labelledby="noch-t">
+      <h2 id="noch-t" data-i18n="r_noch">Und sonst noch drin</h2>
+      <div class="rw" style="--f:var(--a1)"><b data-i18n="n_r1_t">Tabellen</b><span data-i18n="n_r1_d">zum Ausfüllen, mitten im Text</span></div>
+      <div class="rw rechts" style="--f:var(--a2)"><span data-i18n="n_r2_d">in LaTeX geschrieben, sauber gesetzt</span><b data-i18n="n_r2_t">Formeln</b></div>
+      <div class="rw" style="--f:var(--a3)"><b data-i18n="n_r3_t">Code</b><span data-i18n="n_r3_d">in Kästen, die die Sprache selbst erkennen und einfärben</span></div>
+      <div class="rw rechts" style="--f:var(--a4)"><span data-i18n="n_r4_d">an einer Stelle, neben dem Blatt</span><b data-i18n="n_r4_t">Kommentare</b></div>
+      <div class="rw" style="--f:var(--a5)"><b data-i18n="n_r5_t">Lineal und Schlinge</b><span data-i18n="n_r5_d">für saubere Linien und zum Auswählen</span></div>
+    </section>
+
+    <section class="von-uns raster" aria-label="Von uns">
+      <p class="satz" data-i18n="n_band">Alles außer dem gemeinsamen Arbeiten läuft bei dir auf dem Rechner.</p>
+      <blockquote class="notiz"><p data-i18n="n_note">Inkwells machen zwei Leute. Kein Abo, keine Werbung. Was dir fehlt, sag es uns in der Community.</p><span class="unterschrift">Anvi</span></blockquote>
+    </section>
+  </main>
+
+  <section class="download" id="download" aria-labelledby="download-t">
+    <div class="raster">
+      <h2 id="download-t" data-i18n="dl_title">Inkwells herunterladen</h2>
+      <div class="geraete">
+        <div class="geraet geraet-an">
+          <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#windows"/></svg><h3>Windows</h3><span class="leise" data-i18n="r_win_ver">10 und 11</span></div>
+          <div class="wege">
+            <!-- DER STORE ZUERST. Der Installierer ist nicht signiert, und die
+                 Intelligente App-Steuerung von Windows 11 blockiert ihn ganz.
+                 Gleich groß daneben steht er trotzdem: dort gibt es neue
+                 Fassungen oft früher, und niemand soll ihn suchen müssen. -->
+            <a id="store-dl" class="weg weg-store" href="https://apps.microsoft.com/detail/9PNJSHB4N4JH" target="_blank" rel="noopener">
+              <span class="empfohlen" data-i18n="r_empfohlen">Empfohlen</span>
+              <strong>Microsoft Store</strong>
+              <span data-i18n="dl_store_note">Ohne Warnmeldung von Windows, Updates kommen von selbst.</span>
+            </a>
+            <a id="main-dl" class="weg" href="#" download="Inkwells-Setup.exe">
+              <strong><svg class="i" aria-hidden="true"><use href="#down"/></svg><span data-i18n="dl_btn">Inkwells-Setup.exe herunterladen</span></strong>
+              <small><span id="vbadge"></span> <span data-i18n="dl_direct_earlier">Neue Fassungen gibt es hier oft ein paar Tage früher als im Store.</span></small>
+            </a>
+          </div>
+          <p class="hinweis-exe" data-i18n="dl_direct_note">Der Installierer ist nicht signiert – Windows meldet sich deshalb einmal.</p>
+        </div>
+        <div class="geraet">
+          <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#tablet"/></svg><h3>iPad</h3><span class="leise" data-i18n="r_bald">bald</span></div>
+          <p class="leise" data-i18n="r_ipad_t">Mit dem Apple Pencil, so wie auf Papier.</p>
+        </div>
+        <div class="geraet">
+          <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#laptop"/></svg><h3>Mac</h3><span class="leise" data-i18n="r_bald">bald</span></div>
+          <p class="leise" data-i18n="r_mac_t">Dieselben Hefte, auf dem Mac weitergeschrieben.</p>
+        </div>
+
+        <details class="aeltere" id="versions">
+          <summary data-i18n="r_aeltere">Ältere Fassungen</summary>
+          <div id="ver-list" class="ver-list">
+            <div class="v-loading" data-i18n="ver_loading">Versionen werden geladen…</div>
+          </div>
+        </details>
       </div>
     </div>
 
-    <details class="aeltere" id="versions">
-      <summary data-i18n="r_aeltere">Ältere Fassungen</summary>
-      <div id="ver-list" class="ver-list">
-        <div class="v-loading" data-i18n="ver_loading">Versionen werden geladen…</div>
-      </div>
-    </details>
+    <!-- Ein Regal voller Hefte in den fünf Gartenfarben, wie in v2 (js/rund-start.js füllt es) -->
+    <div class="raster"><div class="spines" id="spines" aria-hidden="true"></div></div>
 
-    <div class="spines" id="spines" aria-hidden="true"></div>
+    <footer class="fuss raster">
+      <span>© 2026 Inkwells, Anvi<span id="hv"></span></span>
+      <div>
+        <a class="pille-link" href="community/" data-i18n="nav_community">Community</a>
+        <a class="pille-link" href="datenschutz/" data-i18n="nav_datenschutz">Datenschutz</a>
+      </div>
+    </footer>
   </section>
-
-  <footer class="fuss">
-    <span>© 2026 Inkwells · Anvi · <span id="hv"></span></span>
-    <div>
-      <a class="pille-link" href="https://github.com/manuel0anvi/Inkwells" target="_blank" rel="noopener">GitHub</a>
-      <a class="pille-link" href="community/" data-i18n="nav_community">Community</a>
-      <a class="pille-link" href="datenschutz/" data-i18n="nav_datenschutz">Datenschutz</a>
-    </div>
-  </footer>
 </div>
 
 <!-- Login Modal -->
