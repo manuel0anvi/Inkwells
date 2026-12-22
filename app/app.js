@@ -61,7 +61,7 @@ async function bereitstellen() {
 }
 
 /** A large file of the app. If it is not on the device yet, the bar counts it */
-const GROESSEN = {"inkwells_bg.wasm":22745202,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
+const GROESSEN = {"inkwells_bg.wasm":21721080,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
 let geholt = 0, gesamt = 0;
 async function holen(datei, art) {
   const da = await caches.match(datei).catch(() => null), r = await fetch(datei);
@@ -520,7 +520,7 @@ try {
   ]);
   $('start-text').textContent = T.laden;
   $('start-balken').hidden = true;
-  const anfang = 152;
+  const anfang = 153;
   speicher = speicherHolen(anfang);
   await app({ module_or_path: modul, memory: speicher });
   app.inkwells_workers_first(Math.min(navigator.hardwareConcurrency || 4, 6) + 4);
