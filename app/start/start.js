@@ -32,11 +32,11 @@
       wissen: 'Gut zu wissen',
       punkte: g => [
         '<strong>Ohne Internet</strong> geht alles, was du im Heft machst: schreiben, zeichnen, tippen, Bilder und PDFs einfügen. Neue Fassungen kommen von selbst, sobald du wieder Internet hast.',
-        `<strong>Deine Hefte liegen nur auf diesem ${g}.</strong> Ein Konto und den Abgleich mit Windows gibt es hier noch nicht.`,
+        `<strong>Deine Hefte liegen auf diesem ${g}.</strong> Melde dich mit Google oder Microsoft an, dann kommen sie auch in deine Cloud und auf deine anderen Geräte.`,
         g === 'iPad'
-          ? 'Löschst du Inkwells vom Home-Bildschirm, sind die Hefte weg. Was dir wichtig ist, kannst du im Heft über <strong>Exportieren → Inkwells-Heft</strong> sichern.'
-          : 'Entfernst du Inkwells oder löschst die Daten im Browser, sind die Hefte weg. Was dir wichtig ist, kannst du im Heft über <strong>Exportieren → Inkwells-Heft</strong> sichern.',
-        'Teilen, gemeinsames Schreiben und das Umwandeln von Handschrift in Text gibt es vorerst nur unter Windows.'
+          ? 'Löschst du Inkwells vom Home-Bildschirm, sind die Hefte weg, die nicht in deiner Cloud liegen. Was dir wichtig ist, kannst du im Heft über <strong>Exportieren → Inkwells-Heft</strong> sichern.'
+          : 'Entfernst du Inkwells oder löschst die Daten im Browser, sind die Hefte weg, die nicht in deiner Cloud liegen. Was dir wichtig ist, kannst du im Heft über <strong>Exportieren → Inkwells-Heft</strong> sichern.',
+        'Handschrift in Text umwandeln geht vorerst nur unter Windows. Mit Google meldest du dich nach etwa einer Stunde neu an, wenn du weiter abgleichen willst.'
       ],
       altTitel: 'Bitte zuerst aktualisieren',
       altText: 'Inkwells braucht iPadOS 16.4 oder neuer, auf dem Mac Safari 16.4 oder ein aktuelles Chrome oder Edge.',
@@ -72,11 +72,11 @@
       wissen: 'Good to know',
       punkte: g => [
         '<strong>Without internet</strong> you can do everything inside a notebook: write, draw, type, add pictures and PDFs. New versions arrive on their own the next time you’re online.',
-        `<strong>Your notebooks stay on this ${g} only.</strong> There is no account and no sync with Windows here yet.`,
+        `<strong>Your notebooks are kept on this ${g}.</strong> Sign in with Google or Microsoft to have them in your cloud and on your other devices too.`,
         g === 'iPad'
-          ? 'If you delete Inkwells from the Home Screen, its notebooks are gone. Use <strong>Export → Inkwells notebook</strong> to keep a copy of anything important.'
-          : 'If you remove Inkwells or clear your browser data, its notebooks are gone. Use <strong>Export → Inkwells notebook</strong> to keep a copy of anything important.',
-        'Sharing, writing together and turning handwriting into text are only on Windows for now.'
+          ? 'If you delete Inkwells from the Home Screen, notebooks that are not in your cloud are gone. Use <strong>Export → Inkwells notebook</strong> to keep a copy of anything important.'
+          : 'If you remove Inkwells or clear your browser data, notebooks that are not in your cloud are gone. Use <strong>Export → Inkwells notebook</strong> to keep a copy of anything important.',
+        'Turning handwriting into text is only on Windows for now. With Google, sign in again after about an hour to keep syncing.'
       ],
       altTitel: 'Please update first',
       altText: 'Inkwells needs iPadOS 16.4 or later. On a Mac it needs Safari 16.4 or a current Chrome or Edge.',
@@ -112,11 +112,11 @@
       wissen: 'Buono a sapersi',
       punkte: g => [
         '<strong>Senza internet</strong> puoi fare tutto quello che fai in un quaderno: scrivere, disegnare, digitare, inserire immagini e PDF. Le nuove versioni arrivano da sole appena torni online.',
-        `<strong>I tuoi quaderni restano solo su questo ${g}.</strong> Qui non ci sono ancora un account né la sincronizzazione con Windows.`,
+        `<strong>I tuoi quaderni sono salvati su questo ${g}.</strong> Accedi con Google o Microsoft per averli anche nel tuo cloud e sugli altri dispositivi.`,
         g === 'iPad'
-          ? 'Se elimini Inkwells dalla schermata Home, i quaderni vanno persi. Per conservare una copia di ciò che conta usa <strong>Esporta → Quaderno Inkwells</strong>.'
-          : 'Se rimuovi Inkwells o cancelli i dati del browser, i quaderni vanno persi. Per conservare una copia di ciò che conta usa <strong>Esporta → Quaderno Inkwells</strong>.',
-        'Condividere, scrivere insieme e trasformare la scrittura a mano in testo per ora è possibile solo su Windows.'
+          ? 'Se elimini Inkwells dalla schermata Home, i quaderni che non sono nel cloud vanno persi. Per conservare una copia di ciò che conta usa <strong>Esporta → Quaderno Inkwells</strong>.'
+          : 'Se rimuovi Inkwells o cancelli i dati del browser, i quaderni che non sono nel cloud vanno persi. Per conservare una copia di ciò che conta usa <strong>Esporta → Quaderno Inkwells</strong>.',
+        'Trasformare la scrittura a mano in testo per ora è possibile solo su Windows. Con Google, accedi di nuovo dopo circa un’ora per continuare a sincronizzare.'
       ],
       altTitel: 'Prima aggiorna, per favore',
       altText: 'Inkwells richiede iPadOS 16.4 o successivo. Su Mac servono Safari 16.4 oppure Chrome o Edge aggiornati.',
