@@ -142,6 +142,22 @@ globalThis.inkwellsLeave = url => setTimeout(async () => {
   }
   location.assign(new URL(url, location.href));
 });
+/* Google signs a page in for an hour and renews nothing. Who is still signed in there gets the next hour by passing
+   through without a question – before the app is up, so nothing is torn away (prepare_renewal in src/account.rs). */
+globalThis.inkwellsRenew = (ab, url) => { if (url) localStorage.setItem('inkwells_erneuern', JSON.stringify({ ab, url })); else localStorage.removeItem('inkwells_erneuern'); };
+async function erneuern() {
+  if (/(^|[#?&])state=app\./.test(location.search + location.hash) || sessionStorage.getItem('inkwells_bestaetigt')) return;
+  let naechste;
+  try { naechste = JSON.parse(localStorage.getItem('inkwells_erneuern')); } catch { /* then not */ }
+  if (!naechste || Date.now() / 1000 < naechste.ab || !navigator.onLine) return;
+  // Without internet behind the connection the page would be gone, and the app with it
+  const halt = new AbortController(), zeit = setTimeout(() => halt.abort(), 2500);
+  try { await fetch('https://oauth2.googleapis.com/tokeninfo', { signal: halt.signal }); } catch { return; } finally { clearTimeout(zeit); }
+  // Once only: if Google wants to be asked, the app says so instead of trying at each start
+  localStorage.removeItem('inkwells_erneuern');
+  location.replace(naechste.url);
+  return nie();
+}
 /** What the page was opened with, for Rust */
 function mitgebracht() {
   const antwort = (location.hash.length > 1 ? location.hash : location.search).slice(1), da = {};
@@ -184,6 +200,7 @@ function worker(pdf) {
   w.onmessage = ({ data }) => {
     if (data.mehr) globalThis.inkwellsMoreWorkers(data.mehr);
     if (data.strom) globalThis.inkwellsStream(...data.strom);
+    if (data.erneuern) globalThis.inkwellsRenew(...data.erneuern);
     if (data.oeffne) globalThis.inkwellsOpen(data.oeffne);
     if (data.kopiere !== undefined) globalThis.inkwellsCopy(data.kopiere);
     if (data.fehler) { console.error(data.fehler); if (/unreachable|RuntimeError/.test(data.fehler)) absturz(); }
@@ -202,7 +219,9 @@ for (const art of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', '
     // winit draws only the bundled points; an event without any stands for itself
     if (art === 'pointermove' && e.getCoalescedEvents && !e.getCoalescedEvents().length) e.getCoalescedEvents = () => [e];
     if (e.pointerType !== 'pen') return;
-    stifte.set(e.pointerId, e.buttons || art === 'pointerup' || art === 'pointercancel' ? 1 : 2);
+    // 32 the eraser end, 2 the side button: a pen on a Mac has them, the Apple Pencil does not
+    if (e.buttons) stifte.set(e.pointerId, e.buttons & 32 ? 4 : e.buttons & 2 ? 3 : 1);
+    else if (art !== 'pointerup' && art !== 'pointercancel') stifte.set(e.pointerId, 2);
     Object.defineProperty(e, 'pointerType', { value: 'touch' });
   }, { capture: true });
 }
@@ -228,13 +247,23 @@ const tippbereit = () => {
 };
 $('canvas').addEventListener('focus', () => queueMicrotask(tippbereit));
 for (const art of ['touchend', 'click']) addEventListener(art, e => { if (e.target === $('canvas')) tippbereit(); });
-// The app ends where the keyboard begins: the tools stand above it, and the line being written stays in sight
+/* The app lies exactly where something can be seen. An iPad shows less than the page thinks: above the keyboard, above
+   the narrow bar it puts there for a pen or an attached keyboard, after the keyboard went and left the page pushed up,
+   after turning. Whatever stood outside was cut off, the tool bar first. Not every change there is an event. */
 const platz = () => {
-  const v = visualViewport;
-  $('canvas').style.setProperty('--hoehe', v && innerHeight - v.height > 60 && v.scale < 1.01 ? `${v.height}px` : '100%');
-  scrollTo(0, 0);
+  if (scrollX || scrollY) scrollTo(0, 0);
+  const v = visualViewport, c = $('canvas').style;
+  if (!v) return;
+  const lage = { '--links': v.offsetLeft, '--oben': v.offsetTop, '--breite': Math.min(v.width, innerWidth), '--hoehe': Math.min(v.height, innerHeight) };
+  for (const [name, wert] of Object.entries(lage)) {
+    const neu = `${Math.round(wert)}px`;
+    if (c.getPropertyValue(name) !== neu) c.setProperty(name, neu);
+  }
 };
-visualViewport?.addEventListener('resize', platz);
+for (const art of ['resize', 'scroll']) visualViewport?.addEventListener(art, platz);
+for (const art of ['resize', 'scroll', 'orientationchange', 'focusin', 'focusout', 'pageshow']) addEventListener(art, platz);
+setInterval(platz, 700);
+platz();
 
 /* ── File dialog and sharing ── */
 let auswahl = 0;
@@ -245,18 +274,20 @@ globalThis.inkwellsPick = (arten, viele) => {
   document.body.append(i);
   const fertig = pfade => { i.remove(); app.inkwells_picked(pfade); };
   i.addEventListener('cancel', () => fertig([]));
-  i.addEventListener('change', async () => {
-    const ordner = `/tmp/auswahl/${++auswahl}`, pfade = [];
-    for (const teil of ['/tmp', '/tmp/auswahl', ordner]) app.inkwells_fs_put(teil, undefined, 0);
-    for (const f of i.files) {
-      const pfad = `${ordner}/${f.name.replaceAll('/', '-')}`;
-      app.inkwells_fs_put(pfad, new Uint8Array(await f.arrayBuffer()), f.lastModified);
-      pfade.push(pfad);
-    }
-    fertig(pfade);
-  });
+  i.addEventListener('change', async () => fertig(await hinlegen(i.files)));
   i.click();
 };
+/** Files of the device where Rust can read them */
+async function hinlegen(dateien) {
+  const ordner = `/tmp/auswahl/${++auswahl}`, pfade = [];
+  for (const teil of ['/tmp', '/tmp/auswahl', ordner]) app.inkwells_fs_put(teil, undefined, 0);
+  for (const f of dateien) {
+    const pfad = `${ordner}/${f.name.replaceAll('/', '-')}`;
+    app.inkwells_fs_put(pfad, new Uint8Array(await f.arrayBuffer()), f.lastModified);
+    pfade.push(pfad);
+  }
+  return pfade;
+}
 /* Writing a PDF takes longer than a tap counts for the browser, so the share sheet needs a tap of its own */
 globalThis.inkwellsHandOver = (name, daten) => {
   const datei = new File([daten], name, { type: { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }[name.split('.').pop()] || 'application/octet-stream' });
@@ -272,11 +303,87 @@ globalThis.inkwellsHandOver = (name, daten) => {
 };
 globalThis.inkwellsOpen = url => !!window.open(url, '_blank', 'noopener') || true;
 
-/* ── Clipboard ── reading it needs the user's paste; what was copied here is known without */
-let zuletzt;
-globalThis.inkwellsCopy = text => { zuletzt = text; navigator.clipboard?.writeText(text).catch(() => {}); };
+/* ── Clipboard ── the browser tells what is in it only with a paste of the user (Cmd+V, or the bubble it shows when a
+   button asks). What was copied here is known without. */
+let zuletzt, kopiertUm = 0;
+globalThis.inkwellsCopy = text => { zuletzt = text; kopiertUm = performance.now(); navigator.clipboard?.writeText(text).catch(() => {}); };
 globalThis.inkwellsPasted = () => zuletzt;
-addEventListener('paste', e => { const t = e.clipboardData?.getData('text/plain'); if (t) zuletzt = t; }, { capture: true });
+/** A picture as Rust reads it: what is neither PNG, JPEG nor WebP (HEIC from the photos) is drawn anew */
+async function bildBytes(blob) {
+  if (!/^image\/(png|jpeg|webp)$/.test(blob.type)) {
+    const b = await createImageBitmap(blob), c = Object.assign(document.createElement('canvas'), { width: b.width, height: b.height });
+    c.getContext('2d').drawImage(b, 0, 0);
+    blob = await new Promise(f => c.toBlob(f, 'image/jpeg', .92));
+  }
+  return new Uint8Array(await blob.arrayBuffer());
+}
+// Cmd+V: first the browser's paste, which brings what is in the clipboard; the key itself nobody gets
+const fuehrt = e => (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey;
+let blind;
+addEventListener('keydown', e => {
+  if (!fuehrt(e) || e.key.toLowerCase() !== 'v') return;
+  e.stopImmediatePropagation();
+  // Safari pastes only where something can be typed
+  if (document.activeElement?.tagName !== 'INPUT') {
+    if (!blind) {
+      blind = Object.assign(document.createElement('textarea'), { ariaHidden: 'true', tabIndex: -1, id: 'einfuegen' });
+      document.body.append(blind);
+    }
+    blind.focus({ preventScroll: true });
+    setTimeout(() => { blind.value = ''; if (document.activeElement === blind) $('canvas').focus({ preventScroll: true }); }, 50);
+  }
+}, { capture: true });
+addEventListener('paste', async e => {
+  if (!gestartet) return;
+  const d = e.clipboardData, bild = [...d?.items || []].find(i => i.kind === 'file' && i.type.startsWith('image/'))?.getAsFile();
+  zuletzt = d?.getData('text/plain') || undefined;
+  if (e.target === blind) $('canvas').focus({ preventScroll: true });
+  if (!bild) {
+    if (app.inkwells_paste(undefined) || e.target === blind) { e.preventDefault(); e.stopImmediatePropagation(); }
+    return;
+  }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  try { app.inkwells_paste(await bildBytes(bild)); } catch (f) { console.warn('Bild:', f.message); }
+}, { capture: true });
+// Slint would put the text of its own empty field into the clipboard; what the sheet copied is known since the key
+for (const art of ['copy', 'cut']) addEventListener(art, e => {
+  if (!gestartet || !app.inkwells_sheet()) return;
+  if (performance.now() - kopiertUm < 500) e.clipboardData?.setData('text/plain', zuletzt);
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, { capture: true });
+/** At a tap, for whoever has no keyboard: iOS shows its bubble "Paste", and answers only after a tap on it */
+globalThis.inkwellsClipboard = async () => {
+  let bild, text;
+  try {
+    for (const teil of await navigator.clipboard.read()) {
+      const art = teil.types.find(t => t.startsWith('image/'));
+      if (art && !bild) bild = await bildBytes(await teil.getType(art));
+      if (teil.types.includes('text/plain') && !text) text = await (await teil.getType('text/plain')).text();
+      // A link copied from the share sheet is an address, not a text
+      else if (teil.types.includes('text/uri-list') && !text) text = await (await teil.getType('text/uri-list')).text();
+    }
+  } catch (e) {
+    console.warn('Zwischenablage:', e.message);
+    return app.inkwells_clipboard(false, undefined);
+  }
+  zuletzt = text || undefined;
+  app.inkwells_clipboard(true, bild);
+};
+
+/* ── Files dragged in ── from the files or the photos beside the app */
+addEventListener('dragover', e => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
+addEventListener('drop', async e => {
+  e.preventDefault();
+  if (!gestartet) return;
+  const dateien = [];
+  for (const f of e.dataTransfer?.files || []) {
+    const bild = f.type.startsWith('image/') && !/\.(png|jpe?g|webp)$/i.test(f.name);
+    try { dateien.push(bild ? new File([await bildBytes(f)], `${f.name.replace(/\.[^.]*$/, '')}.jpg`) : f); } catch { dateien.push(f); }
+  }
+  if (dateien.length) app.inkwells_dropped(await hinlegen(dateien));
+});
 
 globalThis.inkwellsHeap = () => speicher?.buffer.byteLength || 0;
 globalThis.inkwellsLanguage = sprache;
@@ -305,6 +412,7 @@ function speicherHolen(anfang) {
 
 try {
   await bereitstellen();
+  await erneuern();
   db = await oeffne(DB, r => r.result.createObjectStore(LADEN));
   [modul] = await Promise.all([WebAssembly.compileStreaming(fetch('inkwells_bg.wasm')), threadsHolen()]);
   const anfang = 239;

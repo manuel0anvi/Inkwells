@@ -9,6 +9,7 @@ globalThis.inkwellsOffset = sekunden => -new Date(sekunden * 1000).getTimezoneOf
 globalThis.inkwellsOpen = url => { postMessage({ oeffne: url }); return true; };
 globalThis.inkwellsOnline = () => navigator.onLine;
 globalThis.inkwellsStream = (id, url) => postMessage({ strom: [id, url] });
+globalThis.inkwellsRenew = (ab, url) => postMessage({ erneuern: [ab, url] });
 globalThis.inkwellsCopy = text => postMessage({ kopiere: text });
 
 onmessage = async ({ data }) => {

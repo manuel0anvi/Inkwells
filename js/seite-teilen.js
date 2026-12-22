@@ -172,6 +172,25 @@ async function openSharedDocument(api, linkId) {
   if (openApp) {
     openApp.href = api.appUrlFor(linkId);
     openApp.style.display = 'inline-flex';
+    // iPad und Mac: die App vom Home-Bildschirm öffnet kein Link. Dort nimmt sie ihn aus der Zwischenablage.
+    // (Ein iPad nennt sich „Macintosh".)
+    if (/Macintosh|iPad/.test(navigator.userAgent)) {
+      openApp.textContent = t('share_copy_for_app');
+      openApp.removeAttribute('data-i18n');
+      openApp.removeAttribute('href');
+      openApp.style.cursor = 'pointer';
+      openApp.setAttribute('role', 'button');
+      openApp.tabIndex = 0;
+      openApp.onclick = async () => {
+        const zeile = document.getElementById('share-edit-hint');
+        let kopiert = true;
+        try { await navigator.clipboard.writeText(`https://inkwells.eu/s/?d=${encodeURIComponent(linkId)}`); } catch { kopiert = false; }
+        if (!zeile) return;
+        zeile.textContent = t(kopiert ? 'share_copied_for_app' : 'share_copy_failed');
+        zeile.style.display = 'block';
+      };
+      openApp.onkeydown = e => { if (e.key === 'Enter') openApp.click(); };
+    }
   }
 
   // Ab jetzt bei jeder Änderung neu zeichnen

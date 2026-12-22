@@ -5,7 +5,7 @@
    browser loads the new version beside the old. It takes over with the next start (app.js says so): a running app
    starts threads from these files, and they have to be of its own version. */
 'use strict';
-const STAND = '68940d39c106';
+const STAND = '4273a0074090';
 const SPEICHER = 'inkwells-app-' + STAND;
 const DATEIEN = ["./","app.css","app.js","bestaetigen/bestaetigen.css","bestaetigen/bestaetigen.js","bestaetigen/index.html","index.html","inkwells.js","inkwells_bg.wasm","pdfium.js","pdfium.wasm","schriften/Caveat-var-latin-ext.woff2","schriften/Caveat-var-latin.woff2","schriften/CormorantGaramond-400-latin-ext.woff2","schriften/CormorantGaramond-400-latin.woff2","schriften/CormorantGaramond-400i-latin-ext.woff2","schriften/CormorantGaramond-400i-latin.woff2","schriften/CormorantGaramond-500-latin-ext.woff2","schriften/CormorantGaramond-500-latin.woff2","schriften/CrimsonPro-var-latin-ext.woff2","schriften/CrimsonPro-var-latin.woff2","schriften/CrimsonPro-vari-latin-ext.woff2","schriften/CrimsonPro-vari-latin.woff2","schriften/DMMono-400-latin-ext.woff2","schriften/DMMono-400-latin.woff2","schriften/DMMono-OFL.txt","schriften/DMMono.ttf","schriften/Jost-400-latin-ext.woff2","schriften/Jost-400-latin.woff2","schriften/Jost-500-latin-ext.woff2","schriften/Jost-500-latin.woff2","schriften/NotoEmoji-OFL.txt","schriften/NotoEmoji.ttf","schriften/NotoSansSymbols2-OFL.txt","schriften/NotoSansSymbols2.ttf","schriften/ReenieBeanie-400-latin.woff2","schriften/schriften.css","start/index.html","start/start.css","start/start.js","web/icon-180.png","web/icon-192.png","web/icon-512.png","web/manifest.webmanifest","web/tor.js","worker.js"];
 
