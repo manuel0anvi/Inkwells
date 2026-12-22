@@ -1503,7 +1503,8 @@ const T = {
   }
 };
 
-let lang = localStorage.getItem('inkwells_web_lang') || 'de';
+// Ohne eigene Wahl: Deutsch nur für deutsche Browser, alle anderen kommen meist von den englischen Videos
+let lang = localStorage.getItem('inkwells_web_lang') || (/^de\b/i.test(navigator.language) ? 'de' : 'en');
 const langChangeListeners = [];
 
 /**
