@@ -3,14 +3,39 @@
 
    web/baue.js fills in the list of files and a mark made of their content: one changed file changes this one, and the
    browser loads the new version beside the old. It takes over with the next start (app.js says so): a running app
-   starts threads from these files, and they have to be of its own version. */
+   starts threads from these files, and they have to be of its own version.
+
+   The very first time only the page itself is fetched here; the large files (GROSS) come while the app starts and are
+   kept on the way through. A new version takes over what did not change from the one before. */
 'use strict';
-const STAND = '4273a0074090';
+const STAND = 'fddd523d1354';
 const SPEICHER = 'inkwells-app-' + STAND;
-const DATEIEN = ["./","app.css","app.js","bestaetigen/bestaetigen.css","bestaetigen/bestaetigen.js","bestaetigen/index.html","index.html","inkwells.js","inkwells_bg.wasm","pdfium.js","pdfium.wasm","schriften/Caveat-var-latin-ext.woff2","schriften/Caveat-var-latin.woff2","schriften/CormorantGaramond-400-latin-ext.woff2","schriften/CormorantGaramond-400-latin.woff2","schriften/CormorantGaramond-400i-latin-ext.woff2","schriften/CormorantGaramond-400i-latin.woff2","schriften/CormorantGaramond-500-latin-ext.woff2","schriften/CormorantGaramond-500-latin.woff2","schriften/CrimsonPro-var-latin-ext.woff2","schriften/CrimsonPro-var-latin.woff2","schriften/CrimsonPro-vari-latin-ext.woff2","schriften/CrimsonPro-vari-latin.woff2","schriften/DMMono-400-latin-ext.woff2","schriften/DMMono-400-latin.woff2","schriften/DMMono-OFL.txt","schriften/DMMono.ttf","schriften/Jost-400-latin-ext.woff2","schriften/Jost-400-latin.woff2","schriften/Jost-500-latin-ext.woff2","schriften/Jost-500-latin.woff2","schriften/NotoEmoji-OFL.txt","schriften/NotoEmoji.ttf","schriften/NotoSansSymbols2-OFL.txt","schriften/NotoSansSymbols2.ttf","schriften/ReenieBeanie-400-latin.woff2","schriften/schriften.css","start/index.html","start/start.css","start/start.js","web/icon-180.png","web/icon-192.png","web/icon-512.png","web/manifest.webmanifest","web/tor.js","worker.js"];
+/** Each file with a mark of its content */
+const DATEIEN = {"app.css":"477c56070afa","app.js":"2712a2372307","bestaetigen/bestaetigen.css":"39878fab8f1c","bestaetigen/bestaetigen.js":"b11c5a7a3db2","bestaetigen/index.html":"dbf12c895f02","./":"8d9d0d25e4d6","inkwells.js":"b156ca44c53e","inkwells_bg.wasm":"5e991e8ce15f","pdfium.js":"4fb0a212e4e5","pdfium.wasm":"938641b874d6","schriften/Caveat-var-latin-ext.woff2":"f626b95c1efa","schriften/Caveat-var-latin.woff2":"891951df5e8b","schriften/CormorantGaramond-400-latin-ext.woff2":"cfa9a397d86f","schriften/CormorantGaramond-400-latin.woff2":"d80df8ff5aec","schriften/CormorantGaramond-400i-latin-ext.woff2":"96ec6109d044","schriften/CormorantGaramond-400i-latin.woff2":"e48e58027030","schriften/CormorantGaramond-500-latin-ext.woff2":"cfa9a397d86f","schriften/CormorantGaramond-500-latin.woff2":"d80df8ff5aec","schriften/CrimsonPro-var-latin-ext.woff2":"ac89a08a6e02","schriften/CrimsonPro-var-latin.woff2":"20ce4189b9e4","schriften/CrimsonPro-vari-latin-ext.woff2":"d567f93b8ef2","schriften/CrimsonPro-vari-latin.woff2":"1fac78d86568","schriften/DMMono-400-latin-ext.woff2":"a52e19ebe039","schriften/DMMono-400-latin.woff2":"e1896b13b2b1","schriften/DMMono-OFL.txt":"2bada5ea45c3","schriften/DMMono.ttf":"55b4c98f123d","schriften/Jost-400-latin-ext.woff2":"312ef2b80cef","schriften/Jost-400-latin.woff2":"7726a5cd6f3c","schriften/Jost-500-latin-ext.woff2":"312ef2b80cef","schriften/Jost-500-latin.woff2":"7726a5cd6f3c","schriften/NotoEmoji-OFL.txt":"500bb1ccf43d","schriften/NotoEmoji.ttf":"de6c18832938","schriften/NotoSansSymbols2-OFL.txt":"b118dd413378","schriften/NotoSansSymbols2.ttf":"7d5fb73b7ca6","schriften/ReenieBeanie-400-latin.woff2":"f86de18375e3","schriften/schriften.css":"562fed4c45d1","start/index.html":"bf17c32bea71","start/start.css":"be4df69eec54","start/start.js":"f14580e24d70","web/icon-180.png":"4414869979d4","web/icon-192.png":"2ccf3832bac1","web/icon-512.png":"2504cc9526e5","web/manifest.webmanifest":"32e67d30f7db","web/tor.js":"40dc11818578","woerter/de.txt.gz":"7f57eef783ea","woerter/en.txt.gz":"01284d152cc7","woerter/it.txt.gz":"81dfadf68055","worker.js":"6a5c019f6198","index.html":"8d9d0d25e4d6"};
+const GROSS = /\.(wasm|ttf|gz)$/, LISTE = 'dateien.json';
+const adresse = d => new URL(d, self.registration.scope).href;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))));
+  e.waitUntil((async () => {
+    const c = await caches.open(SPEICHER), alt = [];
+    for (const k of await caches.keys()) {
+      if (!k.startsWith('inkwells-app-') || k === SPEICHER) continue;
+      const a = await caches.open(k), l = await a.match(LISTE);
+      if (l) alt.push([a, await l.json()]);
+    }
+    const erstes = !self.registration.active;
+    await Promise.all(Object.entries(DATEIEN).map(async ([d, marke]) => {
+      for (const [a, l] of alt) {
+        const r = l[d] === marke && await a.match(d);
+        if (r) return c.put(d, r);
+      }
+      if (erstes && GROSS.test(d)) return;
+      const r = await fetch(d, { cache: 'reload' });
+      if (!r.ok) throw new Error(d);
+      await c.put(d, r);
+    }));
+    await c.put(LISTE, new Response(JSON.stringify(DATEIEN)));
+  })());
 });
 
 self.addEventListener('message', e => { if (e.data === 'weiter') self.skipWaiting(); });
@@ -41,6 +66,11 @@ self.addEventListener('fetch', e => {
     const da = q.mode === 'navigate'
       ? await c.match(url.pathname.endsWith('/start/') ? 'start/index.html' : './')
       : await c.match(q, { ignoreSearch: true });
-    return mitKopf(da || await fetch(q));
+    if (da) return mitKopf(da);
+    const datei = Object.keys(DATEIEN).find(d => adresse(d) === url.origin + url.pathname);
+    if (!datei) return mitKopf(await fetch(q));
+    const r = await fetch(url.href, { cache: 'no-cache' });
+    if (r.ok) e.waitUntil(c.put(datei, r.clone()));
+    return mitKopf(r);
   })());
 });

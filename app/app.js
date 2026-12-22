@@ -3,9 +3,9 @@
 const app = wasm_bindgen;   // inkwells.js, a script of its own (index.html)
 
 const TEXTE = {
-  de: { holen: 'Inkwells wird für die Nutzung ohne Internet geladen …', bereit: 'Fertig. Inkwells funktioniert jetzt auch ohne Internet.', offline: 'Zum ersten Öffnen braucht Inkwells einmal Internet.', laden: 'Inkwells wird geöffnet …', fehler: 'Inkwells ließ sich nicht öffnen.', absturz: 'Inkwells ist auf einen Fehler gestoßen. Alles bis zum letzten Speichern ist noch da. Tippe, um neu zu starten.', sichern: 'Sichern oder teilen', voll: 'Der Speicher dieses Geräts nimmt gerade nichts an.' },
-  en: { holen: 'Getting Inkwells ready to work without internet …', bereit: 'Done. Inkwells now works without internet too.', offline: 'Inkwells needs internet once, the first time it opens.', laden: 'Opening Inkwells …', fehler: 'Inkwells could not be opened.', absturz: 'Inkwells ran into a problem. Everything up to the last save is still there. Tap to restart.', sichern: 'Save or share', voll: 'This device’s storage is not accepting anything right now.' },
-  it: { holen: 'Inkwells si sta preparando per funzionare senza internet …', bereit: 'Fatto. Ora Inkwells funziona anche senza internet.', offline: 'Alla prima apertura Inkwells ha bisogno di internet.', laden: 'Inkwells si apre …', fehler: 'Impossibile aprire Inkwells.', absturz: 'Inkwells ha riscontrato un errore. Tutto ciò che era già salvato è ancora qui. Tocca per riavviare.', sichern: 'Salva o condividi', voll: 'La memoria di questo dispositivo al momento non accetta nulla.' },
+  de: { holen: 'Inkwells wird einmal geladen. Danach öffnet es sich schneller und auch ohne Internet.', bereit: 'Fertig. Inkwells funktioniert jetzt auch ohne Internet.', offline: 'Zum ersten Öffnen braucht Inkwells einmal Internet.', laden: 'Inkwells wird geöffnet …', fehler: 'Inkwells ließ sich nicht öffnen.', absturz: 'Inkwells ist auf einen Fehler gestoßen. Alles bis zum letzten Speichern ist noch da. Tippe, um neu zu starten.', sichern: 'Sichern oder teilen', neu: 'Eine neue Fassung von Inkwells ist da.', neustart: 'Neu starten', voll: 'Der Speicher dieses Geräts nimmt gerade nichts an.' },
+  en: { holen: 'Inkwells is downloading once. After that it opens faster, and without internet too.', bereit: 'Done. Inkwells now works without internet too.', offline: 'Inkwells needs internet once, the first time it opens.', laden: 'Opening Inkwells …', fehler: 'Inkwells could not be opened.', absturz: 'Inkwells ran into a problem. Everything up to the last save is still there. Tap to restart.', sichern: 'Save or share', neu: 'A new version of Inkwells is ready.', neustart: 'Restart', voll: 'This device’s storage is not accepting anything right now.' },
+  it: { holen: 'Inkwells si scarica una sola volta. Poi si apre più in fretta, anche senza internet.', bereit: 'Fatto. Ora Inkwells funziona anche senza internet.', offline: 'Alla prima apertura Inkwells ha bisogno di internet.', laden: 'Inkwells si apre …', fehler: 'Impossibile aprire Inkwells.', absturz: 'Inkwells ha riscontrato un errore. Tutto ciò che era già salvato è ancora qui. Tocca per riavviare.', sichern: 'Salva o condividi', neu: 'È pronta una nuova versione di Inkwells.', neustart: 'Riavvia', voll: 'La memoria di questo dispositivo al momento non accetta nulla.' },
 };
 const sprache = () => ['de', 'en', 'it'].find(s => (navigator.language || 'en').toLowerCase().startsWith(s)) || 'en';
 const T = TEXTE[sprache()];
@@ -28,7 +28,8 @@ function leiste(text, knopf, tun, kurz) {
 }
 
 /* ── Without internet ── the service worker keeps the app and adds the headers threads need (sw.js). Returns only
-   when this page has both; else it loads itself anew. */
+   when this page has both; else it loads itself anew. The first time it fetches only the page around the app; the
+   large files come after, with a bar that shows how far (holen). */
 const nie = () => new Promise(() => {});
 async function bereitstellen() {
   if (!('serviceWorker' in navigator)) return;
@@ -45,7 +46,6 @@ async function bereitstellen() {
   if (crossOriginIsolated && da) return;
   if (sessionStorage.getItem('neu geladen') && !crossOriginIsolated) throw new Error('SharedArrayBuffer');
   if (!reg.active) {
-    $('start-text').textContent = T.holen;
     const neu = reg.installing || reg.waiting;
     await new Promise((ok, no) => neu.addEventListener('statechange', () => {
       if (neu.state === 'activated') ok();
@@ -58,6 +58,27 @@ async function bereitstellen() {
     location.reload();
     return nie();
   }
+}
+
+/** A large file of the app. If it is not on the device yet, the bar counts it */
+const GROESSEN = {"inkwells_bg.wasm":22745202,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
+let geholt = 0, gesamt = 0;
+async function holen(datei, art) {
+  const da = await caches.match(datei).catch(() => null), r = await fetch(datei);
+  if (!r.ok) throw new Error(`${datei}: ${r.status}`);
+  if (da || !r.body || !GROESSEN[datei]) return r;
+  gesamt += GROESSEN[datei];
+  $('start-text').textContent = T.holen;
+  $('start-balken').hidden = false;
+  const zaehlt = new TransformStream({
+    transform(teil, weiter) {
+      geholt += teil.byteLength;
+      $('start-balken').value = geholt / gesamt;
+      if (geholt >= gesamt) $('start-text').textContent = T.laden;
+      weiter.enqueue(teil);
+    },
+  });
+  return new Response(r.body.pipeThrough(zaehlt), { headers: { 'Content-Type': art } });
 }
 
 /* ── Files ── the browser's database; in memory web/std/src/fs.rs */
@@ -133,6 +154,10 @@ function sichere() {
 globalThis.inkwellsOnline = () => navigator.onLine;
 // Later: Rust is still busy with the tap that asked for it
 globalThis.inkwellsLeave = url => setTimeout(async () => {
+  await allesGesichert();
+  location.assign(new URL(url, location.href));
+});
+async function allesGesichert() {
   weg();
   // Threads may still be writing: only when nothing new came for a while
   for (let ruhig = 0, n = 0; ruhig < 4 && n < 60; n++) {
@@ -140,8 +165,28 @@ globalThis.inkwellsLeave = url => setTimeout(async () => {
     sichere();
     ruhig = schreibt ? 0 : ruhig + 1;
   }
-  location.assign(new URL(url, location.href));
-});
+}
+/* An iPad keeps an app for days without starting it anew, so a new version would wait just as long. It is looked for
+   whenever the app comes to the front, and offered once it is all there. */
+async function neueFassung() {
+  const reg = await navigator.serviceWorker?.getRegistration();
+  if (!reg) return;
+  let gesagt = null;
+  const sagen = () => {
+    if (!reg.waiting || !reg.active || gesagt === reg.waiting) return;
+    gesagt = reg.waiting;
+    leiste(T.neu, T.neustart, async () => {
+      await allesGesichert();
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+      reg.waiting?.postMessage('weiter');
+    });
+  };
+  const hoeren = w => w?.addEventListener('statechange', () => { if (w.state === 'installed') sagen(); });
+  hoeren(reg.installing);
+  reg.addEventListener('updatefound', () => hoeren(reg.installing));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  sagen();
+}
 /* Google signs a page in for an hour and renews nothing. Who is still signed in there gets the next hour by passing
    through without a question – before the app is up, so nothing is torn away (prepare_renewal in src/account.rs). */
 globalThis.inkwellsRenew = (ab, url) => { if (url) localStorage.setItem('inkwells_erneuern', JSON.stringify({ ab, url })); else localStorage.removeItem('inkwells_erneuern'); };
@@ -186,11 +231,13 @@ globalThis.inkwellsStream = (id, url) => {
 let modul, speicher, gestartet = false;
 /** The whole text of a worker (see worker.js) */
 let thread, threadPdf, pdfium;
+/** pdfium is there. A new device need not wait for it to start; whoever brings a file does (hinlegen) */
+let pdfDa = () => {};
+const pdfBereit = new Promise(f => { pdfDa = f; });
 async function threadsHolen() {
   const text = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.text(); };
-  const [glue, arbeiter, pdf, w] = await Promise.all([text('inkwells.js'), text('worker.js'), text('pdfium.js'), fetch('pdfium.wasm').then(r => r.arrayBuffer())]);
+  const [glue, arbeiter, pdf] = await Promise.all([text('inkwells.js'), text('worker.js'), text('pdfium.js')]);
   const adresse = teile => URL.createObjectURL(new Blob(teile, { type: 'text/javascript' }));
-  pdfium = w;
   thread = adresse([glue, '\n', arbeiter]);
   // pdfium.js runs once it is given its .wasm; its names stay inside the function, where `wasmBinary` is one of them. pdfium-render looks for the table among the global ones
   threadPdf = adresse([glue, '\n', arbeiter, '\nglobalThis.inkwellsPdfium = daten => new Promise(ok => { var Module = { wasmBinary: daten, onRuntimeInitialized: () => { globalThis.wasmTable = wasmTable; ok(Module); } };\n', pdf, '\n});']);
@@ -208,6 +255,30 @@ function worker(pdf) {
   w.onerror = e => console.error('Worker:', e.message);
   w.postMessage({ modul, speicher, pdf, sprache: sprache(), dunkel: globalThis.inkwellsDark(), pdfium: pdf ? pdfium : undefined });
   if (pdf) pdfium = null;
+}
+/** What the app can start without: the reader of PDFs and the word lists of the spell checker */
+async function nachholen() {
+  const daten = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.arrayBuffer(); };
+  for (let warten = 2000; ; warten = Math.min(warten * 2, 60000)) {
+    try {
+      if (threadPdf) {
+        pdfium = await daten('pdfium.wasm');
+        worker(true);
+        threadPdf = null;
+        pdfDa();
+      }
+      for (const l of ['de', 'en', 'it']) {
+        if (!app.inkwells_fs_has(`/web/woerter/${l}`)) {
+          app.inkwells_fs_put(`/web/woerter/${l}.txt.gz`, new Uint8Array(await daten(`woerter/${l}.txt.gz`)), 0);
+          app.inkwells_fs_put(`/web/woerter/${l}`, undefined, 0);
+        }
+      }
+      return;
+    } catch (e) {
+      console.warn('Nachladen:', e.message);
+      await new Promise(f => setTimeout(f, warten));
+    }
+  }
 }
 globalThis.inkwellsMoreWorkers = n => { while (n-- > 0) worker(false); };
 
@@ -233,20 +304,44 @@ for (const art of ['gesturestart', 'gesturechange', 'contextmenu']) addEventList
 addEventListener('touchmove', e => { if (e.target === $('canvas')) e.preventDefault(); }, { passive: false });
 
 /* ── Keyboard ── Slint types through a hidden field of its own before the canvas, and shows it while something wants
-   text. A tap on the canvas takes the focus away from it, and with it the iPad's keyboard. So it gets it back: after
-   Slint is done (the field may just be on its way out), and on lifting the finger, the only moment iOS lets the
-   keyboard come up for. */
+   text. iOS brings the keyboard only for a focus given during a tap. Slint gives it later, with the next image: then
+   the field has the focus and no keyboard comes. So at the end of a tap Slint first finishes what the tap set off
+   (inkwells_settle), and the field gets the focus once more, even if it has it. A tap on the canvas also takes the
+   focus away from the field, so it gets it back at once. */
 const feld = () => { const f = document.querySelector('body > input:not([type=file])'); return f?.style.visibility === 'visible' ? f : null; };
-const tippbereit = () => {
-  const f = feld();
-  if (!f || document.activeElement === f) return;
+const tastaturDa = () => visualViewport && innerHeight - visualViewport.height > 120;
+// Between losing the focus and the field having it, winit and Slint would think the window is left, and hide the field
+let stumm = false;
+addEventListener('blur', e => { if (stumm) e.stopImmediatePropagation(); }, { capture: true });
+const tippbereit = beimTippen => {
+  const f = feld(), da = document.activeElement === f;
+  if (!f || (da && (!beimTippen || tastaturDa()))) return;
   // It empties itself after each letter, so a correction would only ever see one
   for (const a of ['autocorrect', 'autocomplete']) f.setAttribute(a, 'off');
   f.spellcheck = false;
+  stumm = true;
+  if (da) f.blur();
   f.focus({ preventScroll: true });
+  stumm = false;
 };
-$('canvas').addEventListener('focus', () => queueMicrotask(tippbereit));
-for (const art of ['touchend', 'click']) addEventListener(art, e => { if (e.target === $('canvas')) tippbereit(); });
+$('canvas').addEventListener('focus', () => queueMicrotask(() => tippbereit()));
+addEventListener('click', e => { if (e.target === $('canvas')) tippbereit(); });
+let tipp = null;
+addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  tipp = e.touches.length === 1 && e.target === $('canvas') ? { x: t.clientX, y: t.clientY, zeit: performance.now() } : null;
+}, { passive: true });
+addEventListener('touchend', e => {
+  const t = e.changedTouches[0], war = tipp;
+  tipp = null;
+  if (!gestartet || !war || e.touches.length || Math.hypot(t.clientX - war.x, t.clientY - war.y) > 12 || performance.now() - war.zeit > 1500) return;
+  // A window that fades in exists only once a little time has passed
+  for (let n = 0; n < 3 && !feld(); n++) {
+    for (const bis = performance.now() + (n ? 3 : 0); performance.now() < bis;);
+    app.inkwells_settle();
+  }
+  tippbereit(true);
+});
 /* The app lies exactly where something can be seen. An iPad shows less than the page thinks: above the keyboard, above
    the narrow bar it puts there for a pen or an attached keyboard, after the keyboard went and left the page pushed up,
    after turning. Whatever stood outside was cut off, the tool bar first. Not every change there is an event. */
@@ -279,6 +374,8 @@ globalThis.inkwellsPick = (arten, viele) => {
 };
 /** Files of the device where Rust can read them */
 async function hinlegen(dateien) {
+  // Rust waits for the reader where it stands, and that would be forever
+  if ([...dateien].some(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf')) await pdfBereit;
   const ordner = `/tmp/auswahl/${++auswahl}`, pfade = [];
   for (const teil of ['/tmp', '/tmp/auswahl', ordner]) app.inkwells_fs_put(teil, undefined, 0);
   for (const f of dateien) {
@@ -413,23 +510,30 @@ function speicherHolen(anfang) {
 try {
   await bereitstellen();
   await erneuern();
-  db = await oeffne(DB, r => r.result.createObjectStore(LADEN));
-  [modul] = await Promise.all([WebAssembly.compileStreaming(fetch('inkwells_bg.wasm')), threadsHolen()]);
-  const anfang = 239;
+  const SCHRIFTEN = { 'consola.ttf': 'schriften/DMMono.ttf', 'seguisym.ttf': 'schriften/NotoSansSymbols2.ttf', 'seguiemj.ttf': 'schriften/NotoEmoji.ttf' };
+  // All at once: compiling goes along while the file still comes in
+  const schriften = Promise.all(Object.entries(SCHRIFTEN).map(async ([name, datei]) => [name, await holen(datei, 'font/ttf').then(r => r.arrayBuffer()).catch(() => null)]));
+  [modul, db] = await Promise.all([
+    holen('inkwells_bg.wasm', 'application/wasm').then(r => WebAssembly.compileStreaming(r)),
+    oeffne(DB, r => r.result.createObjectStore(LADEN)),
+    threadsHolen(),
+  ]);
+  $('start-text').textContent = T.laden;
+  $('start-balken').hidden = true;
+  const anfang = 152;
   speicher = speicherHolen(anfang);
   await app({ module_or_path: modul, memory: speicher });
+  app.inkwells_workers_first(Math.min(navigator.hardwareConcurrency || 4, 6) + 4);
 
   await alleDateien((pfad, { d, m }) => app.inkwells_fs_put(pfad, d ?? undefined, m));
-  for (const o of ['/tmp', '/web', '/web/Fonts']) app.inkwells_fs_put(o, undefined, 0);
+  for (const o of ['/tmp', '/web', '/web/Fonts', '/web/woerter']) app.inkwells_fs_put(o, undefined, 0);
   await umzug();
   for (const [k, v] of Object.entries({ LOCALAPPDATA: '/inkwells/daten', USERPROFILE: '/inkwells', WINDIR: '/web', INKWELLS_RUECKKEHR: new URL('../', location.href.split(/[?#]/)[0]).href, ...mitgebracht(), ...globalThis.INKWELLS_ENV })) app.inkwells_env(k, v);
-  for (const [name, datei] of Object.entries({ 'consola.ttf': 'schriften/DMMono.ttf', 'seguisym.ttf': 'schriften/NotoSansSymbols2.ttf', 'seguiemj.ttf': 'schriften/NotoEmoji.ttf' })) {
-    const r = await fetch(datei).catch(() => null);
-    if (r?.ok) app.inkwells_fs_put(`/web/Fonts/${name}`, new Uint8Array(await r.arrayBuffer()), 0);
-  }
+  for (const [name, daten] of await schriften) if (daten) app.inkwells_fs_put(`/web/Fonts/${name}`, new Uint8Array(daten), 0);
+  // With pdfium on the device a notebook may ask for a PDF right away
+  const nach = nachholen();
+  if (await caches.match('pdfium.wasm').catch(() => null)) await pdfBereit;
 
-  worker(true);
-  app.inkwells_workers_first(Math.min(navigator.hardwareConcurrency || 4, 6) + 4);
   // The app may wait for a thread at once; from here on some always stand ready
   while (app.inkwells_workers_ready() < 4) await new Promise(f => setTimeout(f, 10));
   gestartet = true;
@@ -441,8 +545,12 @@ try {
   document.addEventListener('visibilitychange', () => { if (document.hidden) weg(); });
   addEventListener('pagehide', weg);
   navigator.storage?.persist?.();
+  neueFassung();
+  // Without internet it works once really everything is there
+  await nach;
   if (localStorage.getItem('inkwells_app_bereit') === 'neu') { localStorage.setItem('inkwells_app_bereit', '1'); leiste(T.bereit, null, null, true); }
 } catch (e) {
   console.error(e);
-  $('start-text').textContent = `${T.fehler} ${e?.message || e}`;
+  $('start-balken').hidden = true;
+  $('start-text').textContent = navigator.onLine ? `${T.fehler} ${e?.message || e}` : T.offline;
 }

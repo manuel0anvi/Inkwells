@@ -36,7 +36,7 @@
         g === 'iPad'
           ? 'Löschst du Inkwells vom Home-Bildschirm, sind die Hefte weg, die nicht in deiner Cloud liegen. Was dir wichtig ist, kannst du im Heft über <strong>Exportieren → Inkwells-Heft</strong> sichern.'
           : 'Entfernst du Inkwells oder löschst die Daten im Browser, sind die Hefte weg, die nicht in deiner Cloud liegen. Was dir wichtig ist, kannst du im Heft über <strong>Exportieren → Inkwells-Heft</strong> sichern.',
-        'Handschrift in Text umwandeln geht vorerst nur unter Windows. Mit Google hält die Anmeldung etwa eine Stunde am Stück; beim nächsten Öffnen erneuert Inkwells sie meist von selbst. Einen Einladungslink kopierst du und tippst in Inkwells auf <strong>Einladungslink einfügen</strong>.'
+        'Mit Google hält die Anmeldung etwa eine Stunde am Stück; beim nächsten Öffnen erneuert Inkwells sie meist von selbst. Einen Einladungslink kopierst du und tippst in Inkwells auf <strong>Einladungslink einfügen</strong>.'
       ],
       altTitel: 'Bitte zuerst aktualisieren',
       altText: 'Inkwells braucht iPadOS 16.4 oder neuer, auf dem Mac Safari 16.4 oder ein aktuelles Chrome oder Edge.',
@@ -76,7 +76,7 @@
         g === 'iPad'
           ? 'If you delete Inkwells from the Home Screen, notebooks that are not in your cloud are gone. Use <strong>Export → Inkwells notebook</strong> to keep a copy of anything important.'
           : 'If you remove Inkwells or clear your browser data, notebooks that are not in your cloud are gone. Use <strong>Export → Inkwells notebook</strong> to keep a copy of anything important.',
-        'Turning handwriting into text is only on Windows for now. With Google, a sign-in lasts about an hour at a time; Inkwells usually renews it by itself the next time you open it. To use an invitation link, copy it and tap <strong>Paste invitation link</strong> in Inkwells.'
+        'With Google, a sign-in lasts about an hour at a time; Inkwells usually renews it by itself the next time you open it. To use an invitation link, copy it and tap <strong>Paste invitation link</strong> in Inkwells.'
       ],
       altTitel: 'Please update first',
       altText: 'Inkwells needs iPadOS 16.4 or later. On a Mac it needs Safari 16.4 or a current Chrome or Edge.',
@@ -116,7 +116,7 @@
         g === 'iPad'
           ? 'Se elimini Inkwells dalla schermata Home, i quaderni che non sono nel cloud vanno persi. Per conservare una copia di ciò che conta usa <strong>Esporta → Quaderno Inkwells</strong>.'
           : 'Se rimuovi Inkwells o cancelli i dati del browser, i quaderni che non sono nel cloud vanno persi. Per conservare una copia di ciò che conta usa <strong>Esporta → Quaderno Inkwells</strong>.',
-        'Trasformare la scrittura a mano in testo per ora è possibile solo su Windows. Con Google l’accesso dura circa un’ora alla volta; di solito Inkwells lo rinnova da solo alla riapertura. Per usare un link d’invito, copialo e tocca <strong>Incolla link d’invito</strong> in Inkwells.'
+        'Con Google l’accesso dura circa un’ora alla volta; di solito Inkwells lo rinnova da solo alla riapertura. Per usare un link d’invito, copialo e tocca <strong>Incolla link d’invito</strong> in Inkwells.'
       ],
       altTitel: 'Prima aggiorna, per favore',
       altText: 'Inkwells richiede iPadOS 16.4 o successivo. Su Mac servono Safari 16.4 oppure Chrome o Edge aggiornati.',
