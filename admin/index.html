@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- Zweite Schicht unter js/sanitize.js: ein eingeschleustes
      <script src="https://fremd"> laeuft damit nicht. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://login.microsoftonline.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://login.microsoftonline.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inkwells — Verwaltung</title>
 
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="../css/forum.css">
 
 <link rel="stylesheet" href="../css/admin.css">
+<link rel="stylesheet" href="../css/plan.css">
 <!-- Die runde Form: legt sich als Letztes über alles darüber -->
 <link rel="stylesheet" href="../css/rund.css">
 <link rel="stylesheet" href="../css/glas.css">
@@ -38,6 +39,7 @@
   <div class="nav-right">
     <div class="admin-tabs">
       <button type="button" class="admin-tab active" data-panel="moderation" data-i18n="admin_tab_moderation">Community</button>
+      <button type="button" class="admin-tab" data-panel="plan" data-i18n="admin_tab_plan">Posting-Plan</button>
       <button type="button" class="admin-tab" data-panel="privacy" data-i18n="admin_tab_privacy">Datenschutz</button>
       <button type="button" class="admin-tab" data-panel="nachrichten" data-i18n="admin_tab_nachrichten">Nachrichten</button>
       <!-- Die Beschriftung braucht ein eigenes Element: die Uebersetzung
@@ -404,6 +406,78 @@
       </div>
     </dialog>
 
+    <section class="admin-panel" id="panel-plan">
+      <div class="nachricht-kopfzeile">
+        <button type="button" class="btn-p" id="plan-neu" data-i18n="plan_neu">Neuer Beitrag</button>
+      </div>
+      <p class="admin-status" id="plan-status"></p>
+      <div id="plan-liste"></div>
+      <details id="plan-fertig-block" hidden>
+        <summary data-i18n="plan_fertig">Schon gepostet</summary>
+        <div id="plan-fertig"></div>
+      </details>
+    </section>
+
+    <dialog class="admin-dialog-hg" id="plan-dialog">
+      <form class="admin-dialog" id="plan-form">
+        <h3 id="plan-dialog-titel"></h3>
+          <div class="admin-field">
+            <label data-i18n="plan_titel"></label>
+            <input type="text" name="titel" maxlength="200" required>
+          </div>
+        <div class="plan-zeile">
+          <div class="admin-field">
+            <label data-i18n="plan_datum"></label>
+            <input type="date" name="datum" required>
+          </div>
+          <div class="admin-field">
+            <label data-i18n="plan_zeit"></label>
+            <input type="time" name="zeit">
+          </div>
+          <div class="admin-field">
+            <label data-i18n="plan_art"></label>
+            <select name="art">
+              <option value="video" data-i18n="plan_art_video">Video</option>
+              <option value="story" data-i18n="plan_art_story">Story</option>
+              <option value="bilder" data-i18n="plan_art_bilder">Bilder</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label data-i18n="plan_wer"></label>
+            <input type="text" name="wer" maxlength="60" list="plan-namen" autocomplete="off"><datalist id="plan-namen"></datalist>
+          </div>
+        </div>
+        <div class="plan-haken">
+          <label class="admin-check"><input type="checkbox" name="instagram"><span>Instagram</span></label>
+          <label class="admin-check"><input type="checkbox" name="tiktok"><span>TikTok</span></label>
+        </div>
+          <div class="admin-field">
+            <label data-i18n="plan_text"></label>
+            <textarea name="text" rows="8" maxlength="4000"></textarea>
+          </div>
+          <div class="admin-field">
+            <label data-i18n="plan_notiz"></label>
+            <textarea name="notiz" rows="3" maxlength="2000"></textarea>
+          </div>
+        <div class="admin-field">
+          <label data-i18n="plan_dateien"></label>
+          <div id="plan-dateien"></div>
+          <input type="file" id="plan-hochladen" accept="video/*,image/*" multiple>
+        </div>
+        <div class="admin-field"><select id="plan-vorhandene"></select></div>
+        <div class="admin-field">
+          <label data-i18n="plan_cover"></label>
+          <select id="plan-cover"></select>
+          <input type="file" id="plan-cover-hochladen" accept="image/*">
+        </div>
+        <p class="admin-status" id="plan-dialog-status"></p>
+        <div class="admin-dialog-btns">
+          <button type="button" class="btn-m" id="plan-abbrechen" data-i18n="downgrade_cancel">Abbrechen</button>
+          <button type="submit" class="btn-p" data-i18n="admin_privacy_save">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+
     <section class="admin-panel" id="panel-password">
       <form id="password-form" autocomplete="off" style="max-width:460px;">
         <div class="admin-field">
@@ -446,6 +520,7 @@
 <script src="../js/privacy-content.js"></script>
 <script src="../js/admin.js"></script>
 <script type="module" src="../js/firebase.js"></script>
+<script type="module" src="../js/plan.js"></script>
 <script src="../js/seite-admin.js"></script>
 <!-- Liquid Glass hinter der Wahl -->
 <script src="../js/rund-glas.js"></script>

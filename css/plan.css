@@ -1,0 +1,30 @@
+/* Posting-Plan im Adminbereich: zuerst fürs Handy, dort wird gepostet */
+.plan-karte { background: var(--sc); border-radius: 12px; margin-bottom: 12px; box-shadow: 0 0 0 1px var(--line); }
+.plan-karte > summary { display: flex; gap: 14px; align-items: center; padding: 12px; cursor: pointer; list-style: none; }
+.plan-karte > summary::-webkit-details-marker { display: none; }
+.plan-bild { flex: none; width: 54px; height: 82px; border-radius: 7px; object-fit: cover; background: var(--soft); }
+.plan-worte { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.plan-wann { font-size: 14px; color: var(--muted); }
+.plan-titel { font: 400 24px/1.15 var(--f-d); overflow-wrap: anywhere; }
+.plan-spaet { background: var(--rot-flaeche); color: var(--red); }
+
+.plan-inhalt { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 4px 16px 18px; }
+.plan-inhalt > p { margin: 0; }
+.plan-text { width: 100%; padding: 14px 16px; border-radius: 10px; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.plan-notiz { font-size: 15px; line-height: 1.6; color: var(--muted); white-space: pre-wrap; }
+.plan-schau { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; }
+.plan-schau:empty { display: none; }
+.plan-schau > video, .plan-schau > img:not(.plan-bild) { flex: none; max-height: 420px; max-width: 100%; border-radius: 10px; }
+.plan-knoepfe, .plan-termin:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-termin input { min-height: 46px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--feld); color: var(--text); font: 400 16px var(--f-t); }
+.plan-haken { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+
+#plan-fertig-block { margin-top: 28px; }
+#plan-fertig-block > summary { min-height: 44px; cursor: pointer; color: var(--muted); }
+#plan-fertig .plan-karte { opacity: .7; }
+
+.plan-zeile { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.plan-zeile > .admin-field { flex: 1 1 150px; }
+.plan-datei { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.plan-datei .plan-bild { width: 32px; height: 48px; }
+.plan-datei > span:not(.plan-bild) { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
