@@ -502,6 +502,7 @@ function rueckKarte(r) {
   const karte = element('article', 'meldung-karte');
   const zeile = element('div', 'meldung-zeile dim', [r.erstellt?.toLocaleString(), `Inkwells ${r.version}`, r.system].filter(Boolean).join(' · '));
   karte.append(element('div', 'meldung-kopf', t(`admin_rueck_${r.art}`)), zeile);
+  if (r.mail) karte.append(element('div', 'meldung-zeile', r.mail));
   if (r.text) karte.append(element('div', 'meldung-notiz', r.text));
   if (r.protokoll) {
     const mehr = element('details', 'rueck-protokoll');
@@ -538,12 +539,6 @@ function rueckKarte(r) {
       knoepfe.before(bild);
       k.remove();
     });
-  }
-  if (r.mail) {
-    const antwort = element('a', 'btn-m', t('admin_rueck_antworten'));
-    antwort.href = `mailto:${encodeURIComponent(r.mail)}?subject=${encodeURIComponent('Inkwells')}`;
-    antwort.title = r.mail;
-    knoepfe.append(antwort);
   }
   knopf('forum-del-btn', 'admin_meldung_loeschen', async () => {
     if (!confirm(t('admin_rueck_loeschen_frage'))) return;
