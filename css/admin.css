@@ -175,6 +175,11 @@ body[data-admin="yes"] .admin-gate { display: none; }
   white-space: pre-wrap;
 }
 
+.rueck-bild { display: block; max-width: 100%; max-height: 70vh; margin-top: 12px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.rueck-protokoll { margin-top: 12px; font-size: 14px; }
+.rueck-protokoll summary { cursor: pointer; color: var(--muted); }
+.rueck-protokoll pre { max-height: 320px; overflow: auto; margin-top: 8px; padding: 12px 14px; background: var(--bg); border-radius: 8px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .meldung-knoepfe {
   display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center;
 }
@@ -203,6 +208,7 @@ body[data-admin="yes"] .admin-gate { display: none; }
   border-radius: 9px; background: var(--c4); color: #1e2530;
   font: 500 12px/18px var(--f-t); text-align: center;
 }
+.tab-zahl[hidden] { display: none; }
 
 /* ── Der Massnahmen-Dialog ─────────────────────────────────────────
    Ueber der Seite statt darin: Sperren ist eine Entscheidung, und sie

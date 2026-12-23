@@ -39,6 +39,7 @@
   <div class="nav-right">
     <div class="admin-tabs">
       <button type="button" class="admin-tab active" data-panel="moderation" data-i18n="admin_tab_moderation">Community</button>
+      <button type="button" class="admin-tab" data-panel="rueckmeldungen"><span data-i18n="admin_tab_rueck">Rückmeldungen</span><span class="tab-zahl" id="rueck-zahl" hidden></span></button>
       <button type="button" class="admin-tab" data-panel="plan" data-i18n="admin_tab_plan">Posting-Plan</button>
       <button type="button" class="admin-tab" data-panel="privacy" data-i18n="admin_tab_privacy">Datenschutz</button>
       <button type="button" class="admin-tab" data-panel="nachrichten" data-i18n="admin_tab_nachrichten">Nachrichten</button>
@@ -321,6 +322,19 @@
     </section>
 
     <!-- ── Passwort ─────────────────────────────────────────────────── -->
+    <section class="admin-panel" id="panel-rueckmeldungen">
+      <p class="admin-hint" data-i18n="admin_rueck_hint"></p>
+      <div class="forum-filter-bar" id="rueck-filter">
+        <button type="button" class="forum-filter-btn active" data-rueck="offen" data-i18n="admin_rueck_offen">Offen</button>
+        <button type="button" class="forum-filter-btn" data-rueck="erledigt" data-i18n="admin_rueck_erledigte">Erledigt</button>
+      </div>
+      <div style="margin-bottom:20px;">
+        <button type="button" class="btn-m" id="rueck-neu-laden" data-i18n="admin_mod_refresh">Neu laden</button>
+      </div>
+      <div id="rueck-liste" class="meldungen-liste"></div>
+      <p class="admin-status" id="rueck-status"></p>
+    </section>
+
     <!-- ══════════════════════════════════════════════════════════════
          MELDUNGEN UND SPERREN
 

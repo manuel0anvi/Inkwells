@@ -463,6 +463,105 @@ function switchPanel(name) {
   // waere hier schlimmer als ein Zugriff mehr.
   if (name === 'nachrichten') nachrichtenZeichnen();
   if (name === 'meldungen') meldungenZeichnen();
+  if (name === 'rueckmeldungen') ladeRueck();
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   RÜCKMELDUNGEN AUS DER APP
+
+   Dieselben kommen als E-Mail an; das Skript dafür liegt bei den
+   Firebase-Regeln (mail/) und verlinkt auf /admin/#rueckmeldungen.
+   ══════════════════════════════════════════════════════════════════════ */
+
+let rueck = [];
+let rueckErledigte = false;
+
+const element = (name, klasse, text = '') => Object.assign(document.createElement(name), { className: klasse, textContent: text });
+
+async function ladeRueck() {
+  try {
+    rueck = await adminApi.ladeRueckmeldungen();
+    showStatus('rueck-status', '', '');
+  } catch (err) {
+    showStatus('rueck-status', describeAdminError(err), 'err');
+  }
+  zeichneRueck();
+}
+
+function zeichneRueck() {
+  const offen = rueck.filter((r) => !r.erledigt).length;
+  const zahl = document.getElementById('rueck-zahl');
+  zahl.textContent = offen;
+  zahl.hidden = !offen;
+  const zeigen = rueck.filter((r) => Boolean(r.erledigt) === rueckErledigte);
+  document.getElementById('rueck-liste').replaceChildren(
+    ...(zeigen.length ? zeigen.map(rueckKarte) : [element('div', 'v-loading', t('admin_rueck_keine'))]));
+}
+
+function rueckKarte(r) {
+  const karte = element('article', 'meldung-karte');
+  const zeile = element('div', 'meldung-zeile dim', [r.erstellt?.toLocaleString(), `Inkwells ${r.version}`, r.system].filter(Boolean).join(' · '));
+  karte.append(element('div', 'meldung-kopf', t(`admin_rueck_${r.art}`)), zeile);
+  if (r.text) karte.append(element('div', 'meldung-notiz', r.text));
+  if (r.protokoll) {
+    const mehr = element('details', 'rueck-protokoll');
+    mehr.append(element('summary', '', t('admin_rueck_protokoll')), element('pre', '', r.protokoll));
+    karte.append(mehr);
+  }
+
+  const knoepfe = element('div', 'meldung-knoepfe');
+  const knopf = (klasse, text, tun) => {
+    const k = element('button', klasse, t(text));
+    k.type = 'button';
+    k.addEventListener('click', async () => {
+      k.disabled = true;
+      try {
+        await tun(k);
+      } catch (err) {
+        showStatus('rueck-status', describeAdminError(err), 'err');
+      } finally {
+        k.disabled = false;
+      }
+    });
+    knoepfe.append(k);
+  };
+  knopf('btn-p', r.erledigt ? 'admin_rueck_wieder' : 'admin_rueck_erledigen', async () => {
+    await adminApi.setzeRueckmeldungErledigt(r.id, !r.erledigt);
+    r.erledigt = !r.erledigt;
+    zeichneRueck();
+  });
+  if (r.bild) {
+    knopf('btn-m', 'admin_rueck_bild', async (k) => {
+      const bild = element('img', 'rueck-bild');
+      bild.alt = t('admin_rueck_bild');
+      bild.src = `data:image/jpeg;base64,${await adminApi.ladeRueckmeldungBild(r.id)}`;
+      knoepfe.before(bild);
+      k.remove();
+    });
+  }
+  if (r.mail) {
+    const antwort = element('a', 'btn-m', t('admin_rueck_antworten'));
+    antwort.href = `mailto:${encodeURIComponent(r.mail)}?subject=${encodeURIComponent('Inkwells')}`;
+    antwort.title = r.mail;
+    knoepfe.append(antwort);
+  }
+  knopf('forum-del-btn', 'admin_meldung_loeschen', async () => {
+    if (!confirm(t('admin_rueck_loeschen_frage'))) return;
+    await adminApi.loescheRueckmeldung(r.id);
+    rueck = rueck.filter((x) => x !== r);
+    zeichneRueck();
+  });
+  karte.append(knoepfe);
+  return karte;
+}
+
+document.getElementById('rueck-neu-laden').addEventListener('click', ladeRueck);
+for (const k of document.querySelectorAll('[data-rueck]')) {
+  k.addEventListener('click', () => {
+    rueckErledigte = k.dataset.rueck === 'erledigt';
+    for (const x of document.querySelectorAll('[data-rueck]')) x.classList.toggle('active', x === k);
+    zeichneRueck();
+  });
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -786,7 +885,7 @@ function updateCounter(inputId, max) {
 
 function setFilter(filter) {
   currentFilter = filter;
-  for (const btn of document.querySelectorAll('.forum-filter-btn')) {
+  for (const btn of document.querySelectorAll('[id^="admin-filter-"]')) {
     btn.classList.toggle('active', btn.id === 'admin-filter-' + filter);
   }
   renderFeed();
@@ -1344,7 +1443,7 @@ document.getElementById('admin-post-content').addEventListener('input', () => up
 for (const tab of document.querySelectorAll('.admin-tab')) {
   tab.addEventListener('click', () => switchPanel(tab.dataset.panel));
 }
-for (const btn of document.querySelectorAll('.forum-filter-btn')) {
+for (const btn of document.querySelectorAll('[id^="admin-filter-"]')) {
   btn.addEventListener('click', () => setFilter(btn.id.replace('admin-filter-', '')));
 }
 
@@ -1357,6 +1456,7 @@ if (typeof addLangChangeListener === 'function') {
     updateCounter('admin-post-title', 120);
     updateCounter('admin-post-content', 2000);
     if (posts.length) renderFeed();
+    if (rueck.length) zeichneRueck();
     if (privacyDraft) { updatePrivacyBadge(); renderPrivacyEditor(); }
   });
 }
@@ -1386,6 +1486,8 @@ if (typeof addLangChangeListener === 'function') {
   document.body.dataset.admin = 'yes';
   document.title = 'Inkwells — ' + t('admin_page_title');
   loadPosts();
+  if (location.hash === '#rueckmeldungen') document.querySelector('[data-panel="rueckmeldungen"]').click();
+  else ladeRueck();
 
   // Wird die Sitzung anderswo beendet (etwa in einem zweiten Tab),
   // schließt sich der Adminbereich auch hier.

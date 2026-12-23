@@ -571,6 +571,31 @@ async function loescheMeldung(id) {
   await deleteDoc(doc(db, MELDUNGEN, String(id)));
 }
 
+/* ── Rückmeldungen aus der App ── Fehler, Ideen und Absturzberichte (src/feedback.rs in der App) */
+const RUECKMELDUNGEN = 'rueckmeldungen';
+
+async function ladeRueckmeldungen() {
+  const snap = await getDocs(query(collection(db, RUECKMELDUNGEN), orderBy('erstellt', 'desc'), limit(200)));
+  return snap.docs.map((d) => ({ ...d.data(), id: d.id, erstellt: alsDatum(d.data().erstellt) }));
+}
+
+/** Das Bild liegt daneben und wird erst auf Klick geladen */
+async function ladeRueckmeldungBild(id) {
+  const snap = await getDoc(doc(db, RUECKMELDUNGEN, id, 'bild', '1'));
+  return snap.data()?.daten ?? '';
+}
+
+async function setzeRueckmeldungErledigt(id, erledigt) {
+  await setDoc(doc(db, RUECKMELDUNGEN, id), { erledigt }, { merge: true });
+}
+
+async function loescheRueckmeldung(id) {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, RUECKMELDUNGEN, id, 'bild', '1'));
+  batch.delete(doc(db, RUECKMELDUNGEN, id));
+  await batch.commit();
+}
+
 /** Alle laufenden und abgelaufenen Sperren. */
 async function ladeSperren() {
   const snap = await getDocs(collection(db, SPERREN));
@@ -747,6 +772,10 @@ window.InkwellsForum = {
   // Melden und Sperren
   ladeMeldungen,
   loescheMeldung,
+  ladeRueckmeldungen,
+  ladeRueckmeldungBild,
+  setzeRueckmeldungErledigt,
+  loescheRueckmeldung,
   ladeSperren,
   setzeSperre,
   hebeSperreAuf,

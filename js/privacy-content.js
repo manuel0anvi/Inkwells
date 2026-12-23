@@ -14,7 +14,7 @@
      · die Freigabe-Kopien in Firestore (website/js/share.js)
    ══════════════════════════════════════════════════════════════════════ */
 
-const PRIVACY_UPDATED = '2026-12-21';
+const PRIVACY_UPDATED = '2026-12-23';
 
 const PRIVACY = {
   de: {
@@ -142,7 +142,7 @@ const PRIVACY = {
             ['Google Identity / Drive API', 'Anmeldung und Zugriff auf deinen Inkwells-Ordner in Drive', 'Website und App, nur bei Google-Anmeldung'],
             ['Microsoft Identity / Graph API', 'Anmeldung und Zugriff auf deinen Inkwells-Ordner in OneDrive', 'Website und App, nur bei Microsoft-Anmeldung'],
             ['GitHub', 'Auslieferung der Website, Liste der Downloads, Prüfung auf App-Updates', 'Website und App'],
-            ['Google Firebase (Cloud Firestore)', 'Beiträge im Community-Forum sowie Lesekopien freigegebener Hefte', 'Forumsseite; sonst nur, wenn du eine Freigabe erstellst oder öffnest']
+            ['Google Firebase (Cloud Firestore)', 'Beiträge im Community-Forum, Lesekopien freigegebener Hefte und Rückmeldungen aus der App', 'Forumsseite; sonst nur, wenn du eine Freigabe erstellst oder öffnest oder eine Rückmeldung abschickst']
           ]
         },
         note: 'Diese Dienste werden nicht zum Wiedererkennen oder Beobachten von Besuchern eingesetzt.'
@@ -155,8 +155,9 @@ const PRIVACY = {
         ]
       },
       {
-        h: '10. Community-Forum',
+        h: '10. Community-Forum und Rückmeldungen',
         p: [
+          'Über „Problem oder Idee melden“ in der App schickst du uns eine Nachricht. Sie ist nicht öffentlich; lesen kann sie nur das Inkwells Team. Übertragen werden dein Text, die Version von Inkwells und Windows, Fenstergröße und Sprache, und nur wenn du es willst eine E-Mail-Adresse für die Antwort und ein Bild des Fensters. Nach einem Fehler fragt die App, ob sie den technischen Fehlerbericht senden darf; du siehst ihn vorher, und ohne deine Zustimmung bleibt er auf deinem Gerät. Gespeichert wird bei Google Firebase, eine Kopie geht über Google an unser Postfach info@inkwells.eu. Wir verwenden das nur, um Inkwells zu verbessern und dir zu antworten, und löschen es, wenn es erledigt ist, oder früher, wenn du uns schreibst.',
           'Beiträge und Antworten im Forum werden in einer Datenbank bei Google Firebase (Cloud Firestore) gespeichert. Sie sind für alle Besucherinnen und Besucher öffentlich lesbar – auch ohne Anmeldung.',
           'Gespeichert werden der von dir angegebene Name beziehungsweise dein Pseudonym, Titel und Text des Beitrags sowie der Zeitpunkt. Du kannst auch anonym schreiben; dann wird kein Name gespeichert. Bist du angemeldet, wird dein Google- oder Microsoft-Anzeigename vorgeschlagen – du kannst ihn überschreiben.',
           'Bitte schreibe keine persönlichen oder vertraulichen Angaben in öffentliche Beiträge. Soll ein Beitrag gelöscht werden, melde dich über den Community-Bereich.'
@@ -182,7 +183,7 @@ const PRIVACY = {
       {
         h: '12. Aufbewahrung',
         p: [
-          'Wir bewahren nichts auf, weil wir nichts erheben. Notizbücher bleiben so lange bestehen, wie du sie auf deinem Gerät und in deiner Cloud behältst. Freigegebene Lesekopien bleiben, bis du die Freigabe aufhebst. Öffentliche Forumsbeiträge bleiben, bis du ihre Löschung anfragst.'
+          'Von selbst erheben wir nichts und bewahren deshalb auch nichts auf. Rückmeldungen aus der App löschen wir, sobald sie erledigt sind. Notizbücher bleiben so lange bestehen, wie du sie auf deinem Gerät und in deiner Cloud behältst. Freigegebene Lesekopien bleiben, bis du die Freigabe aufhebst. Öffentliche Forumsbeiträge bleiben, bis du ihre Löschung anfragst.'
         ]
       },
       {
@@ -344,7 +345,7 @@ const PRIVACY = {
             ['Google Identity / Drive API', 'Sign-in and access to your Inkwells folder in Drive', 'Website and app, only when signing in with Google'],
             ['Microsoft Identity / Graph API', 'Sign-in and access to your Inkwells folder in OneDrive', 'Website and app, only when signing in with Microsoft'],
             ['GitHub', 'Serving the website, download list, checking for app updates', 'Website and app'],
-            ['Google Firebase (Cloud Firestore)', 'Community forum posts and read-only copies of shared notebooks', 'Forum page; otherwise only when you create or open a share']
+            ['Google Firebase (Cloud Firestore)', 'Community forum posts, read-only copies of shared notebooks and feedback from the app', 'Forum page; otherwise only when you create or open a share or send feedback']
           ]
         },
         note: 'None of these services are used to recognise or observe visitors.'
@@ -357,8 +358,9 @@ const PRIVACY = {
         ]
       },
       {
-        h: '10. Community forum',
+        h: '10. Community forum and feedback',
         p: [
+          'With "Report a problem or idea" in the app you send us a message. It is not public; only the Inkwells team can read it. Transmitted are your text, the version of Inkwells and Windows, window size and language, and only if you want to, an email address for the reply and a picture of the window. After an error the app asks whether it may send the technical error report; you see it first, and without your consent it stays on your device. It is stored with Google Firebase, and a copy goes through Google to our mailbox info@inkwells.eu. We use it only to improve Inkwells and to answer you, and delete it once it is dealt with, or sooner if you write to us.',
           'Posts and replies in the forum are stored in a Google Firebase (Cloud Firestore) database. They are publicly readable by every visitor, including people who are not signed in.',
           'Stored are the name or pseudonym you enter, the title and body of the post, and the timestamp. You can also post anonymously, in which case no name is stored. If you are signed in, your Google or Microsoft display name is suggested — you can overwrite it.',
           'Please do not put personal or confidential information into public posts. To have a post removed, get in touch through the Community section.'
@@ -384,7 +386,7 @@ const PRIVACY = {
       {
         h: '12. Retention',
         p: [
-          'We retain nothing, because we collect nothing. Notebooks exist for as long as you keep them on your device and in your cloud storage. Shared read-only copies exist until you revoke the share. Public forum posts remain until you request their removal.'
+          'We collect nothing on our own, so we retain nothing. Feedback from the app is deleted once it is dealt with. Notebooks exist for as long as you keep them on your device and in your cloud storage. Shared read-only copies exist until you revoke the share. Public forum posts remain until you request their removal.'
         ]
       },
       {
@@ -546,7 +548,7 @@ const PRIVACY = {
             ['Google Identity / Drive API', 'Accesso e uso della tua cartella Inkwells in Drive', 'Sito e app, solo con accesso Google'],
             ['Microsoft Identity / Graph API', 'Accesso e uso della tua cartella Inkwells in OneDrive', 'Sito e app, solo con accesso Microsoft'],
             ['GitHub', 'Distribuzione del sito, elenco download, controllo aggiornamenti', 'Sito e app'],
-            ['Google Firebase (Cloud Firestore)', 'Messaggi del forum e copie di sola lettura dei quaderni condivisi', 'Pagina del forum; altrimenti solo se crei o apri una condivisione']
+            ['Google Firebase (Cloud Firestore)', 'Messaggi del forum, copie di sola lettura dei quaderni condivisi e feedback dall\'app', 'Pagina del forum; altrimenti solo se crei o apri una condivisione o invii un feedback']
           ]
         },
         note: 'Nessuno di questi servizi viene usato per riconoscere o osservare i visitatori.'
@@ -559,8 +561,9 @@ const PRIVACY = {
         ]
       },
       {
-        h: '10. Forum della community',
+        h: '10. Forum della community e feedback',
         p: [
+          'Con "Segnala un problema o un\'idea" nell\'app ci invii un messaggio. Non è pubblico: può leggerlo solo il team di Inkwells. Vengono trasmessi il tuo testo, la versione di Inkwells e di Windows, la dimensione della finestra e la lingua e, solo se lo desideri, un indirizzo e-mail per la risposta e un\'immagine della finestra. Dopo un errore l\'app chiede se può inviare il rapporto tecnico; lo vedi prima, e senza il tuo consenso resta sul tuo dispositivo. Il messaggio viene salvato su Google Firebase e una copia arriva tramite Google alla nostra casella info@inkwells.eu. Lo usiamo solo per migliorare Inkwells e per risponderti, e lo eliminiamo quando è risolto, o prima se ci scrivi.',
           'I messaggi e le risposte del forum vengono salvati in un database Google Firebase (Cloud Firestore). Sono leggibili pubblicamente da chiunque, anche senza accesso.',
           'Vengono salvati il nome o lo pseudonimo che indichi, il titolo e il testo del messaggio e l\'orario. Puoi anche scrivere in forma anonima: in quel caso non viene salvato alcun nome. Se hai effettuato l\'accesso, viene proposto il tuo nome Google o Microsoft — puoi sostituirlo.',
           'Non inserire informazioni personali o riservate nei messaggi pubblici. Per far rimuovere un messaggio, scrivi tramite la sezione Community.'
@@ -586,7 +589,7 @@ const PRIVACY = {
       {
         h: '12. Conservazione',
         p: [
-          'Non conserviamo nulla, perché non raccogliamo nulla. I quaderni esistono finché li tieni sul tuo dispositivo e nel tuo spazio cloud. Le copie condivise restano finché non revochi la condivisione. I messaggi pubblici del forum restano finché non ne chiedi la rimozione.'
+          'Non raccogliamo nulla di nostra iniziativa e quindi non conserviamo nulla. I feedback dall\'app vengono eliminati quando sono risolti. I quaderni esistono finché li tieni sul tuo dispositivo e nel tuo spazio cloud. Le copie condivise restano finché non revochi la condivisione. I messaggi pubblici del forum restano finché non ne chiedi la rimozione.'
         ]
       },
       {
