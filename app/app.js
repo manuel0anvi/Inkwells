@@ -74,7 +74,7 @@ async function bereitstellen() {
 }
 
 /** A large file of the app. If it is not on the device yet, the bar counts it */
-const GROESSEN = {"inkwells_bg.wasm":22157600,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
+const GROESSEN = {"inkwells_bg.wasm":22081301,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
 let geholt = 0, gesamt = 0;
 async function holen(datei, art) {
   const da = await caches.match(datei).catch(() => null);
@@ -265,7 +265,7 @@ function worker(pdf) {
     if (data.erneuern) globalThis.inkwellsRenew(...data.erneuern);
     if (data.oeffne) globalThis.inkwellsOpen(data.oeffne);
     if (data.kopiere !== undefined) globalThis.inkwellsCopy(data.kopiere);
-    if (data.fehler) { console.error(data.fehler); if (/unreachable|RuntimeError/.test(data.fehler)) absturz(); }
+    if (data.fehler) { console.error(data.fehler); if (/unreachable|RuntimeError/.test(data.fehler)) absturz(data.fehler); }
   };
   w.onerror = e => console.error('Worker:', e.message);
   w.postMessage({ modul, speicher, pdf, sprache: sprache(), dunkel: globalThis.inkwellsDark(), pdfium: pdf ? pdfium : undefined });
@@ -460,7 +460,8 @@ async function hinlegen(dateien) {
   }
   return pfade;
 }
-/* Writing a PDF takes longer than a tap counts for the browser, so the share sheet needs a tap of its own */
+/* The share sheet opens by itself: a tap counts for a few seconds. Only when writing the file took longer, it needs a tap
+   of its own ("man muss vorher immer einen Knopf drücken") */
 globalThis.inkwellsHandOver = (name, daten) => {
   const datei = new File([daten], name, { type: { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }[name.split('.').pop()] || 'application/octet-stream' });
   const laden = () => {
@@ -468,10 +469,10 @@ globalThis.inkwellsHandOver = (name, daten) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   };
-  leiste(name, T.sichern, () => {
-    if (navigator.maxTouchPoints > 0 && navigator.canShare?.({ files: [datei] })) navigator.share({ files: [datei] }).catch(e => { if (e.name !== 'AbortError') laden(); });
-    else laden();
-  });
+  const teilen = sonst => navigator.share({ files: [datei] }).catch(e => { if (e.name !== 'AbortError') sonst(); });
+  // On a Mac it goes into the downloads, as from any page
+  if (!(navigator.maxTouchPoints > 0 && navigator.canShare?.({ files: [datei] }))) return laden();
+  teilen(() => leiste(name, T.sichern, () => teilen(laden)));
 };
 globalThis.inkwellsOpen = url => !!window.open(url, '_blank', 'noopener') || true;
 
@@ -562,16 +563,39 @@ globalThis.inkwellsLanguage = sprache;
 globalThis.inkwellsDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 globalThis.inkwellsOffset = sekunden => -new Date(sekunden * 1000).getTimezoneOffset() * 60;
 
-/* ── Trouble ── */
+/* ── Trouble ── After a crash the next start asks whether the report may be sent (src/feedback.rs). Rust writes it into its
+   files, but they may not reach the device any more, so it is kept here too. With it goes what happened last: kinds of
+   events and places on the screen, never what was typed. */
+const spur = [], meldungen = [];
+const merke = was => { spur.push(`${(performance.now() / 1000).toFixed(1)} ${was}`); if (spur.length > 40) spur.shift(); };
+const wo = e => { const t = e.target; return t === $('canvas') ? 'Blatt' : t === anstoss ? 'Anstoß' : t?.tagName === 'INPUT' ? 'Feld' : t?.tagName || 'Fenster'; };
+for (const art of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(art, e => merke(`${art} ${e.pointerType} ${Math.round(e.clientX)},${Math.round(e.clientY)}`), { capture: true });
+for (const art of ['focus', 'blur']) addEventListener(art, e => merke(`${art} ${wo(e)}`), { capture: true });
+for (const art of ['input', 'compositionstart', 'compositionend']) addEventListener(art, e => merke(`${art} ${e.inputType || ''}`), { capture: true });
+addEventListener('keydown', e => merke(`Taste ${e.key?.length > 1 ? e.key : '·'}`), { capture: true });
+visualViewport?.addEventListener('resize', () => merke(`Fläche ${Math.round(visualViewport.width)}×${Math.round(visualViewport.height)} von ${innerWidth}×${innerHeight}`));
+document.addEventListener('visibilitychange', () => merke(document.hidden ? 'verdeckt' : 'vorne'));
+const melde = console.error.bind(console);
+console.error = (...a) => { meldungen.push(a.map(x => x?.stack || String(x)).join(' ').slice(0, 1500)); if (meldungen.length > 4) meldungen.shift(); melde(...a); };
+/** Before the start: what the last crash left goes where Rust looks for it */
+function absturzBericht() {
+  try {
+    const da = localStorage.getItem('inkwells_absturz');
+    if (!da) return;
+    localStorage.removeItem('inkwells_absturz');
+    app.inkwells_crashed(da);
+  } catch (e) { console.warn('Absturzbericht:', e.message); }
+}
 let aus = false;
-function absturz() {
+function absturz(fehler) {
   if (aus) return;
   aus = true;
+  try { localStorage.setItem('inkwells_absturz', [...meldungen, fehler?.stack || fehler?.message || fehler || '', 'Zuletzt:', ...spur].join('\n').slice(0, 9000)); } catch { }
   $('start').classList.remove('weg');
   startAus(T.absturz);
   $('start').onclick = () => location.reload();
 }
-addEventListener('error', e => { if (/unreachable|RuntimeError|memory access/.test(String(e.message))) absturz(); });
+addEventListener('error', e => { if (/unreachable|RuntimeError|memory access/.test(String(e.message))) absturz(e.error || e.message); });
 
 /* ── Start ── */
 /** Memory shared by all threads. Its largest size is reserved in advance, and an iPad may refuse a large one */
@@ -615,6 +639,7 @@ try {
   // The app may wait for a thread at once; from here on some always stand ready
   while (app.inkwells_workers_ready() < 4) await new Promise(f => setTimeout(f, 10));
   weit(1);
+  absturzBericht();
   gestartet = true;
   // winit leaves its loop by throwing, which is no mistake
   try { app.inkwells_start(); } catch (e) { if (!/control flow/i.test(String(e?.message ?? e))) throw e; }
