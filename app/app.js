@@ -74,7 +74,7 @@ async function bereitstellen() {
 }
 
 /** A large file of the app. If it is not on the device yet, the bar counts it */
-const GROESSEN = {"inkwells_bg.wasm":22168995,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
+const GROESSEN = {"inkwells_bg.wasm":22157600,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
 let geholt = 0, gesamt = 0;
 async function holen(datei, art) {
   const da = await caches.match(datei).catch(() => null);
@@ -325,7 +325,12 @@ addEventListener('touchmove', e => { if (e.target === $('canvas')) e.preventDefa
    ein Textfeld drücke, geht die Tastatur nicht auf". Safari sums up what one tap does to the focus, and a field that
    loses it and gets it straight back is no change to it. So the focus goes over another field (anstoss) in between.
    A tap on the canvas also takes the focus away from the field, so it gets it back at once; the mouse events Safari
-   makes up after a tap would take it a second time and are held back. */
+   makes up after a tap would take it a second time and are held back.
+   Reported after that: "wenn ich sie zumache, geht sie nie mehr auf". Two reasons. The field got the focus back when
+   the finger went down, too early for a keyboard, and nothing was left to change when it was lifted: so without a
+   keyboard the canvas keeps the focus until then. And closing the keyboard takes the focus from the field; Slint took
+   that for leaving the window, hid the field and never heard of the return, for winit had not been told that the
+   canvas ever lost the focus (stumm). So Slint does not hear of a closed keyboard, and is woken after a real leave. */
 const feld = () => { const f = document.querySelector('body > input:not([type=file])'); return f?.style.visibility === 'visible' ? f : null; };
 const tastaturDa = () => visualViewport && innerHeight - visualViewport.height > 120;
 const anstoss = document.createElement('input'), kasten = document.createElement('div');
@@ -334,12 +339,41 @@ Object.assign(anstoss, { tabIndex: -1, ariaHidden: 'true', autocomplete: 'off' }
 anstoss.style.fontSize = '16px';
 kasten.append(anstoss);
 document.body.append(kasten);
+/** Fingers and pens on the page. Safari reports pointerdown, where winit takes the focus, before touchstart */
+let finger = 0;
+addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && navigator.maxTouchPoints > 0) finger ||= 1; }, { capture: true });
+for (const art of ['touchstart', 'touchend', 'touchcancel']) addEventListener(art, e => { finger = e.touches.length; }, { capture: true, passive: true });
 /** The field got its focus from a finger, so the keyboard is there, or on its way */
 let offen = false;
 // Between losing the focus and the field having it, winit and Slint would think the window is left, and hide the field
 let stumm = false;
+/** Slint thinks the window is left */
+let verlassen = false;
+addEventListener('focus', e => {
+  const f = feld();
+  if (e.target !== f && e.target !== $('canvas')) return;
+  if (verlassen && gestartet) {
+    verlassen = false;
+    queueMicrotask(() => app.inkwells_awake());
+  }
+  // Too early for the keyboard: the field gets the focus when the finger is lifted
+  if (e.target === f && finger && !offen && !stumm) {
+    stumm = true;
+    $('canvas').focus({ preventScroll: true });
+    stumm = false;
+  }
+}, { capture: true });
 addEventListener('blur', e => {
-  if (stumm) return e.stopImmediatePropagation();
+  // Also the canvas on its way to the field while it is too early for that: it gets the focus straight back
+  if (stumm || (e.target === $('canvas') && e.relatedTarget && e.relatedTarget === feld() && finger && !offen)) return e.stopImmediatePropagation();
+  if (e.target === feld() && e.relatedTarget !== $('canvas')) {
+    // The page is still in front and nothing else gets the focus: only the keyboard was closed
+    if (!e.relatedTarget && document.hasFocus()) {
+      offen = false;
+      return e.stopImmediatePropagation();
+    }
+    verlassen = true;
+  }
   setTimeout(() => { if (!feld() || document.activeElement !== feld()) offen = false; });
 }, { capture: true });
 const tippbereit = (beimTippen, stift) => {
@@ -356,7 +390,7 @@ const tippbereit = (beimTippen, stift) => {
   if (beimTippen) offen = !stift;
   if (offen) setTimeout(() => { offen &&= tastaturDa(); }, 900);
 };
-$('canvas').addEventListener('focus', () => queueMicrotask(() => tippbereit()));
+$('canvas').addEventListener('focus', () => queueMicrotask(() => { if (offen || !finger) tippbereit(); }));
 addEventListener('click', e => { if (e.target === $('canvas')) tippbereit(); });
 let tipp = null;
 addEventListener('touchstart', e => {
@@ -375,13 +409,21 @@ addEventListener('touchend', e => {
   tippbereit(true, t.touchType === 'stylus');
   if (feld()) e.preventDefault();
 }, { passive: false });
+// No tap after all (moved, drawn, held): the field gets the focus back, later, so that no keyboard comes for it
+for (const art of ['touchend', 'touchcancel']) addEventListener(art, () => setTimeout(() => {
+  if (!finger && document.activeElement === $('canvas')) tippbereit();
+}, 60), { passive: true });
 /* The app lies exactly where something can be seen. An iPad shows less than the page thinks: above the keyboard, above
    the narrow bar it puts there for a pen or an attached keyboard, after the keyboard went and left the page pushed up,
    after turning. Whatever stood outside was cut off, the tool bar first. Not every change there is an event. */
+let hoch = false;
 const platz = () => {
   if (scrollX || scrollY) scrollTo(0, 0);
   const v = visualViewport, c = $('canvas').style;
   if (!v) return;
+  // It was there and is gone: the next tap has to bring it again
+  if (hoch && !tastaturDa()) offen = false;
+  hoch = tastaturDa();
   const lage = { '--links': v.offsetLeft, '--oben': v.offsetTop, '--breite': Math.min(v.width, innerWidth), '--hoehe': Math.min(v.height, innerHeight) };
   for (const [name, wert] of Object.entries(lage)) {
     const neu = `${Math.round(wert)}px`;
