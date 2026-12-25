@@ -19,7 +19,8 @@
 </head>
 <body>
 <canvas id="canvas"></canvas>
-<div id="start"><div><p id="start-text"></p><progress id="start-balken" max="1" value="0" hidden></progress></div></div>
+<div id="start"><div><canvas id="start-feder" aria-hidden="true"></canvas><p id="start-text" role="status"></p><div id="start-balken" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div></div>
+<script src="feder.js"></script>
 <div id="leiste" role="status" hidden><span id="leiste-text"></span><button id="leiste-ok"></button><button id="leiste-zu" aria-label="×">×</button></div>
 <script src="inkwells.js"></script>
 <script type="module" src="app.js"></script>

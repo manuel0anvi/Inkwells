@@ -12,6 +12,19 @@ const T = TEXTE[sprache()];
 const $ = id => document.getElementById(id);
 document.documentElement.lang = sprache();
 $('start-text').textContent = T.laden;
+/** How far the start is, 0 to 1, below the quill (feder.js). It never goes back */
+let soweit = 0;
+function weit(teil) {
+  soweit = Math.max(soweit, teil);
+  $('start-balken').firstChild.style.transform = `translateX(${(soweit - 1) * 100}%)`;
+  $('start-balken').setAttribute('aria-valuenow', Math.round(soweit * 100));
+}
+/** Instead of the start only a sentence: it went wrong */
+function startAus(text) {
+  inkwellsFederWeg();
+  $('start').classList.add('aus');
+  $('start-text').textContent = text;
+}
 
 /** The bar at the bottom: a message, with a button if there is something to do. It lies over the tools, so a message
     that is only good news goes by itself */
@@ -61,19 +74,20 @@ async function bereitstellen() {
 }
 
 /** A large file of the app. If it is not on the device yet, the bar counts it */
-const GROESSEN = {"inkwells_bg.wasm":22056634,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
+const GROESSEN = {"inkwells_bg.wasm":22168995,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
 let geholt = 0, gesamt = 0;
 async function holen(datei, art) {
-  const da = await caches.match(datei).catch(() => null), r = await fetch(datei);
+  const da = await caches.match(datei).catch(() => null);
+  // Before the first byte of any file, else the bar would run ahead of the files still to come
+  if (!da) gesamt += GROESSEN[datei] || 0;
+  const r = await fetch(datei);
   if (!r.ok) throw new Error(`${datei}: ${r.status}`);
   if (da || !r.body || !GROESSEN[datei]) return r;
-  gesamt += GROESSEN[datei];
   $('start-text').textContent = T.holen;
-  $('start-balken').hidden = false;
   const zaehlt = new TransformStream({
     transform(teil, weiter) {
       geholt += teil.byteLength;
-      $('start-balken').value = geholt / gesamt;
+      weit(0.05 + 0.65 * geholt / gesamt);
       if (geholt >= gesamt) $('start-text').textContent = T.laden;
       weiter.enqueue(teil);
     },
@@ -152,6 +166,7 @@ function sichere() {
 /* ── Signing in ── the page goes to Google or Microsoft and is opened anew with the answer (come_back in
    src/account.rs). Both know only the website's start page; it hands on what is meant for the app (js/app-rueckkehr.js). */
 globalThis.inkwellsOnline = () => navigator.onLine;
+globalThis.inkwellsTouch = () => navigator.maxTouchPoints > 0;
 // Later: Rust is still busy with the tap that asked for it
 globalThis.inkwellsLeave = url => setTimeout(async () => {
   await allesGesichert();
@@ -306,23 +321,40 @@ addEventListener('touchmove', e => { if (e.target === $('canvas')) e.preventDefa
 /* ── Keyboard ── Slint types through a hidden field of its own before the canvas, and shows it while something wants
    text. iOS brings the keyboard only for a focus given during a tap. Slint gives it later, with the next image: then
    the field has the focus and no keyboard comes. So at the end of a tap Slint first finishes what the tap set off
-   (inkwells_settle), and the field gets the focus once more, even if it has it. A tap on the canvas also takes the
-   focus away from the field, so it gets it back at once. */
+   (inkwells_settle), and the field gets the focus once more, even if it has it. Reported all the same: "wenn ich auf
+   ein Textfeld drücke, geht die Tastatur nicht auf". Safari sums up what one tap does to the focus, and a field that
+   loses it and gets it straight back is no change to it. So the focus goes over another field (anstoss) in between.
+   A tap on the canvas also takes the focus away from the field, so it gets it back at once; the mouse events Safari
+   makes up after a tap would take it a second time and are held back. */
 const feld = () => { const f = document.querySelector('body > input:not([type=file])'); return f?.style.visibility === 'visible' ? f : null; };
 const tastaturDa = () => visualViewport && innerHeight - visualViewport.height > 120;
+const anstoss = document.createElement('input'), kasten = document.createElement('div');
+kasten.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1;pointer-events:none';
+Object.assign(anstoss, { tabIndex: -1, ariaHidden: 'true', autocomplete: 'off' });
+anstoss.style.fontSize = '16px';
+kasten.append(anstoss);
+document.body.append(kasten);
+/** The field got its focus from a finger, so the keyboard is there, or on its way */
+let offen = false;
 // Between losing the focus and the field having it, winit and Slint would think the window is left, and hide the field
 let stumm = false;
-addEventListener('blur', e => { if (stumm) e.stopImmediatePropagation(); }, { capture: true });
-const tippbereit = beimTippen => {
+addEventListener('blur', e => {
+  if (stumm) return e.stopImmediatePropagation();
+  setTimeout(() => { if (!feld() || document.activeElement !== feld()) offen = false; });
+}, { capture: true });
+const tippbereit = (beimTippen, stift) => {
   const f = feld(), da = document.activeElement === f;
-  if (!f || (da && (!beimTippen || tastaturDa()))) return;
+  if (!f || (da && (!beimTippen || offen))) return;
   // It empties itself after each letter, so a correction would only ever see one
   for (const a of ['autocorrect', 'autocomplete']) f.setAttribute(a, 'off');
   f.spellcheck = false;
   stumm = true;
-  if (da) f.blur();
+  if (beimTippen) anstoss.focus({ preventScroll: true });
   f.focus({ preventScroll: true });
   stumm = false;
+  // A pen brings only the narrow bar of the iPad: a finger after it still has to bring the keyboard
+  if (beimTippen) offen = !stift;
+  if (offen) setTimeout(() => { offen &&= tastaturDa(); }, 900);
 };
 $('canvas').addEventListener('focus', () => queueMicrotask(() => tippbereit()));
 addEventListener('click', e => { if (e.target === $('canvas')) tippbereit(); });
@@ -340,8 +372,9 @@ addEventListener('touchend', e => {
     for (const bis = performance.now() + (n ? 3 : 0); performance.now() < bis;);
     app.inkwells_settle();
   }
-  tippbereit(true);
-});
+  tippbereit(true, t.touchType === 'stylus');
+  if (feld()) e.preventDefault();
+}, { passive: false });
 /* The app lies exactly where something can be seen. An iPad shows less than the page thinks: above the keyboard, above
    the narrow bar it puts there for a pen or an attached keyboard, after the keyboard went and left the page pushed up,
    after turning. Whatever stood outside was cut off, the tool bar first. Not every change there is an event. */
@@ -493,7 +526,7 @@ function absturz() {
   if (aus) return;
   aus = true;
   $('start').classList.remove('weg');
-  $('start-text').textContent = T.absturz;
+  startAus(T.absturz);
   $('start').onclick = () => location.reload();
 }
 addEventListener('error', e => { if (/unreachable|RuntimeError|memory access/.test(String(e.message))) absturz(); });
@@ -510,6 +543,7 @@ function speicherHolen(anfang) {
 try {
   await bereitstellen();
   await erneuern();
+  weit(0.05);
   const SCHRIFTEN = { 'consola.ttf': 'schriften/DMMono.ttf', 'seguisym.ttf': 'schriften/NotoSansSymbols2.ttf', 'seguiemj.ttf': 'schriften/NotoEmoji.ttf' };
   // All at once: compiling goes along while the file still comes in
   const schriften = Promise.all(Object.entries(SCHRIFTEN).map(async ([name, datei]) => [name, await holen(datei, 'font/ttf').then(r => r.arrayBuffer()).catch(() => null)]));
@@ -519,27 +553,30 @@ try {
     threadsHolen(),
   ]);
   $('start-text').textContent = T.laden;
-  $('start-balken').hidden = true;
+  weit(0.7);
   const anfang = 153;
   speicher = speicherHolen(anfang);
   await app({ module_or_path: modul, memory: speicher });
   app.inkwells_workers_first(Math.min(navigator.hardwareConcurrency || 4, 6) + 4);
 
+  weit(0.8);
   await alleDateien((pfad, { d, m }) => app.inkwells_fs_put(pfad, d ?? undefined, m));
   for (const o of ['/tmp', '/web', '/web/Fonts', '/web/woerter']) app.inkwells_fs_put(o, undefined, 0);
   await umzug();
   for (const [k, v] of Object.entries({ LOCALAPPDATA: '/inkwells/daten', USERPROFILE: '/inkwells', WINDIR: '/web', INKWELLS_RUECKKEHR: new URL('../', location.href.split(/[?#]/)[0]).href, ...mitgebracht(), ...globalThis.INKWELLS_ENV })) app.inkwells_env(k, v);
   for (const [name, daten] of await schriften) if (daten) app.inkwells_fs_put(`/web/Fonts/${name}`, new Uint8Array(daten), 0);
+  weit(0.9);
   // With pdfium on the device a notebook may ask for a PDF right away
   const nach = nachholen();
   if (await caches.match('pdfium.wasm').catch(() => null)) await pdfBereit;
 
   // The app may wait for a thread at once; from here on some always stand ready
   while (app.inkwells_workers_ready() < 4) await new Promise(f => setTimeout(f, 10));
+  weit(1);
   gestartet = true;
   // winit leaves its loop by throwing, which is no mistake
   try { app.inkwells_start(); } catch (e) { if (!/control flow/i.test(String(e?.message ?? e))) throw e; }
-  requestAnimationFrame(() => requestAnimationFrame(() => $('start').classList.add('weg')));
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('start').classList.add('weg'); setTimeout(inkwellsFederWeg, 300); }));
 
   setInterval(sichere, 500);
   document.addEventListener('visibilitychange', () => { if (document.hidden) weg(); });
@@ -551,6 +588,5 @@ try {
   if (localStorage.getItem('inkwells_app_bereit') === 'neu') { localStorage.setItem('inkwells_app_bereit', '1'); leiste(T.bereit, null, null, true); }
 } catch (e) {
   console.error(e);
-  $('start-balken').hidden = true;
-  $('start-text').textContent = navigator.onLine ? `${T.fehler} ${e?.message || e}` : T.offline;
+  startAus(navigator.onLine ? `${T.fehler} ${e?.message || e}` : T.offline);
 }

@@ -13,10 +13,11 @@ body > input:not([type=file]) { top: env(safe-area-inset-top, 0px) !important; l
 #start { position: absolute; inset: 0; display: grid; place-items: center; background: #e6e8e3; transition: opacity .25s; }
 #start.weg { opacity: 0; pointer-events: none; }
 #start p { max-width: 30em; padding: 0 2em; text-align: center; line-height: 1.5; }
-#start progress { display: block; width: 240px; height: 4px; margin: 22px auto 0; appearance: none; -webkit-appearance: none; border: 0; border-radius: 2px; overflow: hidden; background: #2c34401f; }
-#start progress[hidden] { display: none; }
-#start progress::-webkit-progress-bar { background: #2c34401f; }
-#start progress::-webkit-progress-value { background: #4f6984; }
+#start-feder { display: block; width: 200px; height: 64px; margin: 0 auto; }
+/* Moved by transform: that goes on while the page itself is busy starting the app */
+#start-balken { width: 240px; height: 4px; margin: 22px auto 0; border-radius: 2px; overflow: hidden; background: #2c34401f; }
+#start-balken i { display: block; height: 100%; border-radius: 2px; background: #4f6984; transform: translateX(-100%); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+#start.aus #start-feder, #start.aus #start-balken { display: none; }
 #leiste { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 48px); padding: 8px 8px 8px 20px; border-radius: 26px; background: #2c3440; color: #fff; box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
 #leiste[hidden], #leiste [hidden] { display: none; }
 #leiste span { overflow: hidden; text-overflow: ellipsis; }
