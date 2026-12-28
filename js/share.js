@@ -48,7 +48,8 @@ import {
   arrayRemove, deleteField, FieldPath, getCountFromServer
 } from '../lib/firebase/kern.js';
 import {
-  getAuth, signInAnonymously, signInWithCredential, linkWithCredential,
+  getAuth, initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, browserPopupRedirectResolver,
+  signInAnonymously, signInWithCredential, linkWithCredential,
   GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signOut as fbSignOut,
   signInWithPopup
 } from '../lib/firebase/kern.js';
@@ -260,14 +261,23 @@ const SHARE_BASE_URL = 'https://inkwells.eu/s/';
    Anwendung schon gestartet haben kann – ein zweiter initializeApp()-
    Aufruf mit gleichem Namen wirft sonst.
    ─────────────────────────────────────────────────────────────────── */
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const schonGestartet = getApps().length > 0;
+const app = schonGestartet ? getApp() : initializeApp(firebaseConfig);
 
 // Reihenfolge ist wichtig: getAuth() MUSS vor getFirestore() stehen.
 // Andersherum baut Firestore seine Anmeldeanbindung auf, bevor das
 // Auth-Bauteil registriert ist, und schickt danach jede Anfrage ohne
 // Token los – Firestore meldet dann "Missing or insufficient permissions",
 // obwohl man angemeldet ist.
-const auth = getAuth(app);
+//
+// localStorage vor IndexedDB: Auf dem iPad ist das Anmeldefenster ein eigener
+// Tab, diese Seite also unsichtbar, und dann verweigert Firebase seine
+// IndexedDB ("Database is closing/hidden"). Eine bestehende Anmeldung aus der
+// IndexedDB zieht Firebase beim Start selbst um.
+const auth = schonGestartet ? getAuth(app) : initializeAuth(app, {
+  persistence: [browserLocalPersistence, indexedDBLocalPersistence],
+  popupRedirectResolver: browserPopupRedirectResolver
+});
 const db = getFirestore(app);
 
 /* ── Anonyme Kennung ────────────────────────────────────────────────── */
