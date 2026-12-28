@@ -1,7 +1,7 @@
 /* Microsoft at Firebase (the same as firebase_page in src/account.rs): sharing needs an identity there, and one from
    Microsoft counts only if Firebase itself began the sign-in. It does so in a window, which needs a tap here. The token
    of that session goes back to the app, which checks it at Google. */
-import { initializeApp, getAuth, OAuthProvider, GoogleAuthProvider, signInWithPopup, linkWithCredential } from '../../lib/firebase/kern.js';
+import { initializeApp, initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, OAuthProvider, GoogleAuthProvider, signInWithPopup, linkWithCredential } from '../../lib/firebase/kern.js';
 
 const TEXTE = {
   de: { titel: 'Geteilte Hefte mit Microsoft', text: 'Damit du mit deinem Microsoft-Konto teilen und geteilte Hefte öffnen kannst, bestätigt Firebase (Google) die Anmeldung einmal selbst. Danach bleibt sie bestehen.', ja: 'Mit Microsoft bestätigen', zurueck: 'Zurück zu Inkwells', google: 'Diese Adresse ist bei Inkwells schon über Google angemeldet. Bestätige einmal mit Google – danach gehören beide Wege zu einem Konto.', jaGoogle: 'Mit Google bestätigen', zu: 'Das Fenster wurde geschlossen. Noch einmal versuchen?', blockiert: 'Der Browser hat das Anmeldefenster blockiert. Erlaube Pop-ups für inkwells.eu und versuche es noch einmal.', fehler: 'Das hat nicht geklappt:' },
@@ -17,8 +17,9 @@ history.replaceState(null, '', location.pathname);
 const heim = () => location.replace('../');
 $('zurueck').onclick = heim;
 
-// An app of its own name: the website's sign-in on this device stays as it is
-const auth = getAuth(initializeApp({ apiKey: 'AIzaSyDUoA5cET9qRoMEdi3K9hItLY7HkVL23z8', authDomain: 'inkwell-53ab9.firebaseapp.com', projectId: 'inkwell-53ab9' }, 'inkwells-app'));
+// An app of its own name: the website's sign-in on this device stays as it is. Kept in memory only: on an iPad the window
+// is a tab that hides this page, and Firebase refuses its database on a hidden page ("Database is closing/hidden").
+const auth = initializeAuth(initializeApp({ apiKey: 'AIzaSyDUoA5cET9qRoMEdi3K9hItLY7HkVL23z8', authDomain: 'inkwell-53ab9.firebaseapp.com', projectId: 'inkwell-53ab9' }, 'inkwells-app'), { persistence: inMemoryPersistence, popupRedirectResolver: browserPopupRedirectResolver });
 let wartet = null;
 const fertig = user => { sessionStorage.setItem('inkwells_bestaetigt', user.refreshToken); heim(); };
 $('ja').onclick = async () => {

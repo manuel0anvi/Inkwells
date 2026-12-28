@@ -74,7 +74,7 @@ async function bereitstellen() {
 }
 
 /** A large file of the app. If it is not on the device yet, the bar counts it */
-const GROESSEN = {"inkwells_bg.wasm":22081301,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
+const GROESSEN = {"inkwells_bg.wasm":22127266,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
 let geholt = 0, gesamt = 0;
 async function holen(datei, art) {
   const da = await caches.match(datei).catch(() => null);
