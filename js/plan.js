@@ -10,6 +10,7 @@ import {
 const auth = getAuth(getApp());
 const db = getFirestore(getApp());
 const STUECK = 900_000;
+const TYPEN = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic' };
 const KANAELE = { instagram: 'Instagram', tiktok: 'TikTok' };
 
 const feld = (id) => document.getElementById(id);
@@ -61,7 +62,8 @@ async function ladeDatei(m, fortschritt) {
       fortschritt(stuecke[nr].length, ++fertig);
     }
   }));
-  const datei = new File(stuecke, m.name, { type: m.typ });
+  // Ohne richtigen Typ bietet das iPhone „In Fotos sichern“ nicht an, und Android zeigt die Datei nicht in der Galerie
+  const datei = new File(stuecke, m.name, { type: /^(image|video)\//.test(m.typ) ? m.typ : TYPEN[m.name.split('.').pop().toLowerCase()] ?? m.typ });
   geladen.set(m.id, datei);
   return datei;
 }
@@ -125,21 +127,25 @@ function speichere(dateien) {
 
 const mb = (bytes) => (bytes / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 }) + ' MB';
 
-/* Auf dem Handy zwei Schritte: Das Teilen-Menü (Fotos, Instagram, TikTok) geht nur direkt auf ein Antippen auf,
-   und das ist nach dem Laden schon zu lange her. */
+/* In die Galerie: Android zeigt dort alles, was heruntergeladen ist. iPhone und iPad legen Heruntergeladenes in „Dateien“;
+   in die Fotos kommt eine Website nur über das Teilen-Menü. Das geht nur direkt auf ein Antippen auf, und das ist nach
+   dem Laden schon zu lange her: deshalb dort zwei Schritte. */
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
 function dateiKnopf(liste, wort, klasse, vorschau) {
   const summe = liste.reduce((s, m) => s + m.groesse, 0);
-  const amHandy = matchMedia('(pointer: coarse)').matches && !!navigator.canShare;
   let dateien = null;
+  const teilbar = () => apple && !!navigator.canShare?.({ files: dateien });
 
   const zeigeFertig = () => {
-    b.textContent = `${wort}: ${t(amHandy ? 'plan_sichern' : 'plan_nochmal')}`;
+    b.textContent = `${wort}: ${t(teilbar() ? 'plan_sichern' : 'plan_nochmal')}`;
     vorschau?.(dateien);
   };
   const ruhe = `${wort} ${t('plan_laden')} (${mb(summe)})`;
   const b = knopf(klasse, ruhe, () => versuche(async () => {
-    if (dateien && amHandy && navigator.canShare({ files: dateien })) {
-      await navigator.share({ files: dateien }).catch((err) => { if (err.name !== 'AbortError') speichere(dateien); });
+    if (dateien && teilbar()) {
+      melde(t('plan_galerie'));
+      await navigator.share({ files: dateien }).catch((err) => { if (err.name !== 'AbortError') throw err; });
       return;
     }
     if (dateien) return speichere(dateien);
@@ -152,7 +158,8 @@ function dateiKnopf(liste, wort, klasse, vorschau) {
       }
       dateien = neu;
       zeigeFertig();
-      if (!amHandy) speichere(dateien);
+      if (teilbar()) melde(t('plan_galerie'));
+      else speichere(dateien);
     } catch (err) {
       b.textContent = ruhe;
       throw err;
