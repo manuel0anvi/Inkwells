@@ -3,9 +3,9 @@
 const app = wasm_bindgen;   // inkwells.js, a script of its own (index.html)
 
 const TEXTE = {
-  de: { holen: 'Inkwells wird einmal geladen. Danach öffnet es sich schneller und auch ohne Internet.', bereit: 'Fertig. Inkwells funktioniert jetzt auch ohne Internet.', offline: 'Zum ersten Öffnen braucht Inkwells einmal Internet.', laden: 'Inkwells wird geöffnet …', fehler: 'Inkwells ließ sich nicht öffnen.', absturz: 'Inkwells ist auf einen Fehler gestoßen. Alles bis zum letzten Speichern ist noch da. Tippe, um neu zu starten.', sichern: 'Sichern oder teilen', neu: 'Eine neue Fassung von Inkwells ist da.', neustart: 'Neu starten', voll: 'Der Speicher dieses Geräts nimmt gerade nichts an.' },
-  en: { holen: 'Inkwells is downloading once. After that it opens faster, and without internet too.', bereit: 'Done. Inkwells now works without internet too.', offline: 'Inkwells needs internet once, the first time it opens.', laden: 'Opening Inkwells …', fehler: 'Inkwells could not be opened.', absturz: 'Inkwells ran into a problem. Everything up to the last save is still there. Tap to restart.', sichern: 'Save or share', neu: 'A new version of Inkwells is ready.', neustart: 'Restart', voll: 'This device’s storage is not accepting anything right now.' },
-  it: { holen: 'Inkwells si scarica una sola volta. Poi si apre più in fretta, anche senza internet.', bereit: 'Fatto. Ora Inkwells funziona anche senza internet.', offline: 'Alla prima apertura Inkwells ha bisogno di internet.', laden: 'Inkwells si apre …', fehler: 'Impossibile aprire Inkwells.', absturz: 'Inkwells ha riscontrato un errore. Tutto ciò che era già salvato è ancora qui. Tocca per riavviare.', sichern: 'Salva o condividi', neu: 'È pronta una nuova versione di Inkwells.', neustart: 'Riavvia', voll: 'La memoria di questo dispositivo al momento non accetta nulla.' },
+  de: { holen: 'Inkwells wird einmal geladen. Danach öffnet es sich schneller und auch ohne Internet.', bereit: 'Fertig. Inkwells funktioniert jetzt auch ohne Internet.', offline: 'Zum ersten Öffnen braucht Inkwells einmal Internet.', laden: 'Inkwells wird geöffnet …', fehler: 'Inkwells ließ sich nicht öffnen.', absturz: 'Inkwells ist auf einen Fehler gestoßen. Alles bis zum letzten Speichern ist noch da. Tippe, um neu zu starten.', sichern: 'Sichern oder teilen', neu: 'Eine neue Fassung von Inkwells ist da.', neustart: 'Neu starten', wechsel: 'Die neue Fassung wird geöffnet …', schliessen: 'Für die neue Fassung bitte Inkwells ganz schließen und wieder öffnen.', voll: 'Der Speicher dieses Geräts nimmt gerade nichts an.' },
+  en: { holen: 'Inkwells is downloading once. After that it opens faster, and without internet too.', bereit: 'Done. Inkwells now works without internet too.', offline: 'Inkwells needs internet once, the first time it opens.', laden: 'Opening Inkwells …', fehler: 'Inkwells could not be opened.', absturz: 'Inkwells ran into a problem. Everything up to the last save is still there. Tap to restart.', sichern: 'Save or share', neu: 'A new version of Inkwells is ready.', neustart: 'Restart', wechsel: 'Opening the new version …', schliessen: 'For the new version, please close Inkwells completely and open it again.', voll: 'This device’s storage is not accepting anything right now.' },
+  it: { holen: 'Inkwells si scarica una sola volta. Poi si apre più in fretta, anche senza internet.', bereit: 'Fatto. Ora Inkwells funziona anche senza internet.', offline: 'Alla prima apertura Inkwells ha bisogno di internet.', laden: 'Inkwells si apre …', fehler: 'Impossibile aprire Inkwells.', absturz: 'Inkwells ha riscontrato un errore. Tutto ciò che era già salvato è ancora qui. Tocca per riavviare.', sichern: 'Salva o condividi', neu: 'È pronta una nuova versione di Inkwells.', neustart: 'Riavvia', wechsel: 'Si apre la nuova versione …', schliessen: 'Per la nuova versione chiudi del tutto Inkwells e riaprilo.', voll: 'La memoria di questo dispositivo al momento non accetta nulla.' },
 };
 const sprache = () => ['de', 'en', 'it'].find(s => (navigator.language || 'en').toLowerCase().startsWith(s)) || 'en';
 const T = TEXTE[sprache()];
@@ -44,6 +44,26 @@ function leiste(text, knopf, tun, kurz) {
    when this page has both; else it loads itself anew. The first time it fetches only the page around the app; the
    large files come after, with a bar that shows how far (holen). */
 const nie = () => new Promise(() => {});
+/** A mark of the files this page came with (web/baue.js) */
+const FASSUNG = '6b2cc0aec43f';
+/** Until a worker is in one of these states; false: not within that time */
+const zustand = (w, welche, ms) => new Promise(ok => {
+  const sieh = () => { if (welche.includes(w.state)) ok(true); };
+  w.addEventListener('statechange', sieh);
+  setTimeout(ok, ms, false);
+  sieh();
+});
+/** The waiting version takes over and the page opens anew with it. Only once it is really in charge: while it still
+    takes over, the page could come from the old one. false: it did not take over. */
+async function wechseln(reg) {
+  const w = reg.waiting;
+  if (!w) return false;
+  w.postMessage('weiter');
+  if (!await zustand(w, ['activated'], 10000)) return false;
+  sessionStorage.setItem('inkwells_vorher', FASSUNG);
+  location.reload();
+  return nie();
+}
 async function bereitstellen() {
   if (!('serviceWorker' in navigator)) return;
   const da = !!navigator.serviceWorker.controller;
@@ -52,8 +72,8 @@ async function bereitstellen() {
   if (!reg) return;
   // A newer version waits: it takes over now, before anything runs
   if (reg.waiting && reg.active) {
-    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-    reg.waiting.postMessage('weiter');
+    await wechseln(reg);
+    startAus(T.schliessen);
     return nie();
   }
   if (crossOriginIsolated && da) return;
@@ -74,7 +94,7 @@ async function bereitstellen() {
 }
 
 /** A large file of the app. If it is not on the device yet, the bar counts it */
-const GROESSEN = {"inkwells_bg.wasm":22127266,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
+const GROESSEN = {"inkwells_bg.wasm":22378808,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
 let geholt = 0, gesamt = 0;
 async function holen(datei, art) {
   const da = await caches.match(datei).catch(() => null);
@@ -186,14 +206,23 @@ async function allesGesichert() {
 async function neueFassung() {
   const reg = await navigator.serviceWorker?.getRegistration();
   if (!reg) return;
-  let gesagt = null;
+  const vorher = sessionStorage.getItem('inkwells_vorher');
+  sessionStorage.removeItem('inkwells_vorher');
+  // Opened anew for the new version, and it is still the old one
+  if (vorher === FASSUNG) leiste(T.schliessen);
+  let gesagt = null, wechselt = false;
   const sagen = () => {
-    if (!reg.waiting || !reg.active || gesagt === reg.waiting) return;
+    if (wechselt || !reg.waiting || !reg.active || gesagt === reg.waiting) return;
     gesagt = reg.waiting;
     leiste(T.neu, T.neustart, async () => {
+      wechselt = true;
+      leiste(T.wechsel);
+      // An even newer one may be online since this one was fetched
+      await Promise.race([reg.update().catch(() => {}), new Promise(f => setTimeout(f, 5000))]);
+      if (reg.installing) await zustand(reg.installing, ['installed', 'redundant'], 30000);
       await allesGesichert();
-      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-      reg.waiting?.postMessage('weiter');
+      await wechseln(reg);
+      leiste(T.schliessen);
     });
   };
   const hoeren = w => w?.addEventListener('statechange', () => { if (w.state === 'installed') sagen(); });
@@ -620,7 +649,7 @@ try {
   ]);
   $('start-text').textContent = T.laden;
   weit(0.7);
-  const anfang = 153;
+  const anfang = 154;
   speicher = speicherHolen(anfang);
   await app({ module_or_path: modul, memory: speicher });
   app.inkwells_workers_first(Math.min(navigator.hardwareConcurrency || 4, 6) + 4);
