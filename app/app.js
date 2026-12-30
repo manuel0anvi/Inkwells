@@ -45,7 +45,7 @@ function leiste(text, knopf, tun, kurz) {
    large files come after, with a bar that shows how far (holen). */
 const nie = () => new Promise(() => {});
 /** A mark of the files this page came with (web/baue.js) */
-const FASSUNG = '75273b461829';
+const FASSUNG = '6b2cc0aec43f';
 /** Until a worker is in one of these states; false: not within that time */
 const zustand = (w, welche, ms) => new Promise(ok => {
   const sieh = () => { if (welche.includes(w.state)) ok(true); };
@@ -94,7 +94,7 @@ async function bereitstellen() {
 }
 
 /** A large file of the app. If it is not on the device yet, the bar counts it */
-const GROESSEN = {"inkwells_bg.wasm":22404923,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
+const GROESSEN = {"inkwells_bg.wasm":22378808,"schriften/NotoEmoji.ttf":1982596,"schriften/NotoSansSymbols2.ttf":1233128};
 let geholt = 0, gesamt = 0;
 async function holen(datei, art) {
   const da = await caches.match(datei).catch(() => null);
