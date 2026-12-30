@@ -118,8 +118,11 @@ function nachrichtAusFormular() {
       nurAngemeldete: anmeldung !== 'alle',
       nurGoogle:      anmeldung !== 'alle' && anbieter === 'google',
       nurMicrosoft:   anmeldung !== 'alle' && anbieter === 'microsoft',
-      nurStore:       fassung === 'store',
-      nurWebsite:     fassung === 'website',
+      /* Apps bis 2.0.2 kennen nurWebApp nicht. Store und Website zugleich trifft keine von ihnen,
+         sonst bekaeme Windows die Nachricht fuers iPad. */
+      nurStore:       fassung === 'store' || fassung === 'webapp',
+      nurWebsite:     fassung === 'website' || fassung === 'webapp',
+      nurWebApp:      fassung === 'webapp',
       /* Derselbe Haken, zwei Felder - welches gemeint ist, entscheidet
          die Anmelde-Zeile darueber. */
       nurNeue:           anmeldung === 'alle' && nachrichtFeld('ziel-neue').checked,
@@ -154,8 +157,9 @@ function zielText(ziel) {
   const z = ziel || {};
   const teile = [];
   if (z.nurAngemeldete) teile.push(t('admin_ziel_angemeldete') || 'Nur Angemeldete');
-  if (z.nurStore) teile.push(t('admin_ziel_store') || 'Nur Store');
-  if (z.nurWebsite) teile.push(t('admin_ziel_website') || 'Nur Website');
+  if (z.nurWebApp) teile.push(t('admin_ziel_webapp') || 'Nur Web-App');
+  else if (z.nurStore) teile.push(t('admin_ziel_store') || 'Nur Store');
+  else if (z.nurWebsite) teile.push(t('admin_ziel_website') || 'Nur Website');
   if (z.nurGoogle) teile.push(t('admin_ziel_google') || 'Nur Google');
   if (z.nurMicrosoft) teile.push(t('admin_ziel_microsoft') || 'Nur Microsoft');
   if (z.nurNeue) teile.push(t('admin_ziel_neue') || 'Nur Erststart');
@@ -223,11 +227,13 @@ async function nachrichtenZeichnen() {
       ['nurMicrosoft', 'admin_marke_microsoft', 'Microsoft'],
       ['nurStore', 'admin_marke_store', 'Store'],
       ['nurWebsite', 'admin_marke_website', 'Website'],
+      ['nurWebApp', 'admin_marke_webapp', 'Web-App'],
       ['nurNeue', 'admin_marke_neue', 'neu installiert'],
       ['nurNeuAngemeldete', 'admin_marke_neu_angemeldet', 'neu angemeldet']
     ]) {
       if (!(n.ziel?.[feld])) continue;
       if (feld === 'nurAngemeldete' && (n.ziel.nurGoogle || n.ziel.nurMicrosoft)) continue;
+      if ((feld === 'nurStore' || feld === 'nurWebsite') && n.ziel.nurWebApp) continue;
       const m = document.createElement('span');
       m.className = 'marke wen';
       m.textContent = t(schluessel) || rueckfall;
