@@ -129,24 +129,27 @@ const mb = (bytes) => (bytes / 1e6).toLocaleString(lang, { maximumFractionDigits
 
 /* In die Galerie: Android zeigt dort alles, was heruntergeladen ist. iPhone und iPad legen Heruntergeladenes in „Dateien“;
    in die Fotos kommt eine Website nur über das Teilen-Menü. Das geht nur direkt auf ein Antippen auf, und das ist nach
-   dem Laden schon zu lange her: deshalb dort zwei Schritte. */
+   dem Laden schon zu lange her: deshalb dort zwei Schritte. Android bekommt nach dem Laden zwei Knöpfe, Galerie und Teilen. */
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const android = /Android/.test(navigator.userAgent);
 
 function dateiKnopf(liste, wort, klasse, vorschau) {
   const summe = liste.reduce((s, m) => s + m.groesse, 0);
   let dateien = null;
-  const teilbar = () => apple && !!navigator.canShare?.({ files: dateien });
+  const kannTeilen = () => !!navigator.canShare?.({ files: dateien });
+  const teilbar = () => apple && kannTeilen();
+  const teile = () => navigator.share({ files: dateien }).catch((err) => { if (err.name !== 'AbortError') throw err; });
 
   const zeigeFertig = () => {
-    b.textContent = `${wort}: ${t(teilbar() ? 'plan_sichern' : 'plan_nochmal')}`;
+    b.textContent = `${wort}: ${t(teilbar() ? 'plan_sichern' : android ? 'plan_in_galerie' : 'plan_nochmal')}`;
+    if (android && kannTeilen()) b.after(knopf('btn-m', `${wort}: ${t('plan_teilen')}`, () => versuche(teile)));
     vorschau?.(dateien);
   };
   const ruhe = `${wort} ${t('plan_laden')} (${mb(summe)})`;
   const b = knopf(klasse, ruhe, () => versuche(async () => {
     if (dateien && teilbar()) {
       melde(t('plan_galerie'));
-      await navigator.share({ files: dateien }).catch((err) => { if (err.name !== 'AbortError') throw err; });
-      return;
+      return teile();
     }
     if (dateien) return speichere(dateien);
     b.disabled = true;
@@ -159,7 +162,7 @@ function dateiKnopf(liste, wort, klasse, vorschau) {
       dateien = neu;
       zeigeFertig();
       if (teilbar()) melde(t('plan_galerie'));
-      else speichere(dateien);
+      else if (!android) speichere(dateien);
     } catch (err) {
       b.textContent = ruhe;
       throw err;
