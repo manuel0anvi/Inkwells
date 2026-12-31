@@ -54,7 +54,7 @@
 
   if (held && foto && fenster && !RM) {
     held.classList.add('bewegt');
-    schreibt.poster = 'img/app/hero-writing-mitte.jpg';
+    schreibt.poster = '/img/app/hero-writing-mitte.jpg';
     const aufMitte = () => { schreibt.pause(); if (schreibt.readyState >= 1) schreibt.currentTime = T_FOTO; };
     if (schreibt.readyState >= 1) aufMitte(); else schreibt.addEventListener('loadedmetadata', aufMitte, { once: true });
     let geschrieben = false, mass = null;

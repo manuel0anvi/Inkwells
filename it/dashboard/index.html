@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!-- Erzeugt von werkzeug/sprachen.mjs aus dashboard/index.html, nicht von Hand ändern -->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com https://apis.google.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://login.microsoftonline.com https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Inkwells — Dashboard</title>
+
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate icon" type="image/x-icon" href="/icon.ico">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/lib/katex.min.css">
+<link rel="stylesheet" href="/css/pages.css">
+<link rel="stylesheet" href="/css/notebook.css">
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/rund.css">
+<link rel="stylesheet" href="/css/glas.css">
+<script src="/js/sprachweiche.js"></script>
+<script src="/js/tu.js"></script>
+</head>
+<body>
+
+<nav>
+  <a href="../?home=true" class="nav-logo">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M131 404C150 330 165 230 200 190c15-18 30-25 45-30l108 90c-8 50-53 75-103 95zM131 404 207 268c5-18 18-26 33-26 18 0 33 15 33 33 0 13-8 25-20 30z"/><rect fill="currentColor" x="-70" y="-42" width="140" height="84" rx="20" transform="translate(349 145) rotate(40)"/></svg>
+    <span>Inkwells</span>
+  </a>
+  <div class="nav-right">
+    <a href="../community/" class="nav-dl nav-community" title="Community">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span data-i18n="nav_community">Community</span>
+    </a>
+    <button id="btn-open-login" class="nav-dl" data-i18n-title="dash_home" title="Torna alla Home">
+      <svg class="nav-icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="display: none;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <svg class="nav-icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span data-i18n="dash_home">Torna alla Home</span>
+    </button>
+    <div class="lang-sw">
+      <a class="lb" href="/dashboard/" hreflang="de">DE</a>
+      <a class="lb" href="/en/dashboard/" hreflang="en">EN</a>
+      <a class="lb active" href="/it/dashboard/" hreflang="it">IT</a>
+    </div>
+  </div>
+</nav>
+
+<div id="webapp-dashboard" class="dash-wrap" style="display: block;">
+  <div class="dash-head">
+    <div class="dash-head-title">
+      <h2 data-i18n="dash_title">I Miei Quaderni</h2>
+      <div id="last-sync-time"></div>
+    </div>
+    <div class="dash-head-actions">
+      <div id="drive-connected-indicator">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <span id="drive-connected-label">Google Drive</span>
+      </div>
+      <button id="logout-btn" class="btn-m gefahr" data-i18n="dash_logout">Esci</button>
+    </div>
+  </div>
+  <div id="storage-info" class="storage-info">
+    <div class="storage-kopf">
+      <span class="storage-titel" data-i18n="dash_storage_title">Spazio Google Drive</span>
+      <span id="storage-text" class="storage-text"></span>
+    </div>
+    <div id="storage-track" class="storage-track">
+      <div id="storage-bar" class="storage-bar"></div>
+    </div>
+    <div id="storage-own" class="storage-own"></div>
+  </div>
+
+  <div class="dash-search">
+    <svg class="dash-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+    </svg>
+    <input type="search" id="dash-search-input" data-i18n-ph="dash_search_placeholder"
+           placeholder="Cerca in tutti i quaderni…" autocomplete="off" spellcheck="false">
+    <button class="dash-search-clear" id="dash-search-clear" title="Leeren" style="display:none">✕</button>
+  </div>
+
+  <div class="dash-tabs">
+    <button class="dash-tab active" id="dash-tab-own" data-i18n="dash_tab_own">I miei quaderni</button>
+    <button class="dash-tab" id="dash-tab-shared">
+      <span data-i18n="dash_tab_shared">Documenti condivisi</span>
+      <span class="dash-tab-count" id="dash-shared-count" style="display:none">0</span>
+    </button>
+  </div>
+
+  <div id="dashboard-grid" class="ink nb-grid"></div>
+  <div id="dashboard-search-results" style="display:none"></div>
+
+  <div id="dashboard-shared" style="display:none">
+    <div id="shared-grid" class="ink nb-grid"></div>
+    <p id="shared-hint" class="shared-hint"></p>
+  </div>
+</div>
+
+<div id="webapp-viewer" class="viewer-wrap" style="display: none;">
+  <div class="viewer-bar">
+    <div class="viewer-bar-links">
+      <button id="viewer-back" type="button" data-i18n-title="view_back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5 M11 18l-6-6 6-6"/></svg>
+      </button>
+      <button id="heft-kachel" class="heft-kachel" type="button" aria-controls="heft-nav" data-i18n-title="view_navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11v14H7z M4 7v13h11"/></svg>
+      </button>
+      <h3 id="viewer-title">Notebook</h3>
+    </div>
+    <div class="viewer-bar-actions">
+      <button id="viewer-pdf" class="kachel-knopf" type="button" data-i18n-title="dash_pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg></button>
+      <button id="viewer-share" class="kachel-knopf teilen" type="button" data-i18n-title="dash_share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4 M7 9l5-5 5 5 M5 13v7h14v-7"/></svg></button>
+      <span id="viewer-page-num-top"></span>
+    </div>
+  </div>
+  <aside class="heft-nav" id="heft-nav">
+    <h4 data-i18n="view_navigation">Navigazione</h4>
+    <div id="viewer-abschnitte" class="viewer-abschnitte" role="toolbar" hidden></div>
+  </aside>
+  <div id="viewer-pages" class="ink viewer-pages"></div>
+</div>
+
+<dialog id="share-overlay" class="web-dialog-backdrop">
+  <div class="web-dialog">
+    <div class="dlg-kopf">
+      <h3 id="share-dlg-title" data-i18n="share_title" class="dlg-titel">Condividi quaderno</h3>
+      <button id="share-dlg-close" class="dlg-zu" data-i18n-label="a_zu" aria-label="Chiudi">✕</button>
+    </div>
+
+    <p id="share-dlg-intro" class="dlg-text"></p>
+
+    <p id="share-dlg-needs-account" class="dlg-hinweis" style="display:none"></p>
+
+    <div style="margin-bottom:16px;" id="share-dlg-link-section">
+      <div class="share-link-head">
+        <label class="share-link-toggle">
+          <input type="checkbox" id="share-dlg-link-on">
+          <span data-i18n="share_link_anyone">Chiunque abbia il link</span>
+        </label>
+        <select id="share-dlg-link-role" class="share-role-select" disabled>
+          <option value="view" data-i18n="role_view">Sola lettura</option>
+          <option value="comment" data-i18n="role_comment">Commento</option>
+          <option value="edit" data-i18n="role_edit">Modifica</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="share-dlg-link-row" class="dlg-zeile" style="display:none">
+      <input id="share-dlg-link" class="dlg-feld" type="text" readonly>
+      <button id="share-dlg-copy" class="btn-m" data-i18n="share_copy">Copia link</button>
+      <button id="share-dlg-renew" class="btn-m" data-i18n="share_renew_link">Rinnova link</button>
+    </div>
+
+    <div style="margin-bottom:16px;" id="share-dlg-people-section">
+      <div class="dlg-label" data-i18n="share_invite_label">Persone specifiche</div>
+
+      <div class="dlg-zeile">
+        <input id="share-dlg-mail" type="email" autocomplete="off" spellcheck="false" placeholder="nome@example.com"
+               data-i18n-ph="share_invite_placeholder"
+               class="dlg-feld">
+        <select id="share-dlg-role" class="share-role-select" style="min-height:42px">
+          <option value="view" data-i18n="role_view">Sola lettura</option>
+          <option value="comment" data-i18n="role_comment">Commento</option>
+          <option value="edit" data-i18n="role_edit">Modifica</option>
+        </select>
+        <button id="share-dlg-add" class="btn-m warn" data-i18n="share_invite_add">Aggiungi</button>
+      </div>
+
+      <div id="share-dlg-people" class="share-people"></div>
+    </div>
+
+    <p id="share-dlg-warning" class="dlg-hinweis"></p>
+
+    <div id="share-dlg-status" class="dlg-status"></div>
+
+    <div class="web-dialog-actions">
+      <button id="share-dlg-revoke" class="btn-m gefahr" style="display:none" data-i18n="share_revoke">Revoca condivisione</button>
+    </div>
+  </div>
+</dialog>
+
+<footer>
+  <p>© 2026 Inkwells · Anvi</p>
+  <div class="fl">
+    <a href="../community/" data-i18n="nav_community">Community</a>
+    <a href="../datenschutz/" data-i18n="nav_datenschutz">Privacy</a>
+    <a href="mailto:info@inkwells.eu">info@inkwells.eu</a>
+  </div>
+</footer>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/sanitize.js"></script>
+<script src="/lib/katex.min.js"></script>
+<script src="/js/formula.js"></script>
+<script src="/js/shapes.js"></script>
+<script src="/js/code.js"></script>
+<script src="/js/pdfSeiten.js"></script>
+<script src="/js/inkSvg.js"></script>
+<script src="/js/jrnl.js"></script>
+<script src="/js/viewer.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/providers.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/docx.js"></script>
+<script src="/js/export-ui.js"></script>
+<script type="module" src="/js/share.js"></script>
+<script src="/dashboard/dashboard.js"></script>
+<script src="/js/rund-glas.js"></script>
+</body>
+</html>

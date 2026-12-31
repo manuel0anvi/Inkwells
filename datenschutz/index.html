@@ -6,20 +6,25 @@
      <script src="https://fremd"> laeuft damit nicht. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://login.microsoftonline.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Datenschutz – Inkwells</title>
-<meta name="description" content="Welche Daten Inkwells verarbeitet und welche nicht: die Datenschutzerklärung zur App und zur Website.">
+<title data-i18n="titel_datenschutz">Datenschutz – Inkwells</title>
+<meta name="description" data-i18n-content="besch_datenschutz" content="Welche Daten Inkwells verarbeitet und welche nicht: die Datenschutzerklärung zur App und zur Website.">
 <link rel="canonical" href="https://inkwells.eu/datenschutz/">
+<link rel="alternate" hreflang="de" href="https://inkwells.eu/datenschutz/">
+<link rel="alternate" hreflang="en" href="https://inkwells.eu/en/datenschutz/">
+<link rel="alternate" hreflang="it" href="https://inkwells.eu/it/datenschutz/">
+<link rel="alternate" hreflang="x-default" href="https://inkwells.eu/datenschutz/">
 
-<link rel="icon" type="image/png" href="../icon.png">
-<link rel="alternate icon" type="image/x-icon" href="../icon.ico">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate icon" type="image/x-icon" href="/icon.ico">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="/css/style.css">
 <!-- Die runde Form: legt sich als Letztes über alles darüber -->
-<link rel="stylesheet" href="../css/rund.css">
-<link rel="stylesheet" href="../css/glas.css">
-<script src="../js/tu.js"></script>
+<link rel="stylesheet" href="/css/rund.css">
+<link rel="stylesheet" href="/css/glas.css">
+<script src="/js/sprachweiche.js"></script>
+<script src="/js/tu.js"></script>
 </head>
 <body>
 
@@ -39,16 +44,16 @@
       <span data-i18n="nav_login">Anmelden</span>
     </button>
     <div class="lang-sw">
-      <button class="lb active" data-tu-click="setLang('de')">DE</button>
-      <button class="lb" data-tu-click="setLang('en')">EN</button>
-      <button class="lb" data-tu-click="setLang('it')">IT</button>
+      <a class="lb active" href="/datenschutz/" hreflang="de">DE</a>
+      <a class="lb" href="/en/datenschutz/" hreflang="en">EN</a>
+      <a class="lb" href="/it/datenschutz/" hreflang="it">IT</a>
     </div>
   </div>
 </nav>
 
 <div class="page-container">
   <div class="page-header">
-    <h1 class="page-title" id="privacy-title">Datenschutz</h1>
+    <h1 class="page-title" id="privacy-title" data-i18n="nav_datenschutz">Datenschutz</h1>
     <p class="page-subtitle" id="privacy-subtitle"></p>
     <p class="privacy-updated" id="privacy-updated"></p>
   </div>
@@ -69,15 +74,15 @@
 </footer>
 
 <!-- Scripts -->
-<script src="../js/i18n.js"></script>
-<script src="../js/config.js"></script>
-<script src="../js/providers.js"></script>
-<script src="../js/common.js"></script>
-<script src="../js/privacy-content.js"></script>
-<script src="../js/admin.js"></script>
-<script type="module" src="../js/firebase.js"></script>
-<script src="../js/seite-datenschutz.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/providers.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/privacy-content.js"></script>
+<script src="/js/admin.js"></script>
+<script type="module" src="/js/firebase.js"></script>
+<script src="/js/seite-datenschutz.js"></script>
 <!-- Liquid Glass hinter der Wahl -->
-<script src="../js/rund-glas.js"></script>
+<script src="/js/rund-glas.js"></script>
 </body>
 </html>

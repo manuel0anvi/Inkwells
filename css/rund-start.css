@@ -134,6 +134,7 @@ section { scroll-margin-top: 80px; }
 .top-r { display: flex; align-items: center; gap: 4px; }
 .lang-sw { display: flex; padding: 4px; margin: 0 4px; border-radius: 999px; background: var(--soft); transition: background .3s; }
 .lb {
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
   min-width: 40px; min-height: 34px; padding: 0 8px; border: 0; border-radius: 999px;
   background: transparent; color: var(--muted); font: 500 13px var(--f-t); letter-spacing: .04em; cursor: pointer;
   transition: color .18s;

@@ -528,7 +528,7 @@ function inkwellsLoginRedirectUri() {
   // Der Login läuft immer über die Startseite, damit je Anbieter nur EINE
   // Weiterleitungs-Adresse hinterlegt werden muss.
   const path = window.location.pathname;
-  const root = path.replace(/(dashboard|community|datenschutz)\/?$/, '');
+  const root = path.replace(/(?:(?:en|it)\/)?(?:(?:dashboard|community|datenschutz)\/?)?$/, '');
   return window.location.origin + (root.endsWith('/') ? root : root + '/');
 }
 
@@ -559,7 +559,8 @@ async function startCloudLogin(returnTo, providerId) {
      weiterhin über den Identity-Dienst (ensureFreshToken). */
 
   const url = await provider.buildAuthUrl(redirectUri, {
-    state: returnTo || 'dashboard/',
+    // Zurück geht es über die deutsche Startseite, danach wieder in die Sprache von hier
+    state: (window.location.pathname.match(/^\/(?:en|it)\//)?.[0].slice(1) ?? '') + (returnTo || 'dashboard/'),
     loginHint: getRememberedEmail()
   });
   window.location.href = url;

@@ -6,21 +6,26 @@
      <script src="https://fremd"> laeuft damit nicht. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://login.microsoftonline.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Community – Inkwells</title>
-<meta name="description" content="Fragen, Ideen und Hilfe rund um Inkwells, das kostenlose digitale Notizbuch.">
+<title data-i18n="titel_community">Community – Inkwells</title>
+<meta name="description" data-i18n-content="besch_community" content="Fragen, Ideen und Hilfe rund um Inkwells, das kostenlose digitale Notizbuch.">
 <link rel="canonical" href="https://inkwells.eu/community/">
+<link rel="alternate" hreflang="de" href="https://inkwells.eu/community/">
+<link rel="alternate" hreflang="en" href="https://inkwells.eu/en/community/">
+<link rel="alternate" hreflang="it" href="https://inkwells.eu/it/community/">
+<link rel="alternate" hreflang="x-default" href="https://inkwells.eu/community/">
 
-<link rel="icon" type="image/png" href="../icon.png">
-<link rel="alternate icon" type="image/x-icon" href="../icon.ico">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate icon" type="image/x-icon" href="/icon.ico">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="../css/forum.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/forum.css">
 <!-- Die runde Form: legt sich als Letztes über alles darüber -->
-<link rel="stylesheet" href="../css/rund.css">
-<link rel="stylesheet" href="../css/glas.css">
-<script src="../js/tu.js"></script>
+<link rel="stylesheet" href="/css/rund.css">
+<link rel="stylesheet" href="/css/glas.css">
+<script src="/js/sprachweiche.js"></script>
+<script src="/js/tu.js"></script>
 </head>
 <body>
 
@@ -40,9 +45,9 @@
       <span data-i18n="nav_login">Anmelden</span>
     </button>
     <div class="lang-sw">
-      <button class="lb active" data-tu-click="setLang('de')">DE</button>
-      <button class="lb" data-tu-click="setLang('en')">EN</button>
-      <button class="lb" data-tu-click="setLang('it')">IT</button>
+      <a class="lb active" href="/community/" hreflang="de">DE</a>
+      <a class="lb" href="/en/community/" hreflang="en">EN</a>
+      <a class="lb" href="/it/community/" hreflang="it">IT</a>
     </div>
   </div>
 </nav>
@@ -80,7 +85,7 @@
           <div class="forum-input-group">
             <label for="post-author" data-i18n="community_post_author">Dein Name / Pseudonym</label>
             <div class="forum-author-row">
-              <input type="text" id="post-author" maxlength="60" placeholder="Name oder Pseudonym" data-tu-input="syncForumAuthorDraft('post')" required>
+              <input type="text" id="post-author" maxlength="60" data-i18n-ph="a_name" placeholder="Name oder Pseudonym" data-tu-input="syncForumAuthorDraft('post')" required>
               <label class="forum-author-toggle" for="post-author-anonymous">
                 <input type="checkbox" id="post-author-anonymous" data-tu-change="toggleForumAnonymous('post')">
                 <span data-i18n="community_author_anonymous">Anonym posten</span>
@@ -109,7 +114,7 @@
     </div>
 
     <div id="forum-feed-list">
-      <div class="forum-loading">Lade Beiträge...</div>
+      <div class="forum-loading" data-i18n="a_laedt">Beiträge werden geladen…</div>
     </div>
   </div>
 </div>
@@ -123,22 +128,22 @@
   </div>
 </footer>
 
-<script src="../js/i18n.js"></script>
-<script src="../js/config.js"></script>
-<script src="../js/providers.js"></script>
-<script src="../js/common.js"></script>
-<script src="../js/admin.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/providers.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/admin.js"></script>
 
 <!-- Datenbank des Forums: Cloud Firestore.
      Als ES-Modul, weil das Firebase v9+ SDK modular ist. Module laufen
      immer nach den klassischen Scripts – deshalb wartet die Seite unten
      auf das Ereignis "inkwells-forum-ready". -->
-<script type="module" src="../js/firebase.js"></script>
+<script type="module" src="/js/firebase.js"></script>
 
-<script src="../js/seite-forum.js"></script>
+<script src="/js/seite-forum.js"></script>
 <!-- Liquid Glass hinter der Wahl -->
-<script src="../js/rund-glas.js"></script>
+<script src="/js/rund-glas.js"></script>
 <!-- Lange Beiträge und Antworten kürzen -->
-<script src="../js/rund-kuerzen.js"></script>
+<script src="/js/rund-kuerzen.js"></script>
 </body>
 </html>

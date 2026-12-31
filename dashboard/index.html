@@ -6,25 +6,27 @@
      <script src="https://fremd"> laeuft damit nicht. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com https://apis.google.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://login.microsoftonline.com https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <title>Inkwells — Dashboard</title>
 
-<link rel="icon" type="image/png" href="../icon.png">
-<link rel="alternate icon" type="image/x-icon" href="../icon.ico">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate icon" type="image/x-icon" href="/icon.ico">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- Crimson Pro + DM Mono werden für die App-identische Seitendarstellung gebraucht -->
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="/css/style.css">
 <!-- Wie eine Seite aussieht: dieselben Regeln wie in der App, erzeugt von
      npm run sync-share. MUSS vor notebook.css stehen. -->
-<link rel="stylesheet" href="../lib/katex.min.css">
-<link rel="stylesheet" href="../css/pages.css">
-<link rel="stylesheet" href="../css/notebook.css">
-<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="/lib/katex.min.css">
+<link rel="stylesheet" href="/css/pages.css">
+<link rel="stylesheet" href="/css/notebook.css">
+<link rel="stylesheet" href="/css/dashboard.css">
 <!-- Die runde Form: legt sich als Letztes über alles darüber -->
-<link rel="stylesheet" href="../css/rund.css">
-<link rel="stylesheet" href="../css/glas.css">
-<script src="../js/tu.js"></script>
+<link rel="stylesheet" href="/css/rund.css">
+<link rel="stylesheet" href="/css/glas.css">
+<script src="/js/sprachweiche.js"></script>
+<script src="/js/tu.js"></script>
 </head>
 <body>
 
@@ -38,15 +40,15 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
       <span data-i18n="nav_community">Community</span>
     </a>
-    <button id="btn-open-login" class="nav-dl" title="Zur Startseite">
+    <button id="btn-open-login" class="nav-dl" data-i18n-title="dash_home" title="Zur Startseite">
       <svg class="nav-icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="display: none;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
       <svg class="nav-icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
       <span data-i18n="dash_home">Zur Startseite</span>
     </button>
     <div class="lang-sw">
-      <button class="lb active" data-tu-click="setLang('de')">DE</button>
-      <button class="lb" data-tu-click="setLang('en')">EN</button>
-      <button class="lb" data-tu-click="setLang('it')">IT</button>
+      <a class="lb active" href="/dashboard/" hreflang="de">DE</a>
+      <a class="lb" href="/en/dashboard/" hreflang="en">EN</a>
+      <a class="lb" href="/it/dashboard/" hreflang="it">IT</a>
     </div>
   </div>
 </nav>
@@ -139,8 +141,8 @@
 <dialog id="share-overlay" class="web-dialog-backdrop">
   <div class="web-dialog">
     <div class="dlg-kopf">
-      <h3 id="share-dlg-title" class="dlg-titel">Heft freigeben</h3>
-      <button id="share-dlg-close" class="dlg-zu" aria-label="Schließen">✕</button>
+      <h3 id="share-dlg-title" data-i18n="share_title" class="dlg-titel">Heft freigeben</h3>
+      <button id="share-dlg-close" class="dlg-zu" data-i18n-label="a_zu" aria-label="Schließen">✕</button>
     </div>
 
     <p id="share-dlg-intro" class="dlg-text"></p>
@@ -215,33 +217,33 @@
 </footer>
 
 <!-- Scripts -->
-<script src="../js/i18n.js"></script>
+<script src="/js/i18n.js"></script>
 <!-- Seitendarstellung – teilt sich die Freigabe-Seite (s/) mit dem Dashboard -->
 <!-- Bereinigt fremden Seitentext, bevor er ins DOM geht. MUSS vor
      viewer.js stehen: dort wird sanitizePageHtml() aufgerufen. -->
-<script src="../js/sanitize.js"></script>
+<script src="/js/sanitize.js"></script>
 <!-- Was außer Text und Handschrift auf einer Seite liegt: Formeln, Formen,
      Code-Kästen, PDF-Seiten. Dieselben Dateien wie in der App, erzeugt von
      npm run sync-share. MÜSSEN vor viewer.js stehen. -->
-<script src="../lib/katex.min.js"></script>
-<script src="../js/formula.js"></script>
-<script src="../js/shapes.js"></script>
-<script src="../js/code.js"></script>
-<script src="../js/pdfSeiten.js"></script>
-<script src="../js/inkSvg.js"></script>
-<script src="../js/jrnl.js"></script>
-<script src="../js/viewer.js"></script>
-<script src="../js/config.js"></script>
-<script src="../js/providers.js"></script>
-<script src="../js/common.js"></script>
+<script src="/lib/katex.min.js"></script>
+<script src="/js/formula.js"></script>
+<script src="/js/shapes.js"></script>
+<script src="/js/code.js"></script>
+<script src="/js/pdfSeiten.js"></script>
+<script src="/js/inkSvg.js"></script>
+<script src="/js/jrnl.js"></script>
+<script src="/js/viewer.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/providers.js"></script>
+<script src="/js/common.js"></script>
 <!-- Word-Export und der Dialog, der Format und Seitenumfang auswählt.
      Beides teilt sich die Freigabe-Seite (s/) mit dem Dashboard. -->
-<script src="../js/docx.js"></script>
-<script src="../js/export-ui.js"></script>
+<script src="/js/docx.js"></script>
+<script src="/js/export-ui.js"></script>
 <!-- Freigabe über Firestore; Modul, läuft nach den klassischen Scripts -->
-<script type="module" src="../js/share.js"></script>
-<script src="dashboard.js"></script>
+<script type="module" src="/js/share.js"></script>
+<script src="/dashboard/dashboard.js"></script>
 <!-- Liquid Glass hinter der Wahl -->
-<script src="../js/rund-glas.js"></script>
+<script src="/js/rund-glas.js"></script>
 </body>
 </html>

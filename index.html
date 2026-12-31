@@ -6,30 +6,35 @@
      <script src="https://fremd"> laeuft damit nicht. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://login.microsoftonline.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inkwells – kostenloses digitales Notizbuch</title>
-<meta name="description" content="Tippen und von Hand schreiben auf demselben Blatt: Inkwells ist das kostenlose Notizbuch für Windows, iPad und Mac. Mit PDF, Word, Formeln und gemeinsamen Heften, ohne Abo und Werbung.">
+<title data-i18n="titel_start">Inkwells – kostenloses digitales Notizbuch</title>
+<meta name="description" data-i18n-content="besch_start" content="Tippen und von Hand schreiben auf demselben Blatt: Inkwells ist das kostenlose Notizbuch für Windows, iPad und Mac. Mit PDF, Word, Formeln und gemeinsamen Heften, ohne Abo und Werbung.">
 <link rel="canonical" href="https://inkwells.eu/">
+<link rel="alternate" hreflang="de" href="https://inkwells.eu/">
+<link rel="alternate" hreflang="en" href="https://inkwells.eu/en/">
+<link rel="alternate" hreflang="it" href="https://inkwells.eu/it/">
+<link rel="alternate" hreflang="x-default" href="https://inkwells.eu/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Inkwells">
 <meta property="og:locale" content="de_DE">
-<meta property="og:title" content="Inkwells – kostenloses digitales Notizbuch">
-<meta property="og:description" content="Tippen und von Hand schreiben auf demselben Blatt: Inkwells ist das kostenlose Notizbuch für Windows, iPad und Mac. Mit PDF, Word, Formeln und gemeinsamen Heften, ohne Abo und Werbung.">
+<meta property="og:title" data-i18n-content="titel_start" content="Inkwells – kostenloses digitales Notizbuch">
+<meta property="og:description" data-i18n-content="besch_start" content="Tippen und von Hand schreiben auf demselben Blatt: Inkwells ist das kostenlose Notizbuch für Windows, iPad und Mac. Mit PDF, Word, Formeln und gemeinsamen Heften, ohne Abo und Werbung.">
 <meta property="og:url" content="https://inkwells.eu/">
 <meta property="og:image" content="https://inkwells.eu/img/titelfoto-1400.jpg">
 <meta property="og:image:width" content="1400">
 <meta property="og:image:height" content="935">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="alternate icon" type="image/x-icon" href="icon.ico">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate icon" type="image/x-icon" href="/icon.ico">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&family=Reenie+Beanie&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/rund-start.css">
-<link rel="stylesheet" href="css/glas.css">
-<script src="js/app-rueckkehr.js"></script>
-<script src="js/tu.js"></script>
+<link rel="stylesheet" href="/css/rund-start.css">
+<link rel="stylesheet" href="/css/glas.css">
+<script src="/js/app-rueckkehr.js"></script>
+<script src="/js/sprachweiche.js"></script>
+<script src="/js/tu.js"></script>
 </head>
 <body>
 
@@ -56,7 +61,7 @@
 
 <div id="landing-content">
 
-  <nav class="top" id="top" aria-label="Hauptmenü">
+  <nav class="top" id="top" data-i18n-label="a_menue" aria-label="Hauptmenü">
     <a class="logo" href="#"><svg aria-hidden="true"><use href="#nib"/></svg>Inkwells</a>
     <div class="top-r">
       <a href="community/" class="pille-link nav-community" title="Community"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span data-i18n="nav_community">Community</span></a>
@@ -67,10 +72,10 @@
         <svg class="nav-icon-home i" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"/></svg>
         <span data-i18n="nav_login">Anmelden</span>
       </button>
-      <div class="lang-sw" role="group" aria-label="Sprache">
-        <button class="lb active" type="button" data-tu-click="setLang('de')">DE</button>
-        <button class="lb" type="button" data-tu-click="setLang('en')">EN</button>
-        <button class="lb" type="button" data-tu-click="setLang('it')">IT</button>
+      <div class="lang-sw" role="group" data-i18n-label="a_sprache" aria-label="Sprache">
+        <a class="lb active" href="/" hreflang="de">DE</a>
+        <a class="lb" href="/en/" hreflang="en">EN</a>
+        <a class="lb" href="/it/" hreflang="it">IT</a>
       </div>
       <a class="knopf knopf-voll knopf-klein nav-dl" href="#download" data-i18n="nav_dl_btn">Herunterladen</a>
     </div>
@@ -83,7 +88,7 @@
   <header class="held" id="held">
     <div class="buehne">
       <div class="foto-rahmen">
-        <img class="foto" id="foto" src="img/titelfoto.jpg" srcset="img/titelfoto-1400.jpg 1400w, img/titelfoto.jpg 2400w" sizes="max(100vw, 150vh)" width="2400" height="1602" fetchpriority="high" alt="Eine Hand schreibt mit einem schwarzen Stift auf einem Tablet in Inkwells">
+        <img class="foto" id="foto" src="/img/titelfoto.jpg" srcset="/img/titelfoto-1400.jpg 1400w, /img/titelfoto.jpg 2400w" sizes="max(100vw, 150vh)" width="2400" height="1602" fetchpriority="high" data-i18n-alt="a_foto" alt="Eine Hand schreibt mit einem schwarzen Stift auf einem Tablet in Inkwells">
         <div class="held-text">
           <h1><span data-i18n="n_hero_1">Tippen und</span> <span data-i18n="n_hero_2">von Hand schreiben</span> <span data-i18n="n_hero_3">auf demselben Blatt.</span></h1>
           <p class="lead" data-i18n="n_hero_sub">Das Notizbuch für Windows, iPad und Mac. Kostenlos.</p>
@@ -93,9 +98,9 @@
         </div>
       </div>
       <figure class="fenster" id="fenster">
-        <video id="schreibt" muted playsinline preload="auto" width="1440" height="1920" poster="img/app/hero-writing-poster.jpg" aria-label="Ein Biologieheft in Inkwells: getippter Text mit Tabelle; der Stift zeichnet eine Zelle und beschriftet sie">
-          <source src="img/app/hero-writing.webm" type="video/webm">
-          <source src="img/app/hero-writing.mp4" type="video/mp4">
+        <video id="schreibt" muted playsinline preload="auto" width="1440" height="1920" poster="/img/app/hero-writing-poster.jpg" data-i18n-label="a_schreibt" aria-label="Ein Biologieheft in Inkwells: getippter Text mit Tabelle; der Stift zeichnet eine Zelle und beschriftet sie">
+          <source src="/img/app/hero-writing.webm" type="video/webm">
+          <source src="/img/app/hero-writing.mp4" type="video/mp4">
         </video>
       </figure>
       <p class="unter-fenster" id="unterFenster" data-i18n="n_unfold">Ein Blatt. Alles andere kommt erst, wenn du es brauchst.</p>
@@ -109,13 +114,13 @@
       <h2 id="funktionen-t" data-i18n="n_hs_title">Vier Dinge, die Papier nicht kann.</h2>
       <div class="tafel">
         <figure class="app-bild">
-          <video class="an" id="film" muted loop playsinline preload="none" width="1280" height="960" poster="img/app/typing-and-writing-poster.jpg" aria-label="Eine Zeile wird getippt, die nächste mit dem Stift darunter geschrieben">
-            <source src="img/app/typing-and-writing.webm" type="video/webm">
-            <source src="img/app/typing-and-writing.mp4" type="video/mp4">
+          <video class="an" id="film" muted loop playsinline preload="none" width="1280" height="960" poster="/img/app/typing-and-writing-poster.jpg" data-i18n-label="a_film" aria-label="Eine Zeile wird getippt, die nächste mit dem Stift darunter geschrieben">
+            <source src="/img/app/typing-and-writing.webm" type="video/webm">
+            <source src="/img/app/typing-and-writing.mp4" type="video/mp4">
           </video>
-          <img src="img/app/together.jpg" width="1200" height="900" alt="Zwei Personen arbeiten im selben Heft, mit Schreibmarke, reservierter Zeile und Chat" loading="lazy">
-          <img src="img/app/pdf.jpg" width="1200" height="900" alt="Ein Arbeitsblatt als PDF im Heft, mit dem Stift gelöst" loading="lazy">
-          <img src="img/app/versions.jpg" width="1200" height="900" alt="Die Liste der früheren Stände eines Hefts, jeder mit einem Knopf zum Zurückholen" loading="lazy">
+          <img src="/img/app/together.jpg" width="1200" height="900" data-i18n-alt="a_zuzweit" alt="Zwei Personen arbeiten im selben Heft, mit Schreibmarke, reservierter Zeile und Chat" loading="lazy">
+          <img src="/img/app/pdf.jpg" width="1200" height="900" data-i18n-alt="a_pdf" alt="Ein Arbeitsblatt als PDF im Heft, mit dem Stift gelöst" loading="lazy">
+          <img src="/img/app/versions.jpg" width="1200" height="900" data-i18n-alt="a_staende" alt="Die Liste der früheren Stände eines Hefts, jeder mit einem Knopf zum Zurückholen" loading="lazy">
         </figure>
       </div>
       <div class="schritte">
@@ -141,7 +146,7 @@
     <!-- Zum Ausprobieren: stillhalten ergibt eine Form, weiterziehen passt sie an (wie in der App) -->
     <section class="probieren" aria-labelledby="probieren-t">
       <div class="pad" id="pad">
-        <svg id="padS" aria-label="Zeichenfläche zum Ausprobieren"></svg>
+        <svg id="padS" data-i18n-label="a_pad" aria-label="Zeichenfläche zum Ausprobieren"></svg>
         <div class="pad-text">
           <h2 id="probieren-t" data-i18n="n_try_t">Strich ziehen, kurz stillhalten.</h2>
           <p id="padTxt" data-i18n="n_try_d">Aus dem Strich wird eine Gerade, ein Kreis, ein Rechteck oder ein Stern. Stift unten lassen und weiterziehen: so passt du sie an.</p>
@@ -162,7 +167,7 @@
       <div class="rw" style="--f:var(--a5)"><b data-i18n="n_r5_t">Lineal und Schlinge</b><span data-i18n="n_r5_d">für saubere Linien und zum Auswählen</span></div>
     </section>
 
-    <section class="von-uns raster" aria-label="Von uns">
+    <section class="von-uns raster" data-i18n-label="a_vonuns" aria-label="Von uns">
       <p class="satz" data-i18n="n_band">Alles außer dem gemeinsamen Arbeiten läuft bei dir auf dem Rechner.</p>
       <blockquote class="notiz"><p data-i18n="n_note">Inkwells machen zwei Leute. Kein Abo, keine Werbung. Was dir fehlt, sag es uns in der Community.</p><span class="unterschrift">Anvi</span></blockquote>
     </section>
@@ -195,7 +200,7 @@
         <div class="geraet geraet-an" id="geraet-ipad">
           <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#tablet"/></svg><h3>iPad</h3><span class="leise" data-i18n="r_ipad_ver">ab iPadOS 16.4</span></div>
           <div class="wege">
-            <a class="weg weg-store" href="app/">
+            <a class="weg weg-store" href="/app/">
               <strong data-i18n="r_ipad_btn">Inkwells auf das iPad holen</strong>
               <span data-i18n="r_ipad_t">Mit dem Apple Pencil, auch ohne Internet. Kommt auf den Home-Bildschirm, ohne App Store.</span>
             </a>
@@ -204,7 +209,7 @@
         <div class="geraet geraet-an" id="geraet-mac">
           <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#laptop"/></svg><h3>Mac</h3><span class="leise" data-i18n="r_mac_ver">Safari, Chrome oder Edge</span></div>
           <div class="wege">
-            <a class="weg weg-store" href="app/">
+            <a class="weg weg-store" href="/app/">
               <strong data-i18n="r_mac_btn">Inkwells auf den Mac holen</strong>
               <span data-i18n="r_mac_t">Auch ohne Internet. Kommt ins Dock, ohne App Store.</span>
             </a>
@@ -294,12 +299,12 @@
      des Anmeldefensters – es gibt bewusst keinen sichtbaren Weg dorthin. -->
 <dialog id="admin-modal" class="modal-backdrop">
   <div class="modal-card">
-    <div class="modal-kicker" id="admin-modal-kicker">Interner Zugang</div>
-    <h4 id="admin-modal-title">Adminbereich</h4>
-    <p id="admin-modal-sub">Passwort eingeben, um die Verwaltung zu öffnen.</p>
+    <div class="modal-kicker" id="admin-modal-kicker" data-i18n="admin_login_kicker">Interner Zugang</div>
+    <h4 id="admin-modal-title" data-i18n="admin_login_title">Adminbereich</h4>
+    <p id="admin-modal-sub" data-i18n="admin_login_sub">Passwort eingeben, um die Verwaltung zu öffnen.</p>
     <form id="admin-login-form" autocomplete="off">
       <div style="margin-top:16px;">
-        <label for="admin-password" id="admin-modal-pw-label" class="field-l">Passwort</label>
+        <label for="admin-password" id="admin-modal-pw-label" data-i18n="admin_login_password" class="field-l">Passwort</label>
         <span class="pw-field">
           <input type="password" id="admin-password" class="inp" required autocomplete="current-password">
         </span>
@@ -307,7 +312,7 @@
       <p id="admin-modal-error" class="admin-error"></p>
       <div class="modal-actions" style="margin-top:18px;">
         <button type="button" class="btn-m" id="admin-cancel" data-i18n="downgrade_cancel">Abbrechen</button>
-        <button type="submit" class="btn-m warn" id="admin-submit">Anmelden</button>
+        <button type="submit" class="btn-m warn" id="admin-submit" data-i18n="admin_login_submit">Anmelden</button>
       </div>
     </form>
   </div>
@@ -333,8 +338,8 @@
 <dialog id="plat-modal" class="modal-backdrop" aria-labelledby="plat-title">
   <div class="modal-card">
     <div class="modal-kicker" data-i18n="plat_kicker">Hinweis zum Gerät</div>
-    <h4 id="plat-title">Das ist die Fassung für Windows</h4>
-    <p id="plat-body">Was du hier lädst, ist ein Installierer für Windows 10 und 11.</p>
+    <h4 id="plat-title" data-i18n="plat_title_other">Das ist die Fassung für Windows</h4>
+    <p id="plat-body" data-i18n="plat_body_other">Was du hier lädst, ist ein Installierer für Windows 10 und 11.</p>
     <p id="plat-hint" class="modal-note" data-i18n="plat_hint">Lade die Datei auf einem Windows-Rechner herunter – der Link funktioniert dort genauso.</p>
     <p id="plat-soon" class="modal-note" data-i18n="plat_soon">Für iPad und Mac gibt es eine eigene Fassung.</p>
     <div class="modal-actions">
@@ -357,13 +362,13 @@
 </dialog>
 
 <!-- Scripts -->
-<script src="js/i18n.js"></script>
-<script src="js/config.js"></script>
-<script src="js/providers.js"></script>
-<script src="js/common.js"></script>
-<script src="js/admin.js"></script>
-<script src="js/seite-start.js"></script>
-<script src="js/rund-start.js"></script>
-<script src="js/rund-glas.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/providers.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/seite-start.js"></script>
+<script src="/js/rund-start.js"></script>
+<script src="/js/rund-glas.js"></script>
 </body>
 </html>

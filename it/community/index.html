@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- Erzeugt von werkzeug/sprachen.mjs aus community/index.html, nicht von Hand ändern -->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://login.microsoftonline.com; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="titel_community">Community – Inkwells</title>
+<meta name="description" data-i18n-content="besch_community" content="Domande, idee e aiuto su Inkwells, il quaderno digitale gratuito.">
+<link rel="canonical" href="https://inkwells.eu/it/community/">
+<link rel="alternate" hreflang="de" href="https://inkwells.eu/community/">
+<link rel="alternate" hreflang="en" href="https://inkwells.eu/en/community/">
+<link rel="alternate" hreflang="it" href="https://inkwells.eu/it/community/">
+<link rel="alternate" hreflang="x-default" href="https://inkwells.eu/community/">
+
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate icon" type="image/x-icon" href="/icon.ico">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/forum.css">
+<link rel="stylesheet" href="/css/rund.css">
+<link rel="stylesheet" href="/css/glas.css">
+<script src="/js/sprachweiche.js"></script>
+<script src="/js/tu.js"></script>
+</head>
+<body>
+
+<nav>
+  <a href="../?home=true" class="nav-logo">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M131 404C150 330 165 230 200 190c15-18 30-25 45-30l108 90c-8 50-53 75-103 95zM131 404 207 268c5-18 18-26 33-26 18 0 33 15 33 33 0 13-8 25-20 30z"/><rect fill="currentColor" x="-70" y="-42" width="140" height="84" rx="20" transform="translate(349 145) rotate(40)"/></svg>
+    <span>Inkwells</span>
+  </a>
+  <div class="nav-right">
+    <a href="./" class="nav-dl nav-community" title="Community" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span data-i18n="nav_community">Community</span>
+    </a>
+    <button id="btn-open-login" class="nav-dl" title="Web-App / Login">
+      <svg class="nav-icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <svg class="nav-icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="display: none;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span data-i18n="nav_login">Accedi</span>
+    </button>
+    <div class="lang-sw">
+      <a class="lb" href="/community/" hreflang="de">DE</a>
+      <a class="lb" href="/en/community/" hreflang="en">EN</a>
+      <a class="lb active" href="/it/community/" hreflang="it">IT</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title" data-i18n="community_title">Inkwells Forum</h1>
+    <p class="page-subtitle" data-i18n="community_subtitle">Fai domande, discuti idee o segnala bug direttamente allo sviluppatore.</p>
+  </div>
+
+  <div style="text-align: left;">
+    <button data-tu-click="togglePostForm()" class="forum-new-btn">
+      <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span data-i18n="community_new_post">Crea un nuovo post</span>
+    </button>
+
+    <div id="post-form-card" class="forum-form-card">
+      <h3 style="font: 400 34px/1.1 var(--f-d); color: var(--text); margin-bottom: 22px;" data-i18n="community_new_post">Crea un nuovo post</h3>
+      <form id="new-post-form" data-tu-submit="handleCreatePost(event)">
+        <div class="forum-input-group">
+          <div class="forum-input-header">
+            <label for="post-title" data-i18n="community_post_title">Titolo</label>
+            <span class="forum-char-counter" id="post-title-counter">120 übrig von 120</span>
+          </div>
+          <input type="text" id="post-title" maxlength="120" required data-tu-input="updateForumCounter('post-title', 120)">
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+          <div class="forum-input-group">
+            <label for="post-type" data-i18n="community_post_type">Categoria</label>
+            <select id="post-type">
+              <option value="question" data-i18n="community_type_question">Domanda / Discussione</option>
+              <option value="bug" data-i18n="community_type_bug">Segnala un Bug</option>
+            </select>
+          </div>
+          <div class="forum-input-group">
+            <label for="post-author" data-i18n="community_post_author">Il tuo nome / pseudonimo</label>
+            <div class="forum-author-row">
+              <input type="text" id="post-author" maxlength="60" data-i18n-ph="a_name" placeholder="Nome o pseudonimo" data-tu-input="syncForumAuthorDraft('post')" required>
+              <label class="forum-author-toggle" for="post-author-anonymous">
+                <input type="checkbox" id="post-author-anonymous" data-tu-change="toggleForumAnonymous('post')">
+                <span data-i18n="community_author_anonymous">Pubblica in anonimo</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="forum-input-group" style="margin-top: 10px;">
+          <div class="forum-input-header">
+            <label for="post-content" data-i18n="community_post_content">Descrizione / Dettagli</label>
+            <span class="forum-char-counter" id="post-content-counter">2000 übrig von 2000</span>
+          </div>
+          <textarea id="post-content" rows="5" maxlength="2000" required data-tu-input="updateForumCounter('post-content', 2000)"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 14px; margin-top: 10px;">
+          <button type="button" data-tu-click="togglePostForm()" class="btn-m" data-i18n="downgrade_cancel">Annulla</button>
+          <button type="submit" class="btn-m warn" data-i18n="community_publish_btn">Pubblica Post</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="forum-filter-bar">
+      <button id="filter-all" data-tu-click="setFilter('all')" class="forum-filter-btn active" data-i18n="community_filter_all">Tutti i post</button>
+      <button id="filter-question" data-tu-click="setFilter('question')" class="forum-filter-btn" data-i18n="community_filter_questions">Domande & Discussioni</button>
+      <button id="filter-bug" data-tu-click="setFilter('bug')" class="forum-filter-btn" data-i18n="community_filter_bugs">Segnalazioni Bug</button>
+    </div>
+
+    <div id="forum-feed-list">
+      <div class="forum-loading" data-i18n="a_laedt">Caricamento dei post…</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 Inkwells · Anvi</p>
+  <div class="fl">
+    <a href="#" data-i18n="nav_community">Community</a>
+    <a href="../datenschutz/" data-i18n="nav_datenschutz">Privacy</a>
+    <a href="mailto:info@inkwells.eu">info@inkwells.eu</a>
+  </div>
+</footer>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/providers.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/admin.js"></script>
+
+<script type="module" src="/js/firebase.js"></script>
+
+<script src="/js/seite-forum.js"></script>
+<script src="/js/rund-glas.js"></script>
+<script src="/js/rund-kuerzen.js"></script>
+</body>
+</html>

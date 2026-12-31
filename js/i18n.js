@@ -1,5 +1,25 @@
 const T = {
   de: {
+    a_menue: 'Hauptmenü',
+    a_sprache: 'Sprache',
+    a_foto: 'Eine Hand schreibt mit einem schwarzen Stift auf einem Tablet in Inkwells',
+    a_schreibt: 'Ein Biologieheft in Inkwells: getippter Text mit Tabelle; der Stift zeichnet eine Zelle und beschriftet sie',
+    a_film: 'Eine Zeile wird getippt, die nächste mit dem Stift darunter geschrieben',
+    a_zuzweit: 'Zwei Personen arbeiten im selben Heft, mit Schreibmarke, reservierter Zeile und Chat',
+    a_pdf: 'Ein Arbeitsblatt als PDF im Heft, mit dem Stift gelöst',
+    a_staende: 'Die Liste der früheren Stände eines Hefts, jeder mit einem Knopf zum Zurückholen',
+    a_pad: 'Zeichenfläche zum Ausprobieren',
+    a_vonuns: 'Von uns',
+    titel_start: 'Inkwells – kostenloses digitales Notizbuch',
+    besch_start: 'Tippen und von Hand schreiben auf demselben Blatt: Inkwells ist das kostenlose Notizbuch für Windows, iPad und Mac. Mit PDF, Word, Formeln und gemeinsamen Heften, ohne Abo und Werbung.',
+    titel_community: 'Community – Inkwells',
+    besch_community: 'Fragen, Ideen und Hilfe rund um Inkwells, das kostenlose digitale Notizbuch.',
+    titel_datenschutz: 'Datenschutz – Inkwells',
+    besch_datenschutz: 'Welche Daten Inkwells verarbeitet und welche nicht: die Datenschutzerklärung zur App und zur Website.',
+    a_name: 'Name oder Pseudonym',
+    a_laedt: 'Beiträge werden geladen…',
+    a_zu: 'Schließen',
+    a_verlassen: 'Adminbereich verlassen',
     nav_dl_btn: 'Herunterladen',
     nav_login: 'Anmelden',
     nav_community: 'Community',
@@ -558,6 +578,26 @@ const T = {
     community_name_reserved: 'Dieser Name ist dem Inkwells-Team vorbehalten. Bitte wähle einen anderen.'
   },
   en: {
+    a_menue: 'Main menu',
+    a_sprache: 'Language',
+    a_foto: 'A hand writing in Inkwells on a tablet with a black pen',
+    a_schreibt: 'A biology notebook in Inkwells: typed text with a table while the pen draws and labels a cell',
+    a_film: 'One line is typed, the next is written below it with the pen',
+    a_zuzweit: 'Two people working in the same notebook, with cursors, a reserved line and chat',
+    a_pdf: 'A PDF worksheet in the notebook, filled in with the pen',
+    a_staende: 'The list of earlier versions of a notebook, each with a button to restore it',
+    a_pad: 'Drawing area to try out',
+    a_vonuns: 'From us',
+    titel_start: 'Inkwells – free digital notebook',
+    besch_start: 'Type and handwrite on the same page: Inkwells is the free notebook app for Windows, iPad and Mac. With PDF, Word, formulas and shared notebooks. No subscription, no ads.',
+    titel_community: 'Community – Inkwells',
+    besch_community: 'Questions, ideas and help for Inkwells, the free digital notebook.',
+    titel_datenschutz: 'Privacy – Inkwells',
+    besch_datenschutz: 'What data Inkwells processes and what it does not: the privacy policy for the app and the website.',
+    a_name: 'Name or pseudonym',
+    a_laedt: 'Loading posts…',
+    a_zu: 'Close',
+    a_verlassen: 'Leave the admin area',
     nav_dl_btn: 'Download',
     nav_login: 'Login',
     nav_community: 'Community',
@@ -1116,6 +1156,26 @@ const T = {
     community_name_reserved: 'This name is reserved for the Inkwells team. Please choose another one.'
   },
   it: {
+    a_menue: 'Menu principale',
+    a_sprache: 'Lingua',
+    a_foto: 'Una mano scrive in Inkwells su un tablet con una penna nera',
+    a_schreibt: 'Un quaderno di biologia in Inkwells: testo digitato con una tabella, mentre la penna disegna una cellula e ne scrive i nomi',
+    a_film: 'Una riga viene digitata, la successiva scritta sotto con la penna',
+    a_zuzweit: 'Due persone lavorano nello stesso quaderno, con cursori, una riga riservata e la chat',
+    a_pdf: 'Una scheda in PDF nel quaderno, risolta con la penna',
+    a_staende: 'L’elenco delle versioni precedenti di un quaderno, ognuna con un pulsante per ripristinarla',
+    a_pad: 'Area da disegno per provare',
+    a_vonuns: 'Da noi',
+    titel_start: 'Inkwells – quaderno digitale gratuito',
+    besch_start: 'Digitare e scrivere a mano sullo stesso foglio: Inkwells è il quaderno gratuito per Windows, iPad e Mac. Con PDF, Word, formule e quaderni condivisi, senza abbonamento né pubblicità.',
+    titel_community: 'Community – Inkwells',
+    besch_community: 'Domande, idee e aiuto su Inkwells, il quaderno digitale gratuito.',
+    titel_datenschutz: 'Privacy – Inkwells',
+    besch_datenschutz: 'Quali dati tratta Inkwells e quali no: l’informativa sulla privacy dell’app e del sito.',
+    a_name: 'Nome o pseudonimo',
+    a_laedt: 'Caricamento dei post…',
+    a_zu: 'Chiudi',
+    a_verlassen: 'Esci dall’area amministrazione',
     nav_dl_btn: 'Scarica',
     nav_login: 'Accedi',
     nav_community: 'Community',
@@ -1675,7 +1735,7 @@ const T = {
 };
 
 // Ohne eigene Wahl: Deutsch nur für deutsche Browser, alle anderen kommen meist von den englischen Videos
-let lang = localStorage.getItem('inkwells_web_lang') || (/^de\b/i.test(navigator.language) ? 'de' : 'en');
+let lang = window.INKWELLS_SPRACHE ?? 'de';   // js/sprachweiche.js
 const langChangeListeners = [];
 
 /**
@@ -1703,10 +1763,40 @@ function tf(k, vars) {
   return base.replace(/\{(\w+)\}/g, (_, key) => vars[key] || '');
 }
 
+// Welche Angabe welches Attribut füllt; liest auch werkzeug/sprachen.mjs
+const I18N_ATTRIBUTE = {
+  'data-i18n-title': ['title', 'aria-label'],
+  'data-i18n-ph': ['placeholder'],
+  'data-i18n-alt': ['alt'],
+  'data-i18n-label': ['aria-label'],
+  'data-i18n-content': ['content']
+};
+
+function merkeSprache(l) {
+  try { localStorage.setItem('inkwells_web_lang', l); } catch { /* dann gilt sie nur auf dieser Seite */ }
+}
+
+/** Vom Besucher gewählt: gemerkt wird nur das, nicht schon das Öffnen einer Adresse. */
 function setLang(l) {
   if (!T[l]) return;
+  merkeSprache(l);
+  zeigeSprache(l);
+}
+
+/* DE, EN und IT sind echte Links, damit Suchmaschinen ihnen folgen. Ein Klick lädt trotzdem nicht neu: ein offenes Heft
+   oder ein halb geschriebener Beitrag bliebe sonst auf der Strecke. */
+document.addEventListener('click', (ev) => {
+  const link = ev.target.closest?.('a.lb');
+  if (!link) return;
+  merkeSprache(link.hreflang);
+  if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+  ev.preventDefault();
+  history.replaceState(history.state, '', link.pathname + location.search + location.hash);
+  setLang(link.hreflang);
+});
+
+function zeigeSprache(l) {
   lang = l;
-  localStorage.setItem('inkwells_web_lang', l);
 
   // Sync lang switcher buttons across the UI
   document.querySelectorAll('.lb').forEach(b => {
@@ -1727,15 +1817,11 @@ function setLang(l) {
     if (val) el.innerHTML = val;
   });
 
-  document.querySelectorAll('[data-i18n-title]').forEach(el => {
-    el.title = t(el.dataset.i18nTitle);
-    el.setAttribute('aria-label', el.title);
-  });
-  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
-    const key = el.getAttribute('data-i18n-ph');
-    const val = t(key);
-    if (val) el.placeholder = val;
-  });
+  for (const [angabe, attribute] of Object.entries(I18N_ATTRIBUTE)) {
+    document.querySelectorAll(`[${angabe}]`).forEach(el => {
+      for (const attribut of attribute) el.setAttribute(attribut, t(el.getAttribute(angabe)));
+    });
+  }
 
   document.documentElement.lang = l;
 
@@ -1757,5 +1843,5 @@ function addLangChangeListener(fn) {
 
 // Automatically initialize translation on DOM Content Loaded
 document.addEventListener('DOMContentLoaded', () => {
-  setLang(lang);
+  zeigeSprache(lang);
 });

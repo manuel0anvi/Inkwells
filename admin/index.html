@@ -11,28 +11,29 @@
 <!-- Der Adminbereich gehört nicht in Suchergebnisse. -->
 <meta name="robots" content="noindex, nofollow">
 
-<link rel="icon" type="image/png" href="../icon.png">
-<link rel="alternate icon" type="image/x-icon" href="../icon.ico">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate icon" type="image/x-icon" href="/icon.ico">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="/css/style.css">
 <!-- Beiträge und Antworten sehen hier genauso aus wie im Forum. -->
-<link rel="stylesheet" href="../css/forum.css">
+<link rel="stylesheet" href="/css/forum.css">
 
-<link rel="stylesheet" href="../css/admin.css">
-<link rel="stylesheet" href="../css/plan.css">
+<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/plan.css">
 <!-- Die runde Form: legt sich als Letztes über alles darüber -->
-<link rel="stylesheet" href="../css/rund.css">
-<link rel="stylesheet" href="../css/glas.css">
-<script src="../js/tu.js"></script>
+<link rel="stylesheet" href="/css/rund.css">
+<link rel="stylesheet" href="/css/glas.css">
+<script src="/js/sprachweiche.js"></script>
+<script src="/js/tu.js"></script>
 </head>
 <body data-admin="pending">
 
 <nav>
   <!-- Logo links wie überall. Der Klick führt aus dem Adminbereich
        hinaus – mit Rückfrage, damit das nicht versehentlich passiert. -->
-  <a href="#" class="nav-logo" id="admin-exit-btn" title="Adminbereich verlassen">
+  <a href="#" class="nav-logo" id="admin-exit-btn" data-i18n-title="a_verlassen" title="Adminbereich verlassen">
     <svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M131 404C150 330 165 230 200 190c15-18 30-25 45-30l108 90c-8 50-53 75-103 95zM131 404 207 268c5-18 18-26 33-26 18 0 33 15 33 33 0 13-8 25-20 30z"/><rect fill="currentColor" x="-70" y="-42" width="140" height="84" rx="20" transform="translate(349 145) rotate(40)"/></svg>
     <span>Inkwells</span>
   </a>
@@ -49,9 +50,9 @@
       <button type="button" class="admin-tab" data-panel="password" data-i18n="admin_tab_password">Passwort</button>
     </div>
     <div class="lang-sw">
-      <button class="lb active" data-tu-click="setLang('de')">DE</button>
-      <button class="lb" data-tu-click="setLang('en')">EN</button>
-      <button class="lb" data-tu-click="setLang('it')">IT</button>
+      <a class="lb active" href="/admin/" hreflang="de">DE</a>
+      <a class="lb" href="/en/admin/" hreflang="en">EN</a>
+      <a class="lb" href="/it/admin/" hreflang="it">IT</a>
     </div>
   </div>
 </nav>
@@ -524,22 +525,22 @@
 </div>
 
 <!-- Scripts -->
-<script src="../js/i18n.js"></script>
-<script src="../js/config.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/config.js"></script>
 <!-- providers.js und common.js wegen des Sprachmenüs in der Kopfzeile
      (toggleMobileLangMenu) – dieselbe Reihenfolge wie auf den anderen
      Seiten. Die Anmeldelogik darin läuft hier ins Leere, weil es den
      Knopf "btn-open-login" auf dieser Seite nicht gibt. -->
-<script src="../js/providers.js"></script>
-<script src="../js/common.js"></script>
-<script src="../js/privacy-content.js"></script>
-<script src="../js/admin.js"></script>
-<script type="module" src="../js/firebase.js"></script>
-<script type="module" src="../js/plan.js"></script>
-<script src="../js/seite-admin.js"></script>
+<script src="/js/providers.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/privacy-content.js"></script>
+<script src="/js/admin.js"></script>
+<script type="module" src="/js/firebase.js"></script>
+<script type="module" src="/js/plan.js"></script>
+<script src="/js/seite-admin.js"></script>
 <!-- Liquid Glass hinter der Wahl -->
-<script src="../js/rund-glas.js"></script>
+<script src="/js/rund-glas.js"></script>
 <!-- Lange Beiträge und Antworten kürzen -->
-<script src="../js/rund-kuerzen.js"></script>
+<script src="/js/rund-kuerzen.js"></script>
 </body>
 </html>

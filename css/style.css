@@ -85,7 +85,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;min-height:72px;display:flex
 /* Auf der Community-Seite selbst: zeigt an, wo man ist. */
 .nav-community[aria-current="page"]{color:var(--text);box-shadow:inset 0 -1px 0 currentColor}
 .lang-sw{display:flex;gap:2px}
-.lb{min-height:36px;min-width:34px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--muted);font:400 13px var(--f-t);letter-spacing:.06em;cursor:pointer;transition:background .25s,color .25s}
+.lb{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:36px;min-width:34px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--muted);font:400 13px var(--f-t);letter-spacing:.06em;cursor:pointer;transition:background .25s,color .25s}
 .lb:hover{color:var(--text)}
 .lb.active{background:var(--soft);color:var(--text)}
 /* Das frühere Sprachmenü fürs Handy ist nicht mehr nötig: die drei

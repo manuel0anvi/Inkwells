@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<!-- Erzeugt von werkzeug/sprachen.mjs aus admin/index.html, nicht von Hand ändern -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com https://login.microsoftonline.com; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inkwells — Verwaltung</title>
+
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate icon" type="image/x-icon" href="/icon.ico">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/forum.css">
+
+<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/plan.css">
+<link rel="stylesheet" href="/css/rund.css">
+<link rel="stylesheet" href="/css/glas.css">
+<script src="/js/sprachweiche.js"></script>
+<script src="/js/tu.js"></script>
+</head>
+<body data-admin="pending">
+
+<nav>
+  <a href="#" class="nav-logo" id="admin-exit-btn" data-i18n-title="a_verlassen" title="Leave the admin area">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M131 404C150 330 165 230 200 190c15-18 30-25 45-30l108 90c-8 50-53 75-103 95zM131 404 207 268c5-18 18-26 33-26 18 0 33 15 33 33 0 13-8 25-20 30z"/><rect fill="currentColor" x="-70" y="-42" width="140" height="84" rx="20" transform="translate(349 145) rotate(40)"/></svg>
+    <span>Inkwells</span>
+  </a>
+  <div class="nav-right">
+    <div class="admin-tabs">
+      <button type="button" class="admin-tab active" data-panel="moderation" data-i18n="admin_tab_moderation">Community</button>
+      <button type="button" class="admin-tab" data-panel="rueckmeldungen"><span data-i18n="admin_tab_rueck">Feedback</span><span class="tab-zahl" id="rueck-zahl" hidden></span></button>
+      <button type="button" class="admin-tab" data-panel="plan" data-i18n="admin_tab_plan">Posting plan</button>
+      <button type="button" class="admin-tab" data-panel="privacy" data-i18n="admin_tab_privacy">Privacy policy</button>
+      <button type="button" class="admin-tab" data-panel="nachrichten" data-i18n="admin_tab_nachrichten">Messages</button>
+      <button type="button" class="admin-tab" data-panel="meldungen"><span data-i18n="admin_tab_meldungen">Reports</span><span class="tab-zahl" id="meldungen-zahl" style="display:none">0</span></button>
+      <button type="button" class="admin-tab" data-panel="password" data-i18n="admin_tab_password">Password</button>
+    </div>
+    <div class="lang-sw">
+      <a class="lb" href="/admin/" hreflang="de">DE</a>
+      <a class="lb active" href="/en/admin/" hreflang="en">EN</a>
+      <a class="lb" href="/it/admin/" hreflang="it">IT</a>
+    </div>
+  </div>
+</nav>
+
+<div class="admin-gate" id="admin-gate">…</div>
+
+<div class="admin-page">
+  <div class="page-container">
+    <div class="page-header">
+      <h1 class="page-title" data-i18n="admin_page_title">Administration</h1>
+      <p class="page-subtitle" data-i18n="admin_page_sub">Signed in as Inkwells Team.</p>
+    </div>
+
+    <section class="admin-panel active" id="panel-moderation">
+
+      <button type="button" class="forum-new-btn" id="admin-new-post-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span data-i18n="admin_post_new">New post</span>
+      </button>
+
+      <div id="admin-post-form-card" class="forum-form-card">
+        <p class="admin-as-note" data-i18n="admin_post_as">Will be published as “Inkwells Team”.</p>
+        <form id="admin-new-post-form">
+          <div class="forum-input-group">
+            <div class="forum-input-header">
+              <label for="admin-post-title" data-i18n="community_post_title">Title</label>
+              <span class="forum-char-counter" id="admin-post-title-counter"></span>
+            </div>
+            <input type="text" id="admin-post-title" maxlength="120" required>
+          </div>
+
+          <div class="forum-input-group">
+            <label for="admin-post-type" data-i18n="community_post_type">Category</label>
+            <select id="admin-post-type">
+              <option value="question" data-i18n="community_type_question">Question / Discussion</option>
+              <option value="bug" data-i18n="community_type_bug">Report a Bug</option>
+            </select>
+          </div>
+
+          <div class="forum-input-group">
+            <div class="forum-input-header">
+              <label for="admin-post-content" data-i18n="community_post_content">Description / Details</label>
+              <span class="forum-char-counter" id="admin-post-content-counter"></span>
+            </div>
+            <textarea id="admin-post-content" rows="5" maxlength="2000" required></textarea>
+          </div>
+
+          <div style="display:flex; gap:12px; justify-content:flex-end;">
+            <button type="button" class="btn-m" id="admin-post-cancel" data-i18n="downgrade_cancel">Cancel</button>
+            <button type="submit" class="btn-m warn" id="admin-post-submit" data-i18n="admin_post_submit">Publish post</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="forum-filter-bar">
+        <button id="admin-filter-all" class="forum-filter-btn active" data-i18n="community_filter_all">All Posts</button>
+        <button id="admin-filter-question" class="forum-filter-btn" data-i18n="community_filter_questions">Questions & Discussions</button>
+        <button id="admin-filter-bug" class="forum-filter-btn" data-i18n="community_filter_bugs">Bug Reports</button>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <button type="button" class="btn-m" id="admin-refresh" data-i18n="admin_mod_refresh">Reload</button>
+      </div>
+
+      <div id="admin-feed-list"></div>
+    </section>
+
+    <section class="admin-panel" id="panel-privacy">
+      <p class="admin-hint" data-i18n="admin_privacy_hint">Changes appear on the privacy page immediately. The text in js/privacy-content.js stays as a fallback.</p>
+
+      <div class="admin-field">
+        <label for="privacy-lang-select" data-i18n="admin_privacy_lang">Language</label>
+        <select id="privacy-lang-select">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+          <option value="it">Italiano</option>
+        </select>
+        <span class="admin-badge" id="privacy-source-badge"></span>
+      </div>
+
+      <div class="admin-field">
+        <label for="privacy-updated-input" data-i18n="admin_privacy_updated">Last updated (YYYY-MM-DD)</label>
+        <input type="text" id="privacy-updated-input" placeholder="2026-08-02" maxlength="10">
+      </div>
+
+      <div class="admin-field">
+        <label for="privacy-title-input" data-i18n="admin_privacy_title_field">Heading</label>
+        <input type="text" id="privacy-title-input" maxlength="120">
+      </div>
+
+      <div class="admin-field">
+        <label for="privacy-subtitle-input" data-i18n="admin_privacy_subtitle">Subtitle</label>
+        <textarea id="privacy-subtitle-input" rows="2" maxlength="400"></textarea>
+      </div>
+
+      <div class="admin-field">
+        <label data-i18n="admin_privacy_summary">Summary</label>
+        <div id="privacy-summary-fields"></div>
+      </div>
+
+      <div class="admin-field">
+        <label data-i18n="admin_privacy_sections">Sections</label>
+        <div id="privacy-section-fields"></div>
+      </div>
+
+      <div class="admin-actions">
+        <button type="button" class="btn-p" id="privacy-save" data-i18n="admin_privacy_save">Save</button>
+        <button type="button" class="btn-m warn" id="privacy-reset" data-i18n="admin_privacy_reset">Reset to original text</button>
+      </div>
+      <p class="admin-status" id="privacy-status"></p>
+    </section>
+
+    <section class="admin-panel" id="panel-nachrichten">
+      <p class="admin-hint" data-i18n="admin_nachrichten_hint">Reaches every installation with internet, account or not. Messages live in a publicly readable document — do not put anything confidential in them.</p>
+
+      <div class="nachricht-kopfzeile">
+        <button type="button" class="btn-p" id="nachricht-neu" data-i18n="admin_nachricht_neu">+ New message</button>
+        <button type="button" class="btn-m" id="nachricht-aufraeumen" data-i18n="admin_nachricht_aufraeumen">Clear expired</button>
+      </div>
+
+      <div class="nachricht-formular" id="nachricht-formular" style="display:none">
+
+        <div class="admin-field">
+          <label for="nachricht-art" data-i18n="admin_nachricht_art">How it appears</label>
+          <select id="nachricht-art">
+            <option value="fenster-start" data-i18n="admin_nachricht_art_start">As a window, on next start</option>
+            <option value="fenster-sofort" data-i18n="admin_nachricht_art_sofort">As a window, right away</option>
+            <option value="banner" data-i18n="admin_nachricht_art_banner">In the inbox only</option>
+          </select>
+        </div>
+
+        <div class="admin-field">
+          <label data-i18n="admin_nachricht_ziel">Who receives it</label>
+
+          <div class="ziel-zeile">
+            <label class="admin-check"><input type="radio" name="ziel-anmeldung" value="alle" checked>
+              <span data-i18n="admin_ziel_anmeldung_alle">Everyone, account or not</span></label>
+            <label class="admin-check"><input type="radio" name="ziel-anmeldung" value="angemeldet">
+              <span data-i18n="admin_ziel_angemeldete">Signed-in users only</span></label>
+          </div>
+
+          <div class="ziel-unterzeile" id="ziel-anbieter-zeile" style="display:none">
+            <label class="admin-check"><input type="radio" name="ziel-anbieter" value="egal" checked>
+              <span data-i18n="admin_ziel_anbieter_egal">All signed-in users</span></label>
+            <label class="admin-check"><input type="radio" name="ziel-anbieter" value="microsoft">
+              <span data-i18n="admin_ziel_microsoft">Signed in with Microsoft/OneDrive only</span></label>
+            <label class="admin-check"><input type="radio" name="ziel-anbieter" value="google">
+              <span data-i18n="admin_ziel_google">Signed in with Google only</span></label>
+          </div>
+
+          <div class="ziel-zeile">
+            <label class="admin-check"><input type="radio" name="ziel-fassung" value="alle" checked>
+              <span data-i18n="admin_ziel_fassung_alle">All builds</span></label>
+            <label class="admin-check"><input type="radio" name="ziel-fassung" value="store">
+              <span data-i18n="admin_ziel_store">Microsoft Store build only</span></label>
+            <label class="admin-check"><input type="radio" name="ziel-fassung" value="website">
+              <span data-i18n="admin_ziel_website">Website build only (Windows)</span></label>
+            <label class="admin-check"><input type="radio" name="ziel-fassung" value="webapp">
+              <span data-i18n="admin_ziel_webapp">Web app only (iPad and Mac)</span></label>
+          </div>
+
+          <div class="ziel-zeile ziel-version">
+            <label for="ziel-ab" data-i18n="admin_ziel_ab">From version</label>
+            <select id="ziel-ab"><option value="" data-i18n="admin_ziel_aelteste">oldest</option></select>
+            <label for="ziel-bis" data-i18n="admin_ziel_bis">to version</label>
+            <select id="ziel-bis"><option value="" data-i18n="admin_ziel_neueste">newest</option></select>
+          </div>
+          <p class="admin-hint" data-i18n="admin_ziel_version_hint">Without a choice it goes to all versions, future ones too. Both numbers are included. The app can only tell versions apart exactly from 2.0.2 on: all 1.x versions get the message as soon as one of them is meant, and so do 2.0.0 and 2.0.1.</p>
+
+          <div class="ziel-zeile">
+            <label class="admin-check"><input type="checkbox" id="ziel-neue">
+              <span id="ziel-neue-text" data-i18n="admin_ziel_neue">New installations only</span></label>
+          </div>
+
+          <p class="admin-hint" data-i18n="admin_ziel_hint">The rows apply together. Restrict nothing and it reaches everyone.</p>
+        </div>
+
+        <div class="admin-field">
+          <label for="nachricht-bis" data-i18n="admin_nachricht_bis">Deliver until (optional)</label>
+          <div class="datum-zeile">
+            <input type="date" id="nachricht-bis">
+            <button type="button" class="btn-m" id="nachricht-bis-weg"
+                    data-i18n="admin_nachricht_bis_weg" style="display:none">No date</button>
+          </div>
+          <p class="admin-hint" data-i18n="admin_nachricht_bis_hint">Leave empty and the message stays indefinitely.</p>
+        </div>
+
+        <div class="sprach-reiter" id="sprach-reiter">
+          <button type="button" class="sprach-tab active" data-sprache="en">English</button>
+          <button type="button" class="sprach-tab" data-sprache="de">Deutsch</button>
+          <button type="button" class="sprach-tab" data-sprache="it">Italiano</button>
+        </div>
+
+        <div class="sprach-blatt active" data-sprache="en">
+          <div class="admin-field">
+            <label for="nachricht-titel-en" data-i18n="admin_nachricht_titel">Heading</label>
+            <input type="text" id="nachricht-titel-en" maxlength="120">
+          </div>
+          <div class="admin-field">
+            <label for="nachricht-text-en" data-i18n="admin_nachricht_text">Text</label>
+            <textarea id="nachricht-text-en" rows="6" maxlength="2000"></textarea>
+          </div>
+        </div>
+
+        <div class="sprach-blatt" data-sprache="de">
+          <div class="admin-field">
+            <label for="nachricht-titel-de" data-i18n="admin_nachricht_titel">Heading</label>
+            <input type="text" id="nachricht-titel-de" maxlength="120">
+          </div>
+          <div class="admin-field">
+            <label for="nachricht-text-de" data-i18n="admin_nachricht_text">Text</label>
+            <textarea id="nachricht-text-de" rows="6" maxlength="2000"></textarea>
+          </div>
+          <p class="admin-hint" data-i18n="admin_nachricht_rueckfall">Leave empty and this language shows the English text.</p>
+        </div>
+
+        <div class="sprach-blatt" data-sprache="it">
+          <div class="admin-field">
+            <label for="nachricht-titel-it" data-i18n="admin_nachricht_titel">Heading</label>
+            <input type="text" id="nachricht-titel-it" maxlength="120">
+          </div>
+          <div class="admin-field">
+            <label for="nachricht-text-it" data-i18n="admin_nachricht_text">Text</label>
+            <textarea id="nachricht-text-it" rows="6" maxlength="2000"></textarea>
+          </div>
+          <p class="admin-hint" data-i18n="admin_nachricht_rueckfall">Leave empty and this language shows the English text.</p>
+        </div>
+
+        <div class="admin-actions">
+          <button type="button" class="btn-p" id="nachricht-senden" data-i18n="admin_nachricht_senden">Send</button>
+          <button type="button" class="btn-m" id="nachricht-abbrechen" data-i18n="admin_nachricht_abbrechen">Cancel</button>
+        </div>
+      </div>
+
+      <p class="admin-status" id="nachricht-status"></p>
+
+      <div class="admin-field" style="margin-top:22px">
+        <label data-i18n="admin_nachricht_verschickt">Sent</label>
+        <div id="nachricht-liste"></div>
+      </div>
+    </section>
+
+    <section class="admin-panel" id="panel-rueckmeldungen">
+      <p class="admin-hint" data-i18n="admin_rueck_hint">Bugs, ideas and crash reports, straight from the app. Each one also arrives by email at info@inkwells.eu.</p>
+      <div class="forum-filter-bar" id="rueck-filter">
+        <button type="button" class="forum-filter-btn active" data-rueck="offen" data-i18n="admin_rueck_offen">Open</button>
+        <button type="button" class="forum-filter-btn" data-rueck="erledigt" data-i18n="admin_rueck_erledigte">Done</button>
+      </div>
+      <div style="margin-bottom:20px;">
+        <button type="button" class="btn-m" id="rueck-neu-laden" data-i18n="admin_mod_refresh">Reload</button>
+      </div>
+      <div id="rueck-liste" class="meldungen-liste"></div>
+      <p class="admin-status" id="rueck-status"></p>
+    </section>
+
+    <section class="admin-panel" id="panel-meldungen">
+      <p class="admin-hint" data-i18n="admin_meldungen_hint">What users have reported from inside a shared document. Only the owner of a document can remove someone – here you can write and block.</p>
+
+      <div class="nachricht-kopfzeile">
+        <button type="button" class="btn-m" id="meldungen-neu-laden" data-i18n="admin_meldungen_neu_laden">Reload</button>
+      </div>
+
+      <div id="meldungen-liste" class="meldungen-liste">
+        <div class="forum-loading" data-i18n="admin_meldungen_laden">Loading reports …</div>
+      </div>
+
+      <h3 class="admin-untertitel" data-i18n="admin_sperren_titel">Active blocks</h3>
+      <div id="sperren-liste" class="sperren-liste"></div>
+
+      <div id="meldung-status"></div>
+    </section>
+
+    <dialog class="admin-dialog-hg" id="massnahme-hg">
+      <div class="admin-dialog">
+        <h3 id="massnahme-titel">Maßnahme</h3>
+        <p class="massnahme-wen" id="massnahme-wen"></p>
+
+        <div class="admin-field">
+          <label data-i18n="admin_massnahme_umfang">What should apply?</label>
+          <div class="ziel-zeile">
+            <label class="admin-check"><input type="checkbox" id="sperr-neueFreigaben">
+              <span data-i18n="admin_sperre_neue">Cannot join any shared document</span></label>
+            <label class="admin-check"><input type="checkbox" id="sperr-selbstTeilen">
+              <span data-i18n="admin_sperre_teilen">Cannot share anything of their own</span></label>
+            <label class="admin-check"><input type="checkbox" id="sperr-laufendeRaus">
+              <span data-i18n="admin_sperre_raus">Also loses the documents they are already in</span></label>
+          </div>
+        </div>
+
+        <div class="admin-field">
+          <label for="sperr-tage" data-i18n="admin_sperre_dauer">For how long?</label>
+          <select id="sperr-tage">
+            <option value="1">1 Tag</option>
+            <option value="7" selected>7 Tage</option>
+            <option value="14">14 Tage</option>
+            <option value="30">30 Tage</option>
+            <option value="90">90 Tage</option>
+            <option value="0" data-i18n="admin_sperre_unbegrenzt">Indefinitely</option>
+          </select>
+        </div>
+
+        <div class="admin-field">
+          <label for="sperr-grund" data-i18n="admin_sperre_grund">Note for yourself</label>
+          <input type="text" id="sperr-grund" maxlength="300" data-i18n-placeholder="admin_sperre_grund_platzhalter" placeholder="Wofür, damit du es später noch weißt">
+        </div>
+
+        <div class="admin-field">
+          <label data-i18n="admin_massnahme_nachricht">Message to this user (optional)</label>
+          <input type="text" id="massnahme-titel-de" maxlength="120" data-i18n-placeholder="admin_massnahme_ueberschrift" placeholder="Überschrift">
+          <textarea id="massnahme-text-de" maxlength="1200" rows="4" data-i18n-placeholder="admin_massnahme_text" placeholder="Was vorgefallen ist und was jetzt gilt"></textarea>
+        </div>
+
+        <div class="admin-dialog-btns">
+          <button type="button" class="btn-m" id="massnahme-abbruch" data-i18n="downgrade_cancel">Cancel</button>
+          <button type="button" class="btn-m" id="massnahme-nur-nachricht" data-i18n="admin_massnahme_nur_nachricht">Just write</button>
+          <button type="button" class="btn-p" id="massnahme-sperren" data-i18n="admin_massnahme_sperren">Block</button>
+        </div>
+      </div>
+    </dialog>
+
+    <section class="admin-panel" id="panel-plan">
+      <div class="nachricht-kopfzeile">
+        <button type="button" class="btn-p" id="plan-neu" data-i18n="plan_neu">New post</button>
+      </div>
+      <p class="admin-status" id="plan-status"></p>
+      <div id="plan-liste"></div>
+      <details id="plan-fertig-block" hidden>
+        <summary data-i18n="plan_fertig">Already posted</summary>
+        <div id="plan-fertig"></div>
+      </details>
+    </section>
+
+    <dialog class="admin-dialog-hg" id="plan-dialog">
+      <form class="admin-dialog" id="plan-form">
+        <h3 id="plan-dialog-titel"></h3>
+          <div class="admin-field">
+            <label data-i18n="plan_titel">Title</label>
+            <input type="text" name="titel" maxlength="200" required>
+          </div>
+        <div class="plan-zeile">
+          <div class="admin-field">
+            <label data-i18n="plan_datum">Date</label>
+            <input type="date" name="datum" required>
+          </div>
+          <div class="admin-field">
+            <label data-i18n="plan_zeit">Time</label>
+            <input type="time" name="zeit">
+          </div>
+          <div class="admin-field">
+            <label data-i18n="plan_art">Kind</label>
+            <select name="art">
+              <option value="video" data-i18n="plan_art_video">Video</option>
+              <option value="story" data-i18n="plan_art_story">Story</option>
+              <option value="bilder" data-i18n="plan_art_bilder">Pictures</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label data-i18n="plan_wer">Who posts?</label>
+            <input type="text" name="wer" maxlength="60" list="plan-namen" autocomplete="off"><datalist id="plan-namen"></datalist>
+          </div>
+        </div>
+        <div class="plan-haken">
+          <label class="admin-check"><input type="checkbox" name="instagram"><span>Instagram</span></label>
+          <label class="admin-check"><input type="checkbox" name="tiktok"><span>TikTok</span></label>
+        </div>
+          <div class="admin-field">
+            <label data-i18n="plan_text">Caption and hashtags</label>
+            <textarea name="text" rows="8" maxlength="4000"></textarea>
+          </div>
+          <div class="admin-field">
+            <label data-i18n="plan_notiz">Note for us</label>
+            <textarea name="notiz" rows="3" maxlength="2000"></textarea>
+          </div>
+        <div class="admin-field">
+          <label data-i18n="plan_dateien">Videos and photos</label>
+          <div id="plan-dateien"></div>
+          <input type="file" id="plan-hochladen" accept="video/*,image/*" multiple>
+        </div>
+        <div class="admin-field"><select id="plan-vorhandene"></select></div>
+        <div class="admin-field">
+          <label data-i18n="plan_cover">Cover</label>
+          <select id="plan-cover"></select>
+          <input type="file" id="plan-cover-hochladen" accept="image/*">
+        </div>
+        <p class="admin-status" id="plan-dialog-status"></p>
+        <div class="admin-dialog-btns">
+          <button type="button" class="btn-m" id="plan-abbrechen" data-i18n="downgrade_cancel">Cancel</button>
+          <button type="submit" class="btn-p" data-i18n="admin_privacy_save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <section class="admin-panel" id="panel-password">
+      <form id="password-form" autocomplete="off" style="max-width:460px;">
+        <div class="admin-field">
+          <label for="pw-current" data-i18n="admin_pw_current">Current password</label>
+          <span class="pw-field"><input type="password" id="pw-current" required autocomplete="current-password"></span>
+        </div>
+        <div class="admin-field">
+          <label for="pw-new" data-i18n="admin_pw_new">New password</label>
+          <span class="pw-field"><input type="password" id="pw-new" required minlength="8" autocomplete="new-password"></span>
+        </div>
+        <div class="admin-field">
+          <label for="pw-repeat" data-i18n="admin_pw_repeat">Repeat new password</label>
+          <span class="pw-field"><input type="password" id="pw-repeat" required minlength="8" autocomplete="new-password"></span>
+        </div>
+        <div class="admin-actions">
+          <button type="submit" class="btn-p" id="pw-submit" data-i18n="admin_pw_submit">Change password</button>
+        </div>
+        <p class="admin-status" id="pw-status"></p>
+      </form>
+    </section>
+  </div>
+
+  <footer>
+    <p>© 2026 Inkwells · Anvi</p>
+  </footer>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/providers.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/privacy-content.js"></script>
+<script src="/js/admin.js"></script>
+<script type="module" src="/js/firebase.js"></script>
+<script type="module" src="/js/plan.js"></script>
+<script src="/js/seite-admin.js"></script>
+<script src="/js/rund-glas.js"></script>
+<script src="/js/rund-kuerzen.js"></script>
+</body>
+</html>
