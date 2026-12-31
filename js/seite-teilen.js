@@ -30,10 +30,8 @@ function showError(titleKey, textKey) {
   const box = document.getElementById('share-error');
   const title = document.getElementById('share-error-title');
   const text = document.getElementById('share-error-text');
-  title.setAttribute('data-i18n', titleKey);
-  text.setAttribute('data-i18n', textKey);
-  title.textContent = t(titleKey);
-  text.textContent = t(textKey);
+  setzeText(title, titleKey);
+  setzeText(text, textKey);
   box.style.display = 'block';
 }
 
@@ -175,8 +173,7 @@ async function openSharedDocument(api, linkId) {
     // iPad und Mac: die App vom Home-Bildschirm öffnet kein Link. Dort nimmt sie ihn aus der Zwischenablage.
     // (Ein iPad nennt sich „Macintosh".)
     if (/Macintosh|iPad/.test(navigator.userAgent)) {
-      openApp.textContent = t('share_copy_for_app');
-      openApp.removeAttribute('data-i18n');
+      setzeText(openApp, 'share_copy_for_app');
       openApp.removeAttribute('href');
       openApp.style.cursor = 'pointer';
       openApp.setAttribute('role', 'button');
@@ -186,7 +183,7 @@ async function openSharedDocument(api, linkId) {
         let kopiert = true;
         try { await navigator.clipboard.writeText(`https://inkwells.eu/s/?d=${encodeURIComponent(linkId)}`); } catch { kopiert = false; }
         if (!zeile) return;
-        zeile.textContent = t(kopiert ? 'share_copied_for_app' : 'share_copy_failed');
+        setzeText(zeile, kopiert ? 'share_copied_for_app' : 'share_copy_failed');
         zeile.style.display = 'block';
       };
       openApp.onkeydown = e => { if (e.key === 'Enter') openApp.click(); };
@@ -203,10 +200,10 @@ async function openSharedDocument(api, linkId) {
 
   if (role === 'edit') {
     // Auf der Website bleibt es trotzdem beim Lesen – so ist es entschieden.
-    if (badge) { badge.textContent = t('share_may_edit'); badge.removeAttribute('data-i18n'); }
-    if (hint) { hint.textContent = t('share_edit_in_app'); hint.style.display = 'block'; }
+    if (badge) setzeText(badge, 'share_may_edit');
+    if (hint) { setzeText(hint, 'share_edit_in_app'); hint.style.display = 'block'; }
   } else if (joined === 'joined' && hint) {
-    hint.textContent = t('share_added_to_tab');
+    setzeText(hint, 'share_added_to_tab');
     hint.style.display = 'block';
   }
 }

@@ -51,7 +51,7 @@
       <div class="web-dialog">
         <div class="dlg-kopf" style="margin-bottom:18px;">
           <h3 class="dlg-titel" data-i18n="export_title"></h3>
-          <button id="export-dlg-close" class="dlg-zu" aria-label="Schließen">✕</button>
+          <button id="export-dlg-close" class="dlg-zu" data-i18n-label="a_zu" aria-label="${t('a_zu')}">✕</button>
         </div>
 
         <div class="dlg-label" data-i18n="export_format_label"></div>

@@ -107,9 +107,18 @@ const viewerPageCountTop = document.getElementById('viewer-page-num-top');
 
 if (typeof addLangChangeListener === 'function') {
   addLangChangeListener(() => {
-    if (session) showDashboard();
+    if (!session) return;
+    if (dashTab === 'shared') renderSharedDocs();
+    if (webappViewer.style.display === 'none') { showDashboard(); return; }
+    // Ein offenes Heft bleibt offen; die Übersicht dahinter kommt beim Zurückgehen neu
+    uebersichtVeraltet = true;
+    if (!currentNotebook) return;   // lädt noch und zeichnet sich danach selbst in der neuen Sprache
+    const y = window.scrollY;
+    renderNotebook(currentNotebook);
+    window.scrollTo({ top: y, behavior: 'instant' });
   });
 }
+let uebersichtVeraltet = false;
 
 
 function formatBytes(bytes) {
@@ -1255,6 +1264,7 @@ function zeigeAbschnitteImBetrachter(notebook, pages) {
 
 /** Der Betrachter steht schon da, das Heft ist noch unterwegs. */
 function zeigeHeftLaedt(nb) {
+  currentNotebook = null;
   webappDashboard.style.display = 'none';
   webappViewer.style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'instant' });   // ohne Gleiten – sonst baut es unterwegs jede Seite
@@ -1268,7 +1278,7 @@ function zeigeHeftLaedt(nb) {
   pageScalers.length = 0;
   const hinweis = document.createElement('p');
   hinweis.style.cssText = 'color:var(--text-muted);text-align:center;padding:40px 16px;font-family:"Jost",sans-serif;';
-  hinweis.textContent = t('dash_loading_nb') || 'Lade…';
+  setzeText(hinweis, 'dash_loading_nb');
   viewerPages.appendChild(hinweis);
 }
 
@@ -1280,6 +1290,7 @@ document.getElementById('viewer-back').addEventListener('click', () => {
   webappViewer.style.display = 'none';
   webappDashboard.style.display = 'block';
   history.replaceState({}, document.title, window.location.pathname);
+  if (uebersichtVeraltet) { uebersichtVeraltet = false; showDashboard(); }
 });
 
 /* ── Export ───────────────────────────────────────────────────────────
@@ -2140,7 +2151,7 @@ async function openSharedDoc(head) {
         link.id = 'viewer-open-app';
         link.className = 'btn-m';
         link.style.textDecoration = 'none';
-        link.textContent = t('share_open_app');
+        setzeText(link, 'share_open_app');
         link.href = api.appUrlFor(fresh.linkId);
         bar.insertBefore(link, bar.firstChild);
       }

@@ -963,8 +963,10 @@ function zeigeAbschnitte(notebook, pages, leiste, beiWechsel) {
     if (typeof beiWechsel === 'function') beiWechsel(pages.length, pages.length);
     return;
   }
-  leiste.setAttribute('aria-label', t('view_sections') || 'Abschnitte');
-  const alle = knopf(t('view_all_pages') || 'Alle Seiten', null, pages.length, null);
+  leiste.dataset.i18nLabel = 'view_sections';
+  leiste.setAttribute('aria-label', t('view_sections'));
+  const alle = knopf('', null, pages.length, null);
+  setzeText(alle.querySelector('.abschnitt-name'), 'view_all_pages');
   let startKnopf = alle;
   for (const a of liste) {
     const b = knopf(a.sec.name || '—', abschnittsFarbe(a.sec), a.ids.size, a);

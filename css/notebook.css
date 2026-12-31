@@ -283,9 +283,10 @@ nav,
   color: var(--md);
 }
 @media (min-width: 1180px) {
-  .viewer-pages { transition: translate .24s var(--ease); }
+  .viewer-pages, .share-edit-hint { transition: translate .24s var(--ease), max-width .24s var(--ease); }
   /* Die Seiten stehen mittig im Platz neben der Navigation */
-  :has(> .heft-nav.auf > :not([hidden], h4)) > .viewer-pages { translate: 122px 0; }
+  :has(> .heft-nav.auf > :not([hidden], h4)) > :is(.viewer-pages, .share-edit-hint) { translate: 122px 0; }
+  :has(> .heft-nav.auf > :not([hidden], h4)) > .share-edit-hint { max-width: min(1180px, 100vw - 300px); }
 }
 @media (max-width: 1179px) {
   .heft-nav {
@@ -296,7 +297,7 @@ nav,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heft-nav, .viewer-pages { transition: none; }
+  .heft-nav, .viewer-pages, .share-edit-hint { transition: none; }
 }
 /* Ausgeblendet, aber nicht beim Drucken: dort entscheidet allein die
    Auswahl im Export, welche Seiten aufs Papier kommen. */

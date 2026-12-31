@@ -1835,6 +1835,12 @@ function zeigeSprache(l) {
   });
 }
 
+/** Ein Text, der erst später feststeht und beim Umschalten trotzdem mitwechselt. */
+function setzeText(el, schluessel) {
+  el.dataset.i18n = schluessel;
+  el.textContent = t(schluessel);
+}
+
 function addLangChangeListener(fn) {
   if (typeof fn === 'function') {
     langChangeListeners.push(fn);
