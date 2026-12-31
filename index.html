@@ -86,7 +86,7 @@
         <img class="foto" id="foto" src="img/titelfoto.jpg" srcset="img/titelfoto-1400.jpg 1400w, img/titelfoto.jpg 2400w" sizes="max(100vw, 150vh)" width="2400" height="1602" fetchpriority="high" alt="Eine Hand schreibt mit einem schwarzen Stift auf einem Tablet in Inkwells">
         <div class="held-text">
           <h1><span data-i18n="n_hero_1">Tippen und</span> <span data-i18n="n_hero_2">von Hand schreiben</span> <span data-i18n="n_hero_3">auf demselben Blatt.</span></h1>
-          <p class="lead" data-i18n="n_hero_sub">Das kostenlose Notizbuch</p>
+          <p class="lead" data-i18n="n_hero_sub">Das Notizbuch für Windows, iPad und Mac. Kostenlos.</p>
           <!-- Nur auf dem Handy: dort hat die Kopfzeile keinen Platz für „Herunterladen“.
                Bewusst ohne id="hero-dl" – die fängt js/seite-start.js als Download ab. -->
           <a class="knopf held-dl" href="#download"><svg class="i" aria-hidden="true"><use href="#down"/></svg><span data-i18n="nav_dl_btn">Herunterladen</span></a>
@@ -191,8 +191,8 @@
           </div>
           <p class="hinweis-exe" data-i18n="dl_direct_note">Der Installierer ist nicht signiert – Windows meldet sich deshalb einmal.</p>
         </div>
-        <!-- Die Web-App (app/). Jede Karte zeigt js/seite-start.js nur auf ihrem Gerät, dort vor Windows. -->
-        <div class="geraet geraet-an" id="geraet-ipad" hidden>
+        <!-- Die Web-App (app/). Auf ihrem Gerät rückt js/seite-start.js die Karte vor Windows; auf jedem anderen meldet ein Klick, wo es geht. -->
+        <div class="geraet geraet-an" id="geraet-ipad">
           <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#tablet"/></svg><h3>iPad</h3><span class="leise" data-i18n="r_ipad_ver">ab iPadOS 16.4</span></div>
           <div class="wege">
             <a class="weg weg-store" href="app/">
@@ -201,7 +201,7 @@
             </a>
           </div>
         </div>
-        <div class="geraet geraet-an" id="geraet-mac" hidden>
+        <div class="geraet geraet-an" id="geraet-mac">
           <div class="geraet-kopf"><svg class="i" aria-hidden="true"><use href="#laptop"/></svg><h3>Mac</h3><span class="leise" data-i18n="r_mac_ver">Safari, Chrome oder Edge</span></div>
           <div class="wege">
             <a class="weg weg-store" href="app/">
@@ -333,7 +333,7 @@
 <dialog id="plat-modal" class="modal-backdrop" aria-labelledby="plat-title">
   <div class="modal-card">
     <div class="modal-kicker" data-i18n="plat_kicker">Hinweis zum Gerät</div>
-    <h4 id="plat-title">Inkwells ist für Windows gemacht</h4>
+    <h4 id="plat-title">Das ist die Fassung für Windows</h4>
     <p id="plat-body">Was du hier lädst, ist ein Installierer für Windows 10 und 11.</p>
     <p id="plat-hint" class="modal-note" data-i18n="plat_hint">Lade die Datei auf einem Windows-Rechner herunter – der Link funktioniert dort genauso.</p>
     <p id="plat-soon" class="modal-note" data-i18n="plat_soon">Für iPad und Mac gibt es eine eigene Fassung.</p>
@@ -341,6 +341,18 @@
       <button id="plat-cancel" class="btn-m" type="button" data-i18n="plat_cancel">Abbrechen</button>
       <button id="plat-confirm" class="btn-m warn" type="button" data-i18n="plat_confirm">Trotzdem herunterladen</button>
     </div>
+  </div>
+</dialog>
+
+<!-- iPad- oder Mac-Karte auf einem anderen Gerät angeklickt -->
+<dialog id="apple-modal" class="modal-backdrop" aria-labelledby="apple-title">
+  <div class="modal-card">
+    <div class="modal-kicker" data-i18n="plat_kicker">Hinweis zum Gerät</div>
+    <h4 id="apple-title"></h4>
+    <p id="apple-body"></p>
+    <form method="dialog" class="modal-actions">
+      <button class="btn-m" data-i18n="apple_ok">Verstanden</button>
+    </form>
   </div>
 </dialog>
 

@@ -179,7 +179,7 @@ function geraeteArt() {
 
 const GERAET = geraeteArt();
 
-/* Die Web-App für iPad und Mac (app/): ihre Karte nur auf dem Gerät, für das sie ist, und dort vor Windows.
+/* Die Web-App für iPad und Mac (app/): ihre Karte steht auf dem Gerät, für das sie ist, vor Windows.
    Dieselbe Erkennung wie app/web/tor.js. */
 const APPLE_GERAET = (() => {
   const ua = navigator.userAgent || '';
@@ -189,10 +189,21 @@ const APPLE_GERAET = (() => {
 })();
 if (APPLE_GERAET) {
   const karte = document.getElementById('geraet-' + APPLE_GERAET);
-  if (karte) { karte.hidden = false; karte.parentElement.prepend(karte); }
-  const satz = document.querySelector('[data-i18n="n_hero_sub"]');
-  if (satz) { satz.dataset.i18n = 'n_hero_sub_apple'; satz.textContent = t('n_hero_sub_apple'); }
+  karte?.parentElement.prepend(karte);
 }
+
+const appleModal = document.getElementById('apple-modal');
+appleModal?.addEventListener('click', (ev) => { if (ev.target === appleModal) appleModal.close(); });
+for (const art of ['ipad', 'mac']) {
+  if (art === APPLE_GERAET) continue;
+  document.querySelector(`#geraet-${art} a`)?.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    document.getElementById('apple-title').textContent = t('apple_title_' + art);
+    document.getElementById('apple-body').textContent = t('apple_body_' + art);
+    appleModal.showModal();
+  });
+}
+
 let plattformBestaetigt = false;
 let plattformWeiter = null;
 
