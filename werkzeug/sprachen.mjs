@@ -1,5 +1,5 @@
-/* Erzeugt en/, it/ und sitemap.xml aus den deutschen Seiten und js/i18n.js. Nach jeder Änderung an einer deutschen
-   index.html oder an den Texten:   node werkzeug/sprachen.mjs
+/* Erzeugt de/, en/, it/ und sitemap.xml aus den Seiten ohne Sprache (index.html, community/ …) und js/i18n.js. Nach jeder
+   Änderung daran:   node werkzeug/sprachen.mjs
    Mit --pruefen schreibt es nichts und meldet nur, was veraltet ist. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -8,7 +8,7 @@ import vm from 'node:vm';
 
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ADRESSE = 'https://inkwells.eu/';
-const SPRACHEN = { en: 'en_GB', it: 'it_IT' };
+const SPRACHEN = { de: 'de_DE', en: 'en_GB', it: 'it_IT' };
 const SEITEN = ['', 'community/', 'datenschutz/', 'dashboard/', 'admin/'];
 const GESUCHT = ['', 'community/', 'datenschutz/'];   // die anderen sind hinter einer Anmeldung
 const pruefen = process.argv.includes('--pruefen');
@@ -58,7 +58,7 @@ function seite(pfad, sprache) {
     .replace('<html lang="de">', `<!-- Erzeugt von werkzeug/sprachen.mjs aus ${pfad}index.html, nicht von Hand ändern -->\n<html lang="${sprache}">`)
     .replace('class="lb active"', 'class="lb"')
     .replace(new RegExp(`class="lb"( href="[^"]*" hreflang="${sprache}")`), 'class="lb active"$1')
-    .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")https:\/\/inkwells\.eu\//g, `$1${ADRESSE}${sprache}/`)
+    .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")https:\/\/inkwells\.eu\/de\//g, `$1${ADRESSE}${sprache}/`)
     .replace('content="de_DE"', `content="${SPRACHEN[sprache]}"`);
 }
 
@@ -66,7 +66,7 @@ const dateien = {};
 for (const sprache of Object.keys(SPRACHEN)) for (const pfad of SEITEN) dateien[`${sprache}/${pfad}index.html`] = seite(pfad, sprache);
 dateien['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', 'en/', 'it/'].flatMap((s) => GESUCHT.map((p) => `  <url><loc>${ADRESSE}${s}${p}</loc></url>`)).join('\n')}
+${Object.keys(SPRACHEN).flatMap((s) => GESUCHT.map((p) => `  <url><loc>${ADRESSE}${s}/${p}</loc></url>`)).join('\n')}
 </urlset>
 `;
 
