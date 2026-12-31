@@ -344,7 +344,7 @@ btnOpenLogin.addEventListener('click', () => {
 
   // Bewusst auf der Startseite (Logo-Klick, "Zur Startseite") -> nichts tun
   if (urlParams.get('home') === 'true') {
-    window.history.replaceState({}, document.title, window.location.pathname);
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
     return;
   }
 
